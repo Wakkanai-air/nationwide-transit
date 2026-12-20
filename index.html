@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全国交通検索</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>全国交通検索</h1><p id="status">読み込み中…</p></header>
+<div id="map"></div>
+<section id="pin-detail" aria-live="polite">ピンを押すと詳細がここに出ます。</section>
+<section>
+  <h2>事業者検索</h2>
+  <input id="q" type="search" placeholder="事業者名・略称・ブランド名（例: 近鉄、シルバーフェリー）">
+  <ul id="operators"></ul>
+</section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

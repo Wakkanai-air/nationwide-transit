@@ -1,0 +1,7 @@
+body{font-family:system-ui,sans-serif;margin:0;padding:12px}
+#map{height:55vh;border:1px solid #ccc;border-radius:8px}
+#pin-detail{margin:10px 0;padding:10px;border:1px solid #ddd;border-radius:8px;min-height:2em}
+#q{width:100%;padding:10px;font-size:16px;box-sizing:border-box}
+#operators{list-style:none;padding:0}
+#operators li{padding:8px 4px;border-bottom:1px solid #eee}
+.type{color:#666;font-size:.85em;margin-left:.5em}
