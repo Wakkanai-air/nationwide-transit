@@ -1,6 +1,8 @@
 // 全国交通検索（GitHub版）
-// - 事業者988件: operators.json（A→Z→あ→ん順で書き出し済み。その順で表示する）
-// - ピン304,880件: <緯度>_<経度>.json（全部一番上に置く形） に1度四方で分割。
+// - 事業者: operators.json（A→Z→あ→ん順。その順で表示する）
+// - ピン: <緯度>_<経度>.json（全部一番上に置く形）に1度四方で分割。
+// - 同名・近接ピンは詳細表示時に事業者を統合（共同運行・複数乗り入れ対応）。
+// - terminal-operators.json / airport-airlines.json で主要ターミナル・空港の乗り入れを追加表示。
 //   見えている範囲のセルだけ読み込み、個別ピンをcanvasに描く（まとめない）。
 "use strict";
 
@@ -147,6 +149,8 @@ pinLayer.addTo(map);
 
 // ---- 事業者（公式URL対応付け） ----
 let operators = [];
+let terminalOperators = []; // [{names:[], lat,lng,radius_m, operators:[]}]
+let airportAirlines = {}; // 空港名 -> [航空会社名]
 const operatorLookup = new Map();
 function normalizeOperatorName(s) {
   return s.trim()
@@ -168,6 +172,44 @@ function findOperator(name) {
 }
 
 // ---- ピンを押したら詳細を地図の下に出す（必ず出す） ----
+function collectOperators(p) {
+  const seen = new Set();
+  const out = [];
+  const add = name => {
+    const n = (name || "").trim();
+    if (!n || seen.has(n)) return;
+    seen.add(n); out.push(n);
+  };
+  // 自分自身＋同名・近接（約200m）ピンの事業者を統合
+  const bounds = map.getBounds();
+  for (const q of visiblePoints(bounds)) {
+    if (q.kind !== p.kind || q.name !== p.name) continue;
+    const dLat = (q.lat - p.lat) * 111000;
+    const dLng = (q.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
+    if (dLat * dLat + dLng * dLng > 200 * 200) continue;
+    (q.detail || "").split("、").forEach(add);
+  }
+  (p.detail || "").split("、").forEach(add);
+  // 主要ターミナル乗り入れ（名前一致または半径内）
+  for (const t of terminalOperators) {
+    const nameHit = (t.names || []).includes(p.name);
+    let near = false;
+    if (isFinite(t.lat) && isFinite(t.lng)) {
+      const dLat = (t.lat - p.lat) * 111000;
+      const dLng = (t.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
+      near = dLat * dLat + dLng * dLng <= (t.radius_m || 300) ** 2;
+    }
+    if (nameHit || near) (t.operators || []).forEach(add);
+  }
+  // 空港の就航航空会社（コードシェア含む）
+  if (p.kind === 3) {
+    const base = p.name.replace(/（.*）$/, "");
+    for (const key of [p.name, base]) {
+      (airportAirlines[key] || []).forEach(add);
+    }
+  }
+  return out;
+}
 function showDetail(p) {
   selected = p;
   const el = document.getElementById("pin-detail");
@@ -177,7 +219,7 @@ function showDetail(p) {
   title.textContent = p.name + "（" + KIND_NAMES[p.kind] + "）";
   el.appendChild(title);
   el.appendChild(document.createElement("br"));
-  const parts = (p.detail || "").split("、").map(s => s.trim()).filter(Boolean);
+  const parts = collectOperators(p);
   if (!parts.length) {
     el.appendChild(document.createTextNode("事業者情報なし"));
   }
@@ -303,6 +345,8 @@ fetch("manifest.json").then(r => r.json()).then(m => {
   ensureCells();
 }).catch(() => ensureCells());
 
+fetch("terminal-operators.json").then(r => r.ok ? r.json() : []).then(d => { terminalOperators = d; }).catch(() => {});
+fetch("airport-airlines.json").then(r => r.ok ? r.json() : {}).then(d => { airportAirlines = d; }).catch(() => {});
 fetch("operators.json").then(r => r.json()).then(data => {
   operators = data;
   buildOperatorLookup();
