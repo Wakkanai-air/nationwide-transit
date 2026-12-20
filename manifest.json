@@ -1,11 +1,11 @@
 {
  "generated_at": "2026-12-20T20:00:47+09:00",
  "source": "全国交通検索デモ（Space: quan-guo-jiao-tong-jian-suo-demo）から2026-12-20に書き出し",
- "total": 304880,
+ "total": 304881,
  "counts": {
   "rail": 9046,
   "bus": 294223,
-  "port": 1504,
+  "port": 1505,
   "airport": 107
  },
  "cell_degrees": 1,
@@ -353,7 +353,7 @@
    "maxLat": 35,
    "minLon": 134,
    "maxLon": 135,
-   "count": 7648
+   "count": 7649
   },
   {
    "file": "34_135.json",
