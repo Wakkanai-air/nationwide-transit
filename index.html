@@ -8,14 +8,41 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>全国交通検索</h1><p id="status">読み込み中…</p></header>
-<div id="map"></div>
-<section id="pin-detail" aria-live="polite">ピンを押すと詳細がここに出ます。</section>
+<header>
+  <h1>全国交通検索</h1>
+  <p id="status">読み込み中…</p>
+</header>
+
+<div id="map-wrap">
+  <div id="map"></div>
+  <div id="map-bar">
+    <span class="legend"><i style="background:#2563eb"></i>鉄道駅</span>
+    <span class="legend"><i style="background:#f97316"></i>バス停</span>
+    <span class="legend"><i style="background:#16a34a"></i>港</span>
+    <span class="legend"><i style="background:#ec4899"></i>空港</span>
+    <span id="pin-count"></span>
+    <button id="fullscreen" type="button">全画面</button>
+  </div>
+  <div id="filters">
+    <label><input type="checkbox" data-kind="0" checked> 鉄道駅</label>
+    <label><input type="checkbox" data-kind="1" checked> バス停</label>
+    <label><input type="checkbox" data-kind="2" checked> 港</label>
+    <label><input type="checkbox" data-kind="3" checked> 空港</label>
+  </div>
+  <section id="pin-detail" aria-live="polite">ピンを押すと、地点名と事業者名がここに出ます。事業者名を押すと公式ホームページへ飛びます。</section>
+</div>
+
 <section>
-  <h2>事業者検索</h2>
-  <input id="q" type="search" placeholder="事業者名・略称・ブランド名（例: 近鉄、シルバーフェリー）">
+  <h2>事業者検索 <span id="operator-count"></span></h2>
+  <input id="q" type="search" placeholder="事業者名・略称・ブランド名（例: 近鉄、シルバーフェリー、めおん）">
   <ul id="operators"></ul>
 </section>
+
+<footer>
+  <p>時刻表は取り込んでいません。時刻・運賃・運行状況は、各事業者の公式ホームページで確認してください。</p>
+  <p>バス停ピンは国土数値情報（令和4年度）等をもとにしたデモ登録分で、現在の停留所と異なる場合があります。港ピンの一部は平成24年度の定期旅客航路データをもとにしており、現在の運航と異なる場合があります。</p>
+</footer>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 </body>
