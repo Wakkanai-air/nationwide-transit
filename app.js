@@ -1,6 +1,6 @@
 // 全国交通検索（GitHub版）
-// - 事業者988件: data/operators.json（A→Z→あ→ん順で書き出し済み。その順で表示する）
-// - ピン304,880件: data/places/<緯度>_<経度>.json に1度四方で分割。
+// - 事業者988件: operators.json（A→Z→あ→ん順で書き出し済み。その順で表示する）
+// - ピン304,880件: <緯度>_<経度>.json（全部一番上に置く形） に1度四方で分割。
 //   見えている範囲のセルだけ読み込み、個別ピンをcanvasに描く（まとめない）。
 "use strict";
 
@@ -28,7 +28,7 @@ function cellFile(lat, lon) {
 }
 function loadCell(file) {
   if (!cellCache.has(file)) {
-    cellCache.set(file, fetch("data/places/" + file)
+    cellCache.set(file, fetch(file)
       .then(r => (r.ok ? r.json() : null))
       .catch(() => null));
   }
@@ -297,13 +297,13 @@ document.getElementById("q").addEventListener("input", e => {
 });
 
 // ---- 初期読み込み ----
-fetch("data/places/manifest.json").then(r => r.json()).then(m => {
+fetch("manifest.json").then(r => r.json()).then(m => {
   manifest = m;
   renderStatus();
   ensureCells();
 }).catch(() => ensureCells());
 
-fetch("data/operators.json").then(r => r.json()).then(data => {
+fetch("operators.json").then(r => r.json()).then(data => {
   operators = data;
   buildOperatorLookup();
   renderStatus();
@@ -321,7 +321,7 @@ function renderStatus() {
       manifest.total.toLocaleString() + "件を登録済み（毎日の自動確認はまだ実行されていません）";
   }
 }
-fetch("data/status.json").then(r => r.json()).then(s => {
+fetch("status.json").then(r => r.json()).then(s => {
   statusData = s;
   renderStatus();
 }).catch(() => {
