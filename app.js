@@ -192,15 +192,18 @@ function collectOperators(p) {
   (p.detail || "").split("、").forEach(add);
   // 主要ターミナル乗り入れ（半径内、または名前一致かつ1km以内。
   // 同名でも遠い停留所には付けない）
-  for (const t of terminalOperators) {
-    if (!isFinite(t.lat) || !isFinite(t.lng)) continue;
-    const dLat = (t.lat - p.lat) * 111000;
-    const dLng = (t.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
-    const dist2 = dLat * dLat + dLng * dLng;
-    const radius = t.radius_m || 300;
-    const nameHit = (t.names || []).includes(p.name);
-    if (dist2 <= radius * radius || (nameHit && dist2 <= 1000 * 1000)) {
-      (t.operators || []).forEach(add);
+  // 主要ターミナル乗り入れは、バス停ピンで名称が完全一致し、かつ半径内の場合のみ。
+  // 近くにある一般路線バス停・駅・港などに高速バス事業者が誤って付かないようにする。
+  if (p.kind === 1) {
+    for (const t of terminalOperators) {
+      if (!isFinite(t.lat) || !isFinite(t.lng)) continue;
+      if (!(t.names || []).includes(p.name)) continue;
+      const dLat = (t.lat - p.lat) * 111000;
+      const dLng = (t.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
+      const radius = t.radius_m || 300;
+      if (dLat * dLat + dLng * dLng <= radius * radius) {
+        (t.operators || []).forEach(add);
+      }
     }
   }
   // 空港の就航航空会社（コードシェア含む）
