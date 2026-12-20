@@ -190,16 +190,18 @@ function collectOperators(p) {
     (q.detail || "").split("、").forEach(add);
   }
   (p.detail || "").split("、").forEach(add);
-  // 主要ターミナル乗り入れ（名前一致または半径内）
+  // 主要ターミナル乗り入れ（半径内、または名前一致かつ1km以内。
+  // 同名でも遠い停留所には付けない）
   for (const t of terminalOperators) {
+    if (!isFinite(t.lat) || !isFinite(t.lng)) continue;
+    const dLat = (t.lat - p.lat) * 111000;
+    const dLng = (t.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
+    const dist2 = dLat * dLat + dLng * dLng;
+    const radius = t.radius_m || 300;
     const nameHit = (t.names || []).includes(p.name);
-    let near = false;
-    if (isFinite(t.lat) && isFinite(t.lng)) {
-      const dLat = (t.lat - p.lat) * 111000;
-      const dLng = (t.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
-      near = dLat * dLat + dLng * dLng <= (t.radius_m || 300) ** 2;
+    if (dist2 <= radius * radius || (nameHit && dist2 <= 1000 * 1000)) {
+      (t.operators || []).forEach(add);
     }
-    if (nameHit || near) (t.operators || []).forEach(add);
   }
   // 空港の就航航空会社（コードシェア含む）
   if (p.kind === 3) {
@@ -336,6 +338,119 @@ let searchTimer = null;
 document.getElementById("q").addEventListener("input", e => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => renderOperators(e.target.value), 150);
+});
+
+// ---- スポット検索（駅・バス停・港・空港） ----
+// 索引 search-index.json は全国分で大きいので、検索欄を初めて触ったときだけ読み込む。
+// 形式: {names:"名前\n名前…", points:[件数,種別,緯度*10000,経度*10000, …]}（名前順）
+let spotIndex = null; // [{name, norm, kind, lat, lng}]
+let spotIndexPromise = null;
+function normalizeSpot(s) {
+  return s.trim().toLowerCase()
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[\s　・･]/g, "");
+}
+function loadSpotIndex() {
+  if (!spotIndexPromise) {
+    const note = document.getElementById("spot-count");
+    note.textContent = "（検索データを読み込み中…）";
+    spotIndexPromise = fetch("search-index.json")
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(data => {
+        const names = data.names.split("\n");
+        const pts = data.points;
+        spotIndex = [];
+        let i = 0;
+        for (const name of names) {
+          const count = pts[i++];
+          const norm = normalizeSpot(name);
+          for (let j = 0; j < count; j++) {
+            spotIndex.push({ name, norm, kind: pts[i], lat: pts[i + 1] / 10000, lng: pts[i + 2] / 10000 });
+            i += 3;
+          }
+        }
+        note.textContent = "（全国" + spotIndex.length.toLocaleString() + "件から検索）";
+        return spotIndex;
+      })
+      .catch(() => {
+        spotIndexPromise = null;
+        note.textContent = "（検索データを読み込めませんでした）";
+        return null;
+      });
+  }
+  return spotIndexPromise;
+}
+async function goToSpot(spot) {
+  if (!enabledKinds[spot.kind]) {
+    enabledKinds[spot.kind] = true;
+    const cb = document.querySelector('#filters input[data-kind="' + spot.kind + '"]');
+    if (cb) cb.checked = true;
+  }
+  map.setView([spot.lat, spot.lng], Math.max(map.getZoom(), 14));
+  await ensureCells();
+  // 索引の代表点から、実ピンのうち同名・同種別で一番近いものを詳細表示に使う
+  let best = null, bestDist = Infinity;
+  for (const p of visiblePoints(map.getBounds())) {
+    if (p.kind !== spot.kind || p.name !== spot.name) continue;
+    const dLat = (p.lat - spot.lat) * 111000;
+    const dLng = (p.lng - spot.lng) * 111000 * Math.cos(spot.lat * Math.PI / 180);
+    const d = dLat * dLat + dLng * dLng;
+    if (d < bestDist) { bestDist = d; best = p; }
+  }
+  showDetail(best || { lat: spot.lat, lng: spot.lng, kind: spot.kind, name: spot.name, detail: "" });
+  document.getElementById("map-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderSpots(q) {
+  const list = document.getElementById("spots");
+  const query = normalizeSpot(q || "");
+  list.innerHTML = "";
+  if (!query || !spotIndex) return;
+  const queryNoEki = query.endsWith("駅") ? query.slice(0, -1) : query;
+  const hits = [];
+  for (const s of spotIndex) {
+    let rank = -1;
+    if (s.norm === query || s.norm + "駅" === query || s.norm === queryNoEki) rank = 0;
+    else if (s.norm.startsWith(query) || s.norm.startsWith(queryNoEki)) rank = 1;
+    else if (s.norm.includes(query) || (queryNoEki && s.norm.includes(queryNoEki))) rank = 2;
+    if (rank >= 0) hits.push([rank, s]);
+  }
+  // 完全一致→前方一致→部分一致、同順位は鉄道駅・空港・港・バス停の順、短い名前を先に
+  const kindRank = [0, 3, 2, 1];
+  hits.sort((a, b) => a[0] - b[0] || kindRank[a[1].kind] - kindRank[b[1].kind] ||
+    a[1].name.length - b[1].name.length);
+  const LIMIT = 50;
+  const frag = document.createDocumentFragment();
+  for (const [, s] of hits.slice(0, LIMIT)) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const badge = document.createElement("span");
+    badge.className = "kind";
+    badge.style.background = KIND_COLORS[s.kind];
+    badge.textContent = KIND_NAMES[s.kind];
+    btn.append(badge, document.createTextNode(s.name));
+    btn.addEventListener("click", () => goToSpot(s));
+    li.appendChild(btn);
+    frag.appendChild(li);
+  }
+  if (hits.length > LIMIT) {
+    const li = document.createElement("li");
+    li.className = "note";
+    li.textContent = "ほか" + (hits.length - LIMIT).toLocaleString() + "件あります。名前をもう少し入れて絞ってください。";
+    frag.appendChild(li);
+  }
+  if (hits.length) list.appendChild(frag);
+  else list.innerHTML = '<li class="note">見つかりませんでした</li>';
+}
+let spotTimer = null;
+const spotInput = document.getElementById("spot-q");
+spotInput.addEventListener("focus", () => { loadSpotIndex(); }, { once: true });
+spotInput.addEventListener("input", e => {
+  clearTimeout(spotTimer);
+  spotTimer = setTimeout(async () => {
+    await loadSpotIndex();
+    renderSpots(e.target.value);
+  }, 200);
 });
 
 // ---- 初期読み込み ----

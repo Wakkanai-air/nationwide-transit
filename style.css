@@ -15,7 +15,14 @@ h1{font-size:1.4rem;margin:.2em 0}
 #pin-detail{margin:8px 0;padding:10px;border:1px solid #ddd;border-radius:8px;min-height:3em;overflow-wrap:anywhere;line-height:1.6}
 #pin-detail .place{font-size:1.1em}
 #pin-detail a{font-weight:600}
-#q{width:100%;padding:10px;font-size:16px}
+#q,#spot-q{width:100%;padding:10px;font-size:16px}
+#spot-search h2{font-size:1.1rem;margin:.4em 0}
+#spot-count{font-size:.75em;color:#555;font-weight:normal}
+#spots{list-style:none;padding:0;margin:8px 0;max-height:40vh;overflow:auto}
+#spots li{padding:8px 4px;border-bottom:1px solid #eee}
+#spots button{all:unset;cursor:pointer;display:block;width:100%}
+#spots .kind{color:#fff;font-size:.8em;border-radius:4px;padding:1px 6px;margin-right:.5em}
+#spots .note{color:#666}
 #operator-count{font-size:.75em;color:#555;font-weight:normal}
 #operators{list-style:none;padding:0;margin:8px 0}
 #operators li{padding:8px 4px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
