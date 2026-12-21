@@ -254,7 +254,24 @@ function collectStationLines(p) {
   return nearby.length ? [nearby[0][1]] : [];
 }
 let airportAirlines = {}; // 空港名 -> [航空会社名]
-let airportUrls = {}; // 空港ピン名 -> {url, name}（空港自体の公式ホームページ）
+let airportUrls = {}; // 空港ピン名 -> {url, name, note?}（空港自体の公式ホームページ）
+let stationUrls = null; // {urls: {"駅名|事業者名": 公式駅ページURL}}
+let stationUrlsPromise = null;
+function loadStationUrls() {
+  if (!stationUrlsPromise) {
+    stationUrlsPromise = fetch("station-urls.json")
+      .then(r => r.ok ? r.json() : { urls: {} })
+      .then(d => { stationUrls = d; return d; })
+      .catch(() => { stationUrls = { urls: {} }; return stationUrls; });
+  }
+  return stationUrlsPromise;
+}
+function stationPageUrl(name, operator) {
+  if (!stationUrls || !stationUrls.urls) return null;
+  const canon = LINE_OPERATOR_ALIASES[operator] || operator;
+  return stationUrls.urls[name + "|" + operator] ||
+    stationUrls.urls[name + "|" + canon] || null;
+}
 const operatorLookup = new Map();
 function normalizeOperatorName(s) {
   return s.trim()
@@ -371,9 +388,42 @@ function showDetail(p) {
     el.appendChild(lineEl);
     el.appendChild(document.createElement("br"));
   }
+  if (p.kind === 0) {
+    if (!stationUrls) {
+      loadStationUrls().then(() => { if (selected === p) showDetail(p); });
+    } else {
+      const seenUrl = new Set();
+      const links = [];
+      for (const part of parts) {
+        const url = stationPageUrl(p.name, part);
+        if (url && !seenUrl.has(url)) { seenUrl.add(url); links.push([part, url]); }
+      }
+      if (links.length) {
+        const span = document.createElement("span");
+        span.className = "station-official";
+        span.appendChild(document.createTextNode("駅公式ページ: "));
+        links.forEach(([part, url], i) => {
+          if (i) span.appendChild(document.createTextNode("、"));
+          const a = document.createElement("a");
+          a.href = url; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = part;
+          span.appendChild(a);
+        });
+        el.appendChild(span);
+        el.appendChild(document.createElement("br"));
+      }
+    }
+  }
   if (p.kind === 3) {
     const base = p.name.replace(/（.*）$/, "");
     const info = airportUrls[p.name] || airportUrls[base];
+    if (info && info.note) {
+      const note = document.createElement("span");
+      note.className = "airport-note";
+      note.textContent = info.note;
+      el.appendChild(note);
+      el.appendChild(document.createElement("br"));
+    }
     if (info && info.url) {
       const span = document.createElement("span");
       span.className = "airport-official";
@@ -502,6 +552,9 @@ document.getElementById("q").addEventListener("input", e => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => renderOperators(e.target.value), 150);
 });
+// 一番上へ戻る
+const backToTop=document.getElementById("back-to-top");
+if(backToTop) backToTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 // 事業者ランダム: 無作為に1事業者を選んで一覧に表示する
 document.getElementById("operator-random").addEventListener("click", () => {
   if (!operators.length) return;
@@ -678,9 +731,20 @@ const spotInput = document.getElementById("spot-q");
 spotInput.addEventListener("focus", () => { loadSpotIndex(); }, { once: true });
 // スポットランダム: 全国のスポットから無作為に1件選んで地図を移動し詳細を出す
 document.getElementById("spot-random").addEventListener("click", async () => {
+  // 種別フィルタでチェックが入っている種別の中からだけ選ぶ
+  if (!enabledKinds.some(Boolean)) {
+    document.getElementById("spots").innerHTML =
+      '<li class="note">種別が全部外れています。鉄道・バス停・港・空港のどれかにチェックを入れてください。</li>';
+    return;
+  }
   await loadSpotIndex();
   if (!spotIndex || !spotIndex.length) return;
-  const pool = spotIndex.filter(s => !s.noCoord);
+  const pool = spotIndex.filter(s => !s.noCoord && enabledKinds[s.kind]);
+  if (!pool.length) {
+    document.getElementById("spots").innerHTML =
+      '<li class="note">チェックが入っている種別に選べるスポットがありません。</li>';
+    return;
+  }
   const spot = pool[Math.floor(Math.random() * pool.length)];
   spotInput.value = spot.name;
   renderSpots(spot.name);
