@@ -255,7 +255,7 @@ function collectStationLines(p) {
 }
 let airportAirlines = {}; // 空港名 -> [航空会社名]
 let airportUrls = {}; // 空港ピン名 -> {url, name, note?}（空港自体の公式ホームページ）
-let stationUrls = null; // {urls: {"駅名|事業者名": 公式駅ページURL}}
+let stationUrls = null; // {urls: {"駅名|事業者名": 公式駅ページURL}}。同一事業者に同名駅が複数ある場合は "駅名|事業者名|緯度,経度" キーで座標により区別する（例: JR西日本の柏原2駅）
 let stationUrlsPromise = null;
 function loadStationUrls() {
   if (!stationUrlsPromise) {
@@ -266,9 +266,28 @@ function loadStationUrls() {
   }
   return stationUrlsPromise;
 }
-function stationPageUrl(name, operator) {
+function stationPageUrl(name, operator, pin) {
   if (!stationUrls || !stationUrls.urls) return null;
   const canon = LINE_OPERATOR_ALIASES[operator] || operator;
+  // 座標付きキー（同名駅の区別用）があれば、ピンから1km以内で一番近いものを採用する。
+  // 座標付きキーがあるのに近くに無い場合は、別駅のページを出さないよう通常キーへ落とさない。
+  let best = null, bestDist = 1000 * 1000, hasCoordKey = false;
+  if (pin && isFinite(pin.lat) && isFinite(pin.lng)) {
+    for (const op of [operator, canon]) {
+      const prefix = name + "|" + op + "|";
+      for (const key of Object.keys(stationUrls.urls)) {
+        if (!key.startsWith(prefix)) continue;
+        const [lat, lng] = key.slice(prefix.length).split(",").map(Number);
+        if (!isFinite(lat) || !isFinite(lng)) continue;
+        hasCoordKey = true;
+        const dLat = (lat - pin.lat) * 111000;
+        const dLng = (lng - pin.lng) * 111000 * Math.cos(pin.lat * Math.PI / 180);
+        const d = dLat * dLat + dLng * dLng;
+        if (d < bestDist) { bestDist = d; best = stationUrls.urls[key]; }
+      }
+    }
+    if (hasCoordKey) return best;
+  }
   return stationUrls.urls[name + "|" + operator] ||
     stationUrls.urls[name + "|" + canon] || null;
 }
@@ -395,7 +414,7 @@ function showDetail(p) {
       const seenUrl = new Set();
       const links = [];
       for (const part of parts) {
-        const url = stationPageUrl(p.name, part);
+        const url = stationPageUrl(p.name, part, p);
         if (url && !seenUrl.has(url)) { seenUrl.add(url); links.push([part, url]); }
       }
       if (links.length) {
