@@ -555,6 +555,13 @@ document.getElementById("q").addEventListener("input", e => {
 // 一番上へ戻る
 const backToTop=document.getElementById("back-to-top");
 if(backToTop) backToTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+const backToTopFloat=document.getElementById("back-to-top-float");
+if(backToTopFloat){
+  backToTopFloat.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+  const toggleFloat=()=>{ backToTopFloat.hidden = window.scrollY < 600; };
+  window.addEventListener("scroll",toggleFloat,{passive:true});
+  toggleFloat();
+}
 // 事業者ランダム: 無作為に1事業者を選んで一覧に表示する
 document.getElementById("operator-random").addEventListener("click", () => {
   if (!operators.length) return;

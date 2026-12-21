@@ -52,3 +52,7 @@ html[data-theme="dark"] .leaflet-control-attribution a{color:#7ab8ff}
 html[data-theme="dark"] #pin-detail .station-lines{color:#bbb}
 #pin-detail ruby rt{font-size:.55em;font-weight:normal;color:#555}
 html[data-theme="dark"] #pin-detail ruby rt{color:#aaa}
+
+#back-to-top-float{position:fixed;right:16px;bottom:16px;z-index:1000;padding:10px 16px;border-radius:999px;border:1px solid #bbb;background:#fff;color:#222;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;font-size:14px}
+#back-to-top-float[hidden]{display:none}
+html[data-theme="dark"] #back-to-top-float{background:#2a2a2a;color:#e8e8e8;border-color:#555}
