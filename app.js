@@ -220,21 +220,41 @@ function loadStationLines() {
   return stationLinesPromise;
 }
 // 駅ピンに近い（1km以内）同名駅の路線名を集める。複数路線乗り入れは全部出す。
+// ただしピンの事業者と合わない路線は出さない（例: JR朝倉駅に、約270m先の
+// とさでん朝倉停留場の伊野線が付いてしまう誤りを防ぐ）。
+const LINE_OPERATOR_ALIASES = {
+  "東京地下鉄": "東京メトロ", "東京都": "都営地下鉄",
+  "大阪市高速電気軌道": "大阪メトロ", "京都市": "京都市営地下鉄",
+  "神戸市": "神戸市営地下鉄", "名古屋市": "名古屋市営地下鉄",
+  "仙台市": "仙台市地下鉄", "横浜市": "横浜市営地下鉄",
+  "札幌市": "札幌市営地下鉄", "福岡市": "福岡市営地下鉄",
+};
 function collectStationLines(p) {
   if (p.kind !== 0 || !stationLines) return [];
+  const pinOps = new Set((p.detail || "").split("、").map(x => x.trim()).filter(Boolean));
   const seen = new Set();
-  const out = [];
+  const matched = [];
+  const nearby = [];
   for (const [latE4, lngE4, opLine] of stationLines[p.name] || []) {
     const dLat = (latE4 / 10000 - p.lat) * 111000;
     const dLng = (lngE4 / 10000 - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
-    if (dLat * dLat + dLng * dLng > 1000 * 1000) continue;
-    if (seen.has(opLine)) continue;
+    const d2 = dLat * dLat + dLng * dLng;
+    if (d2 > 1000 * 1000) continue;
+    nearby.push([d2, opLine]);
+    const op = opLine.split("|")[0];
+    const opMatches = pinOps.has(op) ||
+      [...pinOps].some(x => (LINE_OPERATOR_ALIASES[x] || x) === op);
+    if (!opMatches || seen.has(opLine)) continue;
     seen.add(opLine);
-    out.push(opLine);
+    matched.push(opLine);
   }
-  return out;
+  if (matched.length) return matched;
+  // 事業者名の表記が合わず1件も拾えないときは、一番近い1件だけ出す
+  nearby.sort((a, b) => a[0] - b[0]);
+  return nearby.length ? [nearby[0][1]] : [];
 }
 let airportAirlines = {}; // 空港名 -> [航空会社名]
+let airportUrls = {}; // 空港ピン名 -> {url, name}（空港自体の公式ホームページ）
 const operatorLookup = new Map();
 function normalizeOperatorName(s) {
   return s.trim()
@@ -264,13 +284,17 @@ function collectOperators(p) {
     if (!n || seen.has(n)) return;
     seen.add(n); out.push(n);
   };
-  // 自分自身＋同名・近接（約200m）ピンの事業者を統合
+  // 自分自身＋同名・近接ピンの事業者を統合（共同運行・複数乗り入れ対応）。
+  // ただし鉄道駅は同名でも別施設のことがある（例: JR枝川駅ととさでん
+  // 枝川停留場は約125m離れた別施設）ため、ほぼ同座標の重複ピンだけ統合し、
+  // 近くの別駅の事業者は付けない。バス停等は従来どおり約200mで統合する。
+  const mergeRadius = p.kind === 0 ? 10 : 200;
   const bounds = map.getBounds();
   for (const q of p.noCoord ? [] : visiblePoints(bounds)) {
     if (q.kind !== p.kind || q.name !== p.name) continue;
     const dLat = (q.lat - p.lat) * 111000;
     const dLng = (q.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
-    if (dLat * dLat + dLng * dLng > 200 * 200) continue;
+    if (dLat * dLat + dLng * dLng > mergeRadius * mergeRadius) continue;
     (q.detail || "").split("、").forEach(add);
   }
   (p.detail || "").split("、").forEach(add);
@@ -346,6 +370,23 @@ function showDetail(p) {
     }).join("、");
     el.appendChild(lineEl);
     el.appendChild(document.createElement("br"));
+  }
+  if (p.kind === 3) {
+    const base = p.name.replace(/（.*）$/, "");
+    const info = airportUrls[p.name] || airportUrls[base];
+    if (info && info.url) {
+      const span = document.createElement("span");
+      span.className = "airport-official";
+      span.appendChild(document.createTextNode("空港公式ホームページ: "));
+      const a = document.createElement("a");
+      a.href = info.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = info.name || (base + "公式サイト");
+      span.appendChild(a);
+      el.appendChild(span);
+      el.appendChild(document.createElement("br"));
+    }
   }
   parts.forEach((part, i) => {
     if (i) el.appendChild(document.createTextNode("、"));
@@ -662,6 +703,7 @@ fetch("manifest.json").then(r => r.json()).then(m => {
 
 fetch("terminal-operators.json").then(r => r.ok ? r.json() : []).then(d => { terminalOperators = d; }).catch(() => {});
 fetch("airport-airlines.json").then(r => r.ok ? r.json() : {}).then(d => { airportAirlines = d; }).catch(() => {});
+fetch("airport-urls.json").then(r => r.ok ? r.json() : {}).then(d => { airportUrls = d; }).catch(() => {});
 fetch("operators.json").then(r => r.json()).then(data => {
   operators = data;
   buildOperatorLookup();
@@ -673,8 +715,10 @@ let statusData = null;
 function renderStatus() {
   const el = document.getElementById("status");
   if (statusData && statusData.checked_at) {
+    const candidates = (statusData.abolition_candidates || []).length;
     el.textContent = "最終確認: " + statusData.checked_at + " ／ 増えた " + statusData.added.length +
-      "・減った " + statusData.removed.length + "・開けなかった " + statusData.unreachable.length;
+      "・減った " + statusData.removed.length + "・開けなかった " + statusData.unreachable.length +
+      (candidates ? "・廃止候補 " + candidates + "件（自動削除はしません）" : "");
   } else if (operators.length && manifest) {
     el.textContent = "事業者" + operators.length.toLocaleString() + "件・ピン" +
       manifest.total.toLocaleString() + "件を登録済み（毎日の自動確認はまだ実行されていません）";
