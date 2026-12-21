@@ -18,15 +18,13 @@ const map = L.map("map").setView([start.lat, start.lng], start.zoom);
 // ダークモード: 地図タイルも夜用に切り替える。設定はlocalStorageに保存し、
 // 未設定のときはシステム設定（prefers-color-scheme）に追従する。
 const TILE_LIGHT = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+// ダークモードでも地図タイルは通常の地図のまま（UIだけ暗くする）
 let tileLayer = null;
 function isDark() { return document.documentElement.dataset.theme === "dark"; }
 function applyTiles() {
   if (tileLayer) map.removeLayer(tileLayer);
-  tileLayer = L.tileLayer(isDark() ? TILE_DARK : TILE_LIGHT, {
-    attribution: isDark()
-      ? "&copy; OpenStreetMap contributors &copy; CARTO"
-      : "&copy; OpenStreetMap contributors",
+  tileLayer = L.tileLayer(TILE_LIGHT, {
+    attribution: "&copy; OpenStreetMap contributors",
     maxZoom: 19,
   }).addTo(map);
 }
@@ -268,7 +266,7 @@ function collectOperators(p) {
   };
   // 自分自身＋同名・近接（約200m）ピンの事業者を統合
   const bounds = map.getBounds();
-  for (const q of visiblePoints(bounds)) {
+  for (const q of p.noCoord ? [] : visiblePoints(bounds)) {
     if (q.kind !== p.kind || q.name !== p.name) continue;
     const dLat = (q.lat - p.lat) * 111000;
     const dLng = (q.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
@@ -323,6 +321,13 @@ function showDetail(p) {
   }
   el.appendChild(title);
   el.appendChild(document.createElement("br"));
+  if (p.noCoord) {
+    const note = document.createElement("span");
+    note.textContent = "位置未登録（座標が特定できていないため地図には表示されません" +
+      (p.area ? "／" + p.area : "") + "）。停留所の場所は事業者の公式ページで確認してください。";
+    el.appendChild(note);
+    el.appendChild(document.createElement("br"));
+  }
   const parts = collectOperators(p);
   if (!parts.length) {
     el.appendChild(document.createTextNode("事業者情報なし"));
@@ -522,6 +527,11 @@ function loadSpotIndex() {
             i += stride;
           }
         }
+        // 座標が特定できていない停留所・乗り場も検索候補には出す（位置未登録）
+        for (const [name, kind, area, op, detail] of data.extra || []) {
+          spotIndex.push({ name, norm: normalizeSpot(name), kind, lat: null, lng: null,
+                           area: area || "", op: op || "", detail: detail || "", noCoord: true });
+        }
         note.textContent = "（全国" + spotIndex.length.toLocaleString() + "件から検索）";
         return spotIndex;
       })
@@ -534,6 +544,13 @@ function loadSpotIndex() {
   return spotIndexPromise;
 }
 async function goToSpot(spot) {
+  if (spot.noCoord) {
+    // 位置未登録: 地図は動かさず、事業者公式ページへのリンク付き詳細だけ出す
+    showDetail({ lat: map.getCenter().lat, lng: map.getCenter().lng, kind: spot.kind,
+                 name: spot.name, detail: spot.detail || spot.op || "", noCoord: true, area: spot.area });
+    document.getElementById("map-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   if (!enabledKinds[spot.kind]) {
     enabledKinds[spot.kind] = true;
     const cb = document.querySelector('#filters input[data-kind="' + spot.kind + '"]');
@@ -595,7 +612,7 @@ function renderSpots(q) {
     badge.style.background = KIND_COLORS[s.kind];
     badge.textContent = KIND_NAMES[s.kind];
     btn.append(badge, document.createTextNode(s.name));
-    const subText = [s.area, s.op].filter(Boolean).join("／");
+    const subText = [s.area, s.op, s.noCoord ? "位置未登録" : ""].filter(Boolean).join("／");
     if (subText) {
       const sub = document.createElement("span");
       sub.className = "spot-sub";
@@ -622,7 +639,8 @@ spotInput.addEventListener("focus", () => { loadSpotIndex(); }, { once: true });
 document.getElementById("spot-random").addEventListener("click", async () => {
   await loadSpotIndex();
   if (!spotIndex || !spotIndex.length) return;
-  const spot = spotIndex[Math.floor(Math.random() * spotIndex.length)];
+  const pool = spotIndex.filter(s => !s.noCoord);
+  const spot = pool[Math.floor(Math.random() * pool.length)];
   spotInput.value = spot.name;
   renderSpots(spot.name);
   goToSpot(spot);
