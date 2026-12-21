@@ -15,10 +15,44 @@ let saved = null;
 try { saved = JSON.parse(localStorage.getItem("mapView") || "null"); } catch (e) { saved = null; }
 const start = saved && isFinite(saved.lat) ? saved : { lat: 34.69, lng: 135.35, zoom: 10 };
 const map = L.map("map").setView([start.lat, start.lng], start.zoom);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  attribution: "&copy; OpenStreetMap contributors",
-  maxZoom: 19,
-}).addTo(map);
+// ダークモード: 地図タイルも夜用に切り替える。設定はlocalStorageに保存し、
+// 未設定のときはシステム設定（prefers-color-scheme）に追従する。
+const TILE_LIGHT = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE_DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+let tileLayer = null;
+function isDark() { return document.documentElement.dataset.theme === "dark"; }
+function applyTiles() {
+  if (tileLayer) map.removeLayer(tileLayer);
+  tileLayer = L.tileLayer(isDark() ? TILE_DARK : TILE_LIGHT, {
+    attribution: isDark()
+      ? "&copy; OpenStreetMap contributors &copy; CARTO"
+      : "&copy; OpenStreetMap contributors",
+    maxZoom: 19,
+  }).addTo(map);
+}
+applyTiles();
+const themeButton = document.getElementById("theme-toggle");
+function renderThemeButton() {
+  themeButton.textContent = isDark() ? "ライトモード" : "ダークモード";
+}
+renderThemeButton();
+themeButton.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) { /* 保存できなくても切り替えは続ける */ }
+  applyTiles();
+  renderThemeButton();
+});
+if (window.matchMedia) {
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem("theme"); } catch (err) { savedTheme = null; }
+    if (savedTheme) return; // 手動設定があるときはそちらを優先
+    document.documentElement.dataset.theme = e.matches ? "dark" : "light";
+    applyTiles();
+    renderThemeButton();
+  });
+}
 
 // ---- ピンの読み込み（表示範囲のセルだけ） ----
 let manifest = null;
@@ -150,6 +184,58 @@ pinLayer.addTo(map);
 // ---- 事業者（公式URL対応付け） ----
 let operators = [];
 let terminalOperators = []; // [{names:[], lat,lng,radius_m, operators:[]}]
+let placeReadings = null; // 地点名 -> 読み、または地点名 -> [[緯度*10000,経度*10000,読み],...]
+let placeReadingsPromise = null;
+function loadPlaceReadings() {
+  if (!placeReadingsPromise) {
+    placeReadingsPromise = fetch("place-readings.json")
+      .then(r => (r.ok ? r.json() : {}))
+      .then(d => { placeReadings = d; return d; })
+      .catch(() => { placeReadings = {}; return placeReadings; });
+  }
+  return placeReadingsPromise;
+}
+function findReading(p) {
+  if (!placeReadings) return "";
+  const v = placeReadings[p.name];
+  if (!v) return "";
+  if (typeof v === "string") return v;
+  // 座標付き: 1km以内のうち一番近いものを採用
+  let best = "", bestDist = 1000 * 1000;
+  for (const [latE4, lngE4, reading] of v) {
+    const dLat = (latE4 / 10000 - p.lat) * 111000;
+    const dLng = (lngE4 / 10000 - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
+    const d = dLat * dLat + dLng * dLng;
+    if (d < bestDist) { bestDist = d; best = reading; }
+  }
+  return best;
+}
+let stationLines = null; // 駅名 -> [[緯度*10000,経度*10000,"運営会社|路線名"],...]（国土数値情報N02）
+let stationLinesPromise = null;
+function loadStationLines() {
+  if (!stationLinesPromise) {
+    stationLinesPromise = fetch("station-lines.json")
+      .then(r => (r.ok ? r.json() : {}))
+      .then(d => { stationLines = d; return d; })
+      .catch(() => { stationLines = {}; return stationLines; });
+  }
+  return stationLinesPromise;
+}
+// 駅ピンに近い（1km以内）同名駅の路線名を集める。複数路線乗り入れは全部出す。
+function collectStationLines(p) {
+  if (p.kind !== 0 || !stationLines) return [];
+  const seen = new Set();
+  const out = [];
+  for (const [latE4, lngE4, opLine] of stationLines[p.name] || []) {
+    const dLat = (latE4 / 10000 - p.lat) * 111000;
+    const dLng = (lngE4 / 10000 - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
+    if (dLat * dLat + dLng * dLng > 1000 * 1000) continue;
+    if (seen.has(opLine)) continue;
+    seen.add(opLine);
+    out.push(opLine);
+  }
+  return out;
+}
 let airportAirlines = {}; // 空港名 -> [航空会社名]
 const operatorLookup = new Map();
 function normalizeOperatorName(s) {
@@ -221,12 +307,40 @@ function showDetail(p) {
   el.innerHTML = "";
   const title = document.createElement("strong");
   title.className = "place";
-  title.textContent = p.name + "（" + KIND_NAMES[p.kind] + "）";
+  if (!placeReadings) {
+    loadPlaceReadings().then(() => { if (selected === p) showDetail(p); });
+  }
+  const reading = findReading(p);
+  if (reading && reading !== p.name) {
+    const ruby = document.createElement("ruby");
+    ruby.appendChild(document.createTextNode(p.name));
+    const rt = document.createElement("rt");
+    rt.textContent = reading;
+    ruby.appendChild(rt);
+    title.append(ruby, document.createTextNode("（" + KIND_NAMES[p.kind] + "）"));
+  } else {
+    title.textContent = p.name + "（" + KIND_NAMES[p.kind] + "）";
+  }
   el.appendChild(title);
   el.appendChild(document.createElement("br"));
   const parts = collectOperators(p);
   if (!parts.length) {
     el.appendChild(document.createTextNode("事業者情報なし"));
+  }
+  if (p.kind === 0 && !stationLines) {
+    // 路線名データは初回だけ読み込み、届いたら同じ詳細を描き直す
+    loadStationLines().then(() => { if (selected === p) showDetail(p); });
+  }
+  const lines = collectStationLines(p);
+  if (lines.length) {
+    const lineEl = document.createElement("span");
+    lineEl.className = "station-lines";
+    lineEl.textContent = "路線: " + lines.map(x => {
+      const [op, line] = x.split("|");
+      return line + "（" + op + "）";
+    }).join("、");
+    el.appendChild(lineEl);
+    el.appendChild(document.createElement("br"));
   }
   parts.forEach((part, i) => {
     if (i) el.appendChild(document.createTextNode("、"));
@@ -342,11 +456,40 @@ document.getElementById("q").addEventListener("input", e => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => renderOperators(e.target.value), 150);
 });
+// 事業者ランダム: 無作為に1事業者を選んで一覧に表示する
+document.getElementById("operator-random").addEventListener("click", () => {
+  if (!operators.length) return;
+  const op = operators[Math.floor(Math.random() * operators.length)];
+  document.getElementById("q").value = "";
+  const list = document.getElementById("operators");
+  document.getElementById("operator-count").textContent =
+    "（ランダムで選んだ1件 / 全" + operators.length.toLocaleString() + "件。もう一度押すと別の事業者）";
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = op.url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = op.aliases && op.aliases.length ? op.name + "（" + op.aliases[0] + "）" : op.name;
+  const span = document.createElement("span");
+  span.className = "type";
+  span.textContent = op.kind || "";
+  li.append(a, span);
+  if (op.services) {
+    const sv = document.createElement("span");
+    sv.className = "services";
+    sv.textContent = op.services;
+    li.appendChild(sv);
+  }
+  list.innerHTML = "";
+  list.appendChild(li);
+  li.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 
 // ---- スポット検索（駅・バス停・港・空港） ----
 // 索引 search-index.json は全国分で大きいので、検索欄を初めて触ったときだけ読み込む。
-// 形式: {names:"名前\n名前…", points:[件数,種別,緯度*10000,経度*10000, …]}（名前順）
-let spotIndex = null; // [{name, norm, kind, lat, lng}]
+// 形式v2: {names:"名前\n…", areas:"都道府県市区町村\n…", ops:"事業者表示\n…",
+//   points:[件数,種別,緯度*10000,経度*10000,市区町村番号,事業者番号, …]}（名前順）
+let spotIndex = null; // [{name, norm, kind, lat, lng, area, op}]
 let spotIndexPromise = null;
 function normalizeSpot(s) {
   return s.trim().toLowerCase()
@@ -361,15 +504,22 @@ function loadSpotIndex() {
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(data => {
         const names = data.names.split("\n");
+        const areas = (data.areas || "").split("\n");
+        const ops = (data.ops || "").split("\n");
         const pts = data.points;
+        const stride = data.v >= 2 ? 5 : 3;
         spotIndex = [];
         let i = 0;
         for (const name of names) {
           const count = pts[i++];
           const norm = normalizeSpot(name);
           for (let j = 0; j < count; j++) {
-            spotIndex.push({ name, norm, kind: pts[i], lat: pts[i + 1] / 10000, lng: pts[i + 2] / 10000 });
-            i += 3;
+            spotIndex.push({
+              name, norm, kind: pts[i], lat: pts[i + 1] / 10000, lng: pts[i + 2] / 10000,
+              area: stride === 5 ? (areas[pts[i + 3]] || "") : "",
+              op: stride === 5 ? (ops[pts[i + 4]] || "") : "",
+            });
+            i += stride;
           }
         }
         note.textContent = "（全国" + spotIndex.length.toLocaleString() + "件から検索）";
@@ -408,13 +558,26 @@ function renderSpots(q) {
   const query = normalizeSpot(q || "");
   list.innerHTML = "";
   if (!query || !spotIndex) return;
-  const queryNoEki = query.endsWith("駅") ? query.slice(0, -1) : query;
+  // 末尾の種別語（駅・空港・港・バス停）は種別の絞り込みとして扱う。
+  // 例:「大阪駅」→ 大阪・大阪梅田（鉄道駅）は出すが、大阪国際空港は出さない。
+  const suffixKinds = [["バス停", [1]], ["空港", [3]], ["駅", [0, 1]], ["港", [2]]];
+  let base = query, hintKinds = null;
+  for (const [suffix, kinds] of suffixKinds) {
+    if (query.length > suffix.length && query.endsWith(suffix)) {
+      base = query.slice(0, -suffix.length);
+      hintKinds = kinds;
+      break;
+    }
+  }
   const hits = [];
   for (const s of spotIndex) {
+    const hinted = !hintKinds || hintKinds.includes(s.kind);
     let rank = -1;
-    if (s.norm === query || s.norm + "駅" === query || s.norm === queryNoEki) rank = 0;
-    else if (s.norm.startsWith(query) || s.norm.startsWith(queryNoEki)) rank = 1;
-    else if (s.norm.includes(query) || (queryNoEki && s.norm.includes(queryNoEki))) rank = 2;
+    if (s.norm === query || (hintKinds && hinted && s.norm === base)) rank = 0; // 完全一致（種別語を除く場合は対象種別のみ）
+    else if (s.norm.startsWith(query)) rank = 1;                              // 前方一致（入力そのまま）
+    else if (hinted && base !== query && s.norm.startsWith(base)) rank = 2;    // 前方一致（種別語を除く・対象種別のみ）
+    else if (s.norm.includes(query)) rank = 3;                                // 部分一致（入力そのまま）
+    else if (hinted && base !== query && s.norm.includes(base)) rank = 4;      // 部分一致（種別語を除く・対象種別のみ）
     if (rank >= 0) hits.push([rank, s]);
   }
   // 完全一致→前方一致→部分一致、同順位は鉄道駅・空港・港・バス停の順、短い名前を先に
@@ -432,6 +595,13 @@ function renderSpots(q) {
     badge.style.background = KIND_COLORS[s.kind];
     badge.textContent = KIND_NAMES[s.kind];
     btn.append(badge, document.createTextNode(s.name));
+    const subText = [s.area, s.op].filter(Boolean).join("／");
+    if (subText) {
+      const sub = document.createElement("span");
+      sub.className = "spot-sub";
+      sub.textContent = subText;
+      btn.appendChild(sub);
+    }
     btn.addEventListener("click", () => goToSpot(s));
     li.appendChild(btn);
     frag.appendChild(li);
@@ -448,6 +618,15 @@ function renderSpots(q) {
 let spotTimer = null;
 const spotInput = document.getElementById("spot-q");
 spotInput.addEventListener("focus", () => { loadSpotIndex(); }, { once: true });
+// スポットランダム: 全国のスポットから無作為に1件選んで地図を移動し詳細を出す
+document.getElementById("spot-random").addEventListener("click", async () => {
+  await loadSpotIndex();
+  if (!spotIndex || !spotIndex.length) return;
+  const spot = spotIndex[Math.floor(Math.random() * spotIndex.length)];
+  spotInput.value = spot.name;
+  renderSpots(spot.name);
+  goToSpot(spot);
+});
 spotInput.addEventListener("input", e => {
   clearTimeout(spotTimer);
   spotTimer = setTimeout(async () => {

@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;margin:0;padding:12px;color:#111}
+body{font-family:system-ui,sans-serif;margin:0;padding:12px;color:#111;background:#fff}
 h1{font-size:1.4rem;margin:.2em 0}
 #status{color:#555;margin:.2em 0 .6em}
 #map-wrap{display:flex;flex-direction:column}
@@ -29,3 +29,26 @@ h1{font-size:1.4rem;margin:.2em 0}
 #operators .type{color:#666;font-size:.85em;margin-left:.5em}
 #operators .services{display:block;color:#666;font-size:.85em;margin-top:2px}
 footer{color:#666;font-size:.85em;margin-top:20px;line-height:1.6}
+#spots .spot-sub{display:block;color:#666;font-size:.85em;margin-top:2px}
+.search-row{display:flex;gap:8px;align-items:stretch}
+.search-row input{flex:1;min-width:0}
+.search-row button{padding:0 14px;font-size:15px;white-space:nowrap;cursor:pointer}
+
+/* ダークモード */
+html[data-theme="dark"] body{background:#121212;color:#e8e8e8}
+html[data-theme="dark"] #status,html[data-theme="dark"] #pin-count,html[data-theme="dark"] #spot-count,html[data-theme="dark"] #operator-count,html[data-theme="dark"] footer,html[data-theme="dark"] #operators .type,html[data-theme="dark"] #operators .services,html[data-theme="dark"] #spots .note,html[data-theme="dark"] #spots .spot-sub{color:#aaa}
+html[data-theme="dark"] #map{border-color:#444}
+html[data-theme="dark"] #map-wrap:fullscreen{background:#121212}
+html[data-theme="dark"] #pin-detail{border-color:#444;background:#1c1c1c}
+html[data-theme="dark"] #spots li,html[data-theme="dark"] #operators li{border-bottom-color:#333}
+html[data-theme="dark"] input[type="search"]{background:#1c1c1c;color:#e8e8e8;border:1px solid #555}
+html[data-theme="dark"] button{background:#2a2a2a;color:#e8e8e8;border:1px solid #555;border-radius:6px}
+html[data-theme="dark"] a{color:#7ab8ff}
+html[data-theme="dark"] .leaflet-bar a{background:#2a2a2a;color:#e8e8e8;border-bottom-color:#444}
+html[data-theme="dark"] .leaflet-control-attribution{background:rgba(20,20,20,.8);color:#aaa}
+html[data-theme="dark"] .leaflet-control-attribution a{color:#7ab8ff}
+#theme-toggle{padding:6px 12px;cursor:pointer}
+#pin-detail .station-lines{color:#444}
+html[data-theme="dark"] #pin-detail .station-lines{color:#bbb}
+#pin-detail ruby rt{font-size:.55em;font-weight:normal;color:#555}
+html[data-theme="dark"] #pin-detail ruby rt{color:#aaa}
