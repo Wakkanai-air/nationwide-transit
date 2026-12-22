@@ -61,3 +61,7 @@ html[data-theme="dark"] #back-to-top-float{background:#2a2a2a;color:#e8e8e8;bord
 h1{display:flex;align-items:center;gap:12px;line-height:1.2;margin:.35em 0 .25em}
 .site-logo{width:42px;height:42px;border-radius:10px;flex:none;background:#fff;border:1px solid rgba(0,0,0,.10);box-shadow:0 1px 3px rgba(0,0,0,.12);object-fit:contain}
 html[data-theme="dark"] .site-logo{border-color:rgba(255,255,255,.22);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+
+/* 冒頭注記 */
+.site-note{margin:.2em 0 .7em;padding:8px 10px;border:1px solid #d7e3f4;border-radius:8px;background:#f2f7ff;color:#33475e;font-size:.88em;line-height:1.6}
+html[data-theme="dark"] .site-note{border-color:#3a4a63;background:#1b2433;color:#c6d4e8}
