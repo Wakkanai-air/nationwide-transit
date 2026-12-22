@@ -149,7 +149,7 @@ html[data-theme="dark"] .site-note{border-color:#3a4a63;background:#1b2433;color
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js"></script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<script src="app.js?v=fix34"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix34").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>

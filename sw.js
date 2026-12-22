@@ -2,8 +2,8 @@
 // 方針: 画面・コードは network-first（更新をすぐ反映）、
 // データJSONは stale-while-revalidate（表示は速く、裏で最新化）、
 // 画像は cache-first。地図タイル等クロスオリジンは触らない。
-const CACHE = "nationwide-transit-fix33";
-const CORE = ["./", "index.html", "app.js", "app.webmanifest", "logo.png", "apple-touch-icon.png", "icon-maskable-512.png"];
+const CACHE = "nationwide-transit-fix34";
+const CORE = ["./", "index.html", "app.js?v=fix34", "app.webmanifest", "logo.png", "apple-touch-icon.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -26,10 +26,25 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return; // Leaflet CDN・地図タイルは素通し
 
   const isData = url.pathname.endsWith(".json");
+  const isCell = /(^|\/)(\d+_\d+|merged\d+)\.json$/.test(url.pathname);
   const isImage = /\.(png|jpg|jpeg|gif|webp|svg|ico)$/.test(url.pathname);
 
+  if (isData && !isCell) {
+    // 事業者・読み・停留所ページ等のデータは network-first（更新を確実に反映。
+    // stale-while-revalidateだと初回表示が旧データのままになる事故があった）
+    event.respondWith(
+      fetch(req).then(res => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(cache => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
   if (isData) {
-    // stale-while-revalidate: キャッシュがあれば即返し、裏で更新する
+    // セル（ピン）は stale-while-revalidate。URLにバージョンが付くので旧セルは掴まない
     event.respondWith(
       caches.open(CACHE).then(async cache => {
         const cached = await cache.match(req);

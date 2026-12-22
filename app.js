@@ -9,6 +9,9 @@
 const KIND_NAMES = ["鉄道駅", "バス停", "港", "空港"];
 const KIND_COLORS = ["#2563eb", "#f97316", "#16a34a", "#ec4899"];
 const enabledKinds = [true, true, true, true];
+// データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
+const DATA_VERSION = "fix34";
+function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
 let saved = null;
@@ -74,7 +77,7 @@ function cellFile(lat, lon) {
 }
 function loadCell(file) {
   if (!cellCache.has(file)) {
-    cellCache.set(file, fetch(file)
+    cellCache.set(file, fetch(dataUrl(file))
       .then(r => (r.ok ? r.json() : null))
       .catch(() => null));
   }
@@ -202,7 +205,7 @@ let placeReadings = null; // 地点名 -> 読み、または地点名 -> [[緯�
 let placeReadingsPromise = null;
 function loadPlaceReadings() {
   if (!placeReadingsPromise) {
-    placeReadingsPromise = fetch("place-readings.json")
+    placeReadingsPromise = fetch(dataUrl("place-readings.json"))
       .then(r => (r.ok ? r.json() : {}))
       .then(d => { placeReadings = d; return d; })
       .catch(() => { placeReadings = {}; return placeReadings; });
@@ -211,19 +214,21 @@ function loadPlaceReadings() {
 }
 // 読みが名称にない要素（JR・駅等）を含む場合は出さない。
 // 例: 港ピン「境港」に鉄道由来の「じぇいあーるさかいみなとえき」が付く誤り防止。
-function readingFitsName(p, reading) {
-  if (!reading) return false;
-  if (reading.includes("じぇいあーる") && !/JR/i.test(p.name)) return false;
-  if (p.kind === 2 && /(じぇいあーる|えき$)/.test(reading) && !p.name.includes("駅")) return false;
-  if (reading.endsWith("えき") && !p.name.includes("駅") &&
-      !/(植木|家城)$/.test(p.name)) return false;
-  return true;
+// 名称にない要素（JR・駅）が読みに混ざっていたら、その部分だけ落として出す。
+// 古い読みデータがキャッシュに残っていても表示上で直るようにする二重防御。
+function cleanReading(p, reading) {
+  if (!reading) return "";
+  let r = reading;
+  if (!/JR/i.test(p.name)) r = r.replace(/じぇいあーる/g, "");
+  if (!p.name.includes("駅") && r.endsWith("えき") &&
+      !/(植木|家城)(（.*）)?$/.test(p.name)) r = r.slice(0, -2);
+  return r;
 }
 function findReading(p) {
   if (!placeReadings) return "";
   const v = placeReadings[p.name];
   if (!v) return "";
-  if (typeof v === "string") return readingFitsName(p, v) ? v : "";
+  if (typeof v === "string") return cleanReading(p, v);
   // 座標付き: 1km以内のうち一番近いものを採用
   let best = "", bestDist = 1000 * 1000;
   for (const [latE4, lngE4, reading] of v) {
@@ -232,13 +237,13 @@ function findReading(p) {
     const d = dLat * dLat + dLng * dLng;
     if (d < bestDist) { bestDist = d; best = reading; }
   }
-  return readingFitsName(p, best) ? best : "";
+  return cleanReading(p, best);
 }
 let stationLines = null; // 駅名 -> [[緯度*10000,経度*10000,"運営会社|路線名"],...]（国土数値情報N02）
 let stationLinesPromise = null;
 function loadStationLines() {
   if (!stationLinesPromise) {
-    stationLinesPromise = fetch("station-lines.json")
+    stationLinesPromise = fetch(dataUrl("station-lines.json"))
       .then(r => (r.ok ? r.json() : {}))
       .then(d => { stationLines = d; return d; })
       .catch(() => { stationLines = {}; return stationLines; });
@@ -285,18 +290,22 @@ let stationUrls = null; // {urls: {"駅名|事業者名": 公式駅ページURL}
 let stationUrlsPromise = null;
 function loadStationUrls() {
   if (!stationUrlsPromise) {
-    stationUrlsPromise = fetch("station-urls.json")
+    stationUrlsPromise = fetch(dataUrl("station-urls.json"))
       .then(r => r.ok ? r.json() : { urls: {} })
       .then(d => { stationUrls = d; return d; })
       .catch(() => { stationUrls = { urls: {} }; return stationUrls; });
   }
   return stationUrlsPromise;
 }
+const BUS_OPERATOR_ALIASES = {
+  "神戸市営バス": "神戸市", "神戸市バス": "神戸市", "神戸市交通局": "神戸市",
+};
 function stationPageUrl(name, operator, pin, dict) {
-  const urls = dict || (stationUrls && stationUrls.urls);
+  // dictが渡されたらそれだけを見る（busUrlsが無い旧データで駅辞書へ落とさない）
+  const urls = dict !== undefined ? dict : (stationUrls && stationUrls.urls);
   if (!urls) return null;
   operator = operator.replace(/\((貨物|休止)\)$/, "").replace(/（(貨物|休止)）$/, "");
-  const canon = LINE_OPERATOR_ALIASES[operator] || operator;
+  const canon = BUS_OPERATOR_ALIASES[operator] || LINE_OPERATOR_ALIASES[operator] || operator;
   // 座標付きキー（同名駅の区別用）があれば、ピンから1km以内で一番近いものを採用する。
   // 座標付きキーがあるのに近くに無い場合は、別駅のページを出さないよう通常キーへ落とさない。
   let best = null, bestDist = 1000 * 1000, hasCoordKey = false;
@@ -316,7 +325,13 @@ function stationPageUrl(name, operator, pin, dict) {
     }
     if (hasCoordKey) return best;
   }
-  return urls[name + "|" + operator] || urls[name + "|" + canon] || null;
+  for (const op of [operator, canon]) {
+    if (urls[name + "|" + op]) return urls[name + "|" + op];
+  }
+  for (const [alias, target] of Object.entries(BUS_OPERATOR_ALIASES)) {
+    if (target === operator && urls[name + "|" + alias]) return urls[name + "|" + alias];
+  }
+  return null;
 }
 const operatorLookup = new Map();
 function normalizeOperatorName(s) {
@@ -688,7 +703,7 @@ function loadSpotIndex() {
   if (!spotIndexPromise) {
     const note = document.getElementById("spot-count");
     note.textContent = "（検索データを読み込み中…）";
-    spotIndexPromise = fetch("search-index.json")
+    spotIndexPromise = fetch(dataUrl("search-index.json"))
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(data => {
         const names = data.names.split("\n");
@@ -903,16 +918,16 @@ spotInput.addEventListener("input", e => {
 });
 
 // ---- 初期読み込み ----
-fetch("manifest.json").then(r => r.json()).then(m => {
+fetch(dataUrl("manifest.json")).then(r => r.json()).then(m => {
   manifest = m;
   renderStatus();
   ensureCells();
 }).catch(() => ensureCells());
 
-fetch("terminal-operators.json").then(r => r.ok ? r.json() : []).then(d => { terminalOperators = d; }).catch(() => {});
-fetch("airport-airlines.json").then(r => r.ok ? r.json() : {}).then(d => { airportAirlines = d; }).catch(() => {});
-fetch("airport-urls.json").then(r => r.ok ? r.json() : {}).then(d => { airportUrls = d; }).catch(() => {});
-fetch("operators.json").then(r => r.json()).then(data => {
+fetch(dataUrl("terminal-operators.json")).then(r => r.ok ? r.json() : []).then(d => { terminalOperators = d; }).catch(() => {});
+fetch(dataUrl("airport-airlines.json")).then(r => r.ok ? r.json() : {}).then(d => { airportAirlines = d; }).catch(() => {});
+fetch(dataUrl("airport-urls.json")).then(r => r.ok ? r.json() : {}).then(d => { airportUrls = d; }).catch(() => {});
+fetch(dataUrl("operators.json")).then(r => r.json()).then(data => {
   operators = data;
   buildOperatorLookup();
   renderStatus();
