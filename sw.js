@@ -2,7 +2,7 @@
 // 方針: 画面・コードは network-first（更新をすぐ反映）、
 // データJSONは stale-while-revalidate（表示は速く、裏で最新化）、
 // 画像は cache-first。地図タイル等クロスオリジンは触らない。
-const CACHE = "nationwide-transit-fix28";
+const CACHE = "nationwide-transit-fix31";
 const CORE = ["./", "index.html", "app.js", "app.webmanifest", "logo.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", event => {

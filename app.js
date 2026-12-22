@@ -33,6 +33,14 @@ const themeButton = document.getElementById("theme-toggle");
 function renderThemeButton() {
   themeButton.textContent = isDark() ? "ライトモード" : "ダークモード";
 }
+// PWAの端の色（theme-color / manifest）をライト/ダークに合わせる
+function applyThemeColor() {
+  const meta = document.getElementById("theme-color");
+  if (meta) meta.content = isDark() ? "#121212" : "#ffffff";
+  const link = document.getElementById("app-manifest");
+  if (link) link.href = isDark() ? "app-dark.webmanifest" : "app.webmanifest";
+}
+applyThemeColor();
 renderThemeButton();
 themeButton.addEventListener("click", () => {
   const next = isDark() ? "light" : "dark";
@@ -40,6 +48,7 @@ themeButton.addEventListener("click", () => {
   try { localStorage.setItem("theme", next); } catch (e) { /* 保存できなくても切り替えは続ける */ }
   applyTiles();
   renderThemeButton();
+  applyThemeColor();
 });
 if (window.matchMedia) {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
@@ -49,6 +58,7 @@ if (window.matchMedia) {
     document.documentElement.dataset.theme = e.matches ? "dark" : "light";
     applyTiles();
     renderThemeButton();
+    applyThemeColor();
   });
 }
 
@@ -366,7 +376,7 @@ function collectOperators(p) {
   if (p.kind === 1) {
     for (const t of terminalOperators) {
       if (!isFinite(t.lat) || !isFinite(t.lng)) continue;
-      if (!(t.names || []).includes(p.name)) continue;
+      if (!(t.names || []).some(n => normalizePlaceName(n, 1) === normalizePlaceName(p.name, 1))) continue;
       const dLat = (t.lat - p.lat) * 111000;
       const dLng = (t.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
       const radius = t.radius_m || 300;
@@ -538,6 +548,7 @@ document.querySelectorAll("#filters input[data-kind]").forEach(cb => {
   cb.addEventListener("change", () => {
     enabledKinds[Number(cb.dataset.kind)] = cb.checked;
     pinLayer.redraw();
+    if (spotIndex && spotInput.value) renderSpots(spotInput.value);
   });
 });
 
@@ -642,9 +653,10 @@ document.getElementById("operator-random").addEventListener("click", () => {
 let spotIndex = null; // [{name, norm, kind, lat, lng, area, op}]
 let spotIndexPromise = null;
 function normalizeSpot(s) {
-  return s.trim().toLowerCase()
-    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
-    .replace(/[\s　・･]/g, "");
+  // 全角半角・空白・中黒・先頭JRの表記ゆれを吸収する（例: ＪＲ博多南駅=博多南駅）
+  return s.normalize("NFKC").trim().toLowerCase()
+    .replace(/[\s　・･]/g, "")
+    .replace(/^jr/, "");
 }
 function loadSpotIndex() {
   if (!spotIndexPromise) {
@@ -734,6 +746,8 @@ function renderSpots(q) {
   }
   const hits = [];
   for (const s of spotIndex) {
+    // 種別チェックを外したものは候補にも出さない（ランダムと同じ連動。事業者検索は対象外）
+    if (!enabledKinds[s.kind]) continue;
     const hinted = !hintKinds || hintKinds.includes(s.kind);
     let rank = -1;
     if (s.norm === query || (hintKinds && hinted && s.norm === base)) rank = 0; // 完全一致（種別語を除く場合は対象種別のみ）
@@ -747,6 +761,34 @@ function renderSpots(q) {
   const kindRank = [0, 3, 2, 1];
   hits.sort((a, b) => a[0] - b[0] || kindRank[a[1].kind] - kindRank[b[1].kind] ||
     a[1].name.length - b[1].name.length);
+  // 同じ乗り場群が表記ゆれ・近接ポールで複数候補に出るのを1件にまとめる
+  // （索引側でも統合済みだが、古い索引がキャッシュに残っていても分裂しない保険）
+  const merged = [];
+  const mergedByKey = new Map();
+  for (const hit of hits) {
+    const s = hit[1];
+    const key = s.noCoord
+      ? s.kind + "|" + normalizePlaceName(s.name, s.kind) + "|" + (s.area || "") + "|nc"
+      : s.kind + "|" + normalizePlaceName(s.name, s.kind) + "|" +
+        Math.round(s.lat * 500) + "|" + Math.round(s.lng * 500);
+    const prev = mergedByKey.get(key);
+    if (!prev) { hit[1] = { ...s }; mergedByKey.set(key, hit); merged.push(hit); continue; }
+    const p = prev[1];
+    // 事業者表示を合算（「○○ほかN社」形式を解いて数え直す）
+    const opsOf = t => {
+      const m = /^(.*)ほか(\d+)社$/.exec(t || "");
+      return m ? [m[1], Number(m[2]) + 1] : [t || "", t ? 1 : 0];
+    };
+    const [pFirst, pCount] = opsOf(p.op);
+    const [sFirst, sCount] = opsOf(s.op);
+    const total = pCount + (sFirst && sFirst !== pFirst ? sCount : 0);
+    p.op = pFirst + (total > 1 ? "ほか" + (total - 1) + "社" : "");
+    if (!p.area && s.area) p.area = s.area;
+    // 表示名はJRなし・「駅」付きを優先
+    const better = n => (/^jr/i.test(n.normalize("NFKC")) ? 0 : 2) + (n.endsWith("駅") ? 1 : 0);
+    if (better(s.name) > better(p.name)) p.name = s.name;
+  }
+  hits.length = 0; hits.push(...merged);
   const LIMIT = 50;
   const frag = document.createDocumentFragment();
   for (const [, s] of hits.slice(0, LIMIT)) {
