@@ -69,12 +69,16 @@ function loadCell(file) {
   return cellCache.get(file);
 }
 function cellsForBounds(bounds) {
+  if (manifest && manifest.cells) {
+    return manifest.cells
+      .filter(c => c.maxLat > bounds.getSouth() && c.minLat < bounds.getNorth() &&
+                   c.maxLon > bounds.getWest() && c.minLon < bounds.getEast())
+      .map(c => c.file);
+  }
   const files = [];
-  const valid = manifest ? new Set(manifest.cells.map(c => c.file)) : null;
   for (let lat = Math.floor(bounds.getSouth()); lat <= Math.floor(bounds.getNorth()); lat++) {
     for (let lon = Math.floor(bounds.getWest()); lon <= Math.floor(bounds.getEast()); lon++) {
-      const f = lat + "_" + lon + ".json";
-      if (!valid || valid.has(f)) files.push(f);
+      files.push(lat + "_" + lon + ".json");
     }
   }
   return files;
