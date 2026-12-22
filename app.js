@@ -22,7 +22,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix36";
+const DATA_VERSION = "fix37";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -710,7 +710,8 @@ document.getElementById("operator-random").addEventListener("click", () => {
 // 索引 search-index.json は全国分で大きいので、検索欄を初めて触ったときだけ読み込む。
 // 形式v2: {names:"名前\n…", areas:"都道府県市区町村\n…", ops:"事業者表示\n…",
 //   points:[件数,種別,緯度*10000,経度*10000,市区町村番号,事業者番号, …]}（名前順）
-let spotIndex = null; // [{name, norm, kind, lat, lng, area, op}]
+let spotIndex = null;
+let spotAliases = []; // [[別名,正式名]] 旧名・地域略称検索 // [{name, norm, kind, lat, lng, area, op}]
 let spotIndexPromise = null;
 function normalizeSpot(s) {
   // 吸収するのは全角英数字→半角と英字の大小だけ（例: ＪＲ博多南駅=JR博多南駅）。
@@ -727,6 +728,7 @@ function loadSpotIndex() {
     spotIndexPromise = fetch(dataUrl("search-index.json"))
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(data => {
+        spotAliases = data.aliases || [];
         const names = data.names.split("\n");
         const areas = (data.areas || "").split("\n");
         const ops = (data.ops || "").split("\n");
@@ -814,6 +816,11 @@ function renderSpots(q) {
       break;
     }
   }
+  const aliasTargets = new Set();
+  for (const [alias, formal] of spotAliases) {
+    const a = normalizeSpot(alias);
+    if (a === query || a.startsWith(query) || query.startsWith(a)) aliasTargets.add(normalizeSpot(formal));
+  }
   const hits = [];
   for (const s of spotIndex) {
     // 種別チェックを外したものは候補にも出さない（ランダムと同じ連動。事業者検索は対象外）
@@ -821,7 +828,8 @@ function renderSpots(q) {
     if (!passesAreaOperator(s.pref, s.detail || s.op)) continue;
     const hinted = !hintKinds || hintKinds.includes(s.kind);
     let rank = -1;
-    if (s.norm === query || (hintKinds && hinted && s.norm === base)) rank = 0; // 完全一致（種別語を除く場合は対象種別のみ）
+    if (aliasTargets.has(s.norm)) rank = 0;
+    else if (s.norm === query || (hintKinds && hinted && s.norm === base)) rank = 0; // 完全一致（種別語を除く場合は対象種別のみ）
     else if (s.norm.startsWith(query)) rank = 1;                              // 前方一致（入力そのまま）
     else if (hinted && base !== query && s.norm.startsWith(base)) rank = 2;    // 前方一致（種別語を除く・対象種別のみ）
     else if (s.norm.includes(query)) rank = 3;                                // 部分一致（入力そのまま）
