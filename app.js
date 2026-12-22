@@ -33,12 +33,14 @@ const themeButton = document.getElementById("theme-toggle");
 function renderThemeButton() {
   themeButton.textContent = isDark() ? "ライトモード" : "ダークモード";
 }
-// PWAの端の色（theme-color / manifest）をライト/ダークに合わせる
+// 端の色（theme-color）をライト/ダークに合わせる。
+// manifestのリンクは切り替えない: インストール済みPWAはインストール時の
+// manifest URLを保持するので、リンクを差し替えても下ナビバー等には効かず、
+// 逆に新規インストール時の色がその時点のテーマで固定されてしまう。
+// media付きmeta 2枚とも確定テーマ色に書き換え、手動切替をOS設定より優先する。
 function applyThemeColor() {
-  const meta = document.getElementById("theme-color");
-  if (meta) meta.content = isDark() ? "#121212" : "#ffffff";
-  const link = document.getElementById("app-manifest");
-  if (link) link.href = isDark() ? "app-dark.webmanifest" : "app.webmanifest";
+  const color = isDark() ? "#121212" : "#ffffff";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(meta => { meta.content = color; });
 }
 applyThemeColor();
 renderThemeButton();
@@ -327,17 +329,25 @@ function findOperator(name) {
 }
 
 // ---- ピンを押したら詳細を地図の下に出す（必ず出す） ----
-// 停留所名の表記ゆれを同一停留所として扱うための正規化。
-// 例:「ＪＲ博多南駅」「JR博多南駅」「博多南駅」は同じ乗り場群として
-// 事業者を合算する（春日市だけ／西鉄バスだけに分かれて見えるのを防ぐ）。
-// 鉄道駅は別施設の誤統合を避けるため、先頭JR・末尾「駅」は落とさない。
+// 停留所名を同一停留所として扱うための正規化。
+// 統合してよいのは全角英数字→半角の違いだけ（例:「ＪＲ博多南駅」=「JR博多南駅」）。
+// JRの有無・末尾「駅」の有無・空白・中黒の違いは名前自体が違うものとして分け、
+// 落とさない（例:「JR博多南駅」と「博多南駅」は別乗り場として別候補・別合算）。
+// 英字の大小は照合のときだけ同一視する（表示名は元のまま）。
 function normalizePlaceName(name, kind) {
-  let s = (name || "").normalize("NFKC").toLowerCase()
-    .replace(/[\s　・･]/g, "");
-  if (kind === 1) {
-    s = s.replace(/^jr/, "").replace(/駅$/, "");
-  }
-  return s;
+  return (name || "")
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .toLowerCase();
+}
+// 同名ピンを同じ乗り場群として統合する距離（search-index.json の生成基準と共通）。
+// 上下線のポールや乗り場が少し離れている分を拾うための上限で、これより離れた
+// 同名は別候補・別合算にする。バス停200m（駅前・ターミナル・○○駅は300m）、
+// 鉄道駅50m、港200m、空港500m。索引側はこの距離以内で連鎖するピン同士をまとめる。
+function mergeRadiusM(name, kind) {
+  if (kind === 0) return 50;
+  if (kind === 1) return /(駅前|ターミナル|駅)$/.test(name || "") ? 300 : 200;
+  if (kind === 2) return 200;
+  return 500;
 }
 function boundsAround(lat, lng, radiusM) {
   const dLat = radiusM / 111000;
@@ -352,12 +362,14 @@ function collectOperators(p) {
     if (!n || seen.has(n)) return;
     seen.add(n); out.push(n);
   };
-  // 自分自身＋同名・近接ピンの事業者を統合（共同運行・複数乗り入れ対応）。
+  // 自分自身＋完全同名（全角英数字の違いのみ許容）・近接ピンの事業者を統合
+  // （共同運行・複数乗り入れ対応）。JR有無・駅有無・空白・中黒が違うピンは
+  // 別乗り場として合算しない。
   // ただし鉄道駅は同名でも別施設のことがある（例: JR枝川駅ととさでん
-  // 枝川停留場は約125m離れた別施設）ため、ほぼ同座標の重複ピンだけ統合し、
-  // 近くの別駅の事業者は付けない。バス停等は従来どおり約200mで統合する。
-  const mergeRadius = p.kind === 0 ? 10
-    : /(駅前|ターミナル)$/.test(p.name) ? 300 : 200;
+  // 枝川停留場は約125m離れた別施設）ため、詳細の事業者合算だけはほぼ同座標の
+  // 重複ピン（10m）に限る（検索候補の統合基準50mより厳しくする）。
+  // バス停・港・空港は検索索引と同じ距離基準で合算する。
+  const mergeRadius = p.kind === 0 ? 10 : mergeRadiusM(p.name, p.kind);
   // 表示範囲の端でも近接ピンを拾えるよう、ピン中心の範囲で探す
   const bounds = boundsAround(p.lat, p.lng, mergeRadius);
   const targetName = normalizePlaceName(p.name, p.kind);
@@ -653,10 +665,12 @@ document.getElementById("operator-random").addEventListener("click", () => {
 let spotIndex = null; // [{name, norm, kind, lat, lng, area, op}]
 let spotIndexPromise = null;
 function normalizeSpot(s) {
-  // 全角半角・空白・中黒・先頭JRの表記ゆれを吸収する（例: ＪＲ博多南駅=博多南駅）
-  return s.normalize("NFKC").trim().toLowerCase()
-    .replace(/[\s　・･]/g, "")
-    .replace(/^jr/, "");
+  // 吸収するのは全角英数字→半角と英字の大小だけ（例: ＪＲ博多南駅=JR博多南駅）。
+  // JR有無・駅有無・空白・中黒は名前の違いとして残すので、
+  // 「博多南駅」で検索すると完全一致の博多南駅が先に、JR博多南駅は部分一致で別候補に出る。
+  return s.trim()
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .toLowerCase();
 }
 function loadSpotIndex() {
   if (!spotIndexPromise) {
@@ -715,15 +729,21 @@ async function goToSpot(spot) {
   }
   map.setView([spot.lat, spot.lng], Math.max(map.getZoom(), 14));
   await ensureCells();
-  // 索引の代表点から、実ピンのうち同名・同種別で一番近いものを詳細表示に使う
-  let best = null, bestDist = Infinity;
+  // 索引の代表点から、実ピンのうち完全同名・同種別で一番近いものを詳細表示に使う。
+  // 同名で別乗り場が近接している場合（例: 鶴橋の近鉄/JR）は、候補の事業者と
+  // 合うピンを優先して、押した候補と違う事業者の詳細を出さないようにする。
+  let best = null, bestDist = Infinity, bestOpMatch = false;
   const spotName = normalizePlaceName(spot.name, spot.kind);
+  const firstOp = (spot.op || "").replace(/ほか\d+社$/, "");
   for (const p of visiblePoints(map.getBounds())) {
     if (p.kind !== spot.kind || normalizePlaceName(p.name, p.kind) !== spotName) continue;
     const dLat = (p.lat - spot.lat) * 111000;
     const dLng = (p.lng - spot.lng) * 111000 * Math.cos(spot.lat * Math.PI / 180);
     const d = dLat * dLat + dLng * dLng;
-    if (d < bestDist) { bestDist = d; best = p; }
+    const opMatch = !!firstOp && (p.detail || "").split("、").includes(firstOp);
+    if ((opMatch && !bestOpMatch) || (opMatch === bestOpMatch && d < bestDist)) {
+      bestDist = d; best = p; bestOpMatch = opMatch;
+    }
   }
   showDetail(best || { lat: spot.lat, lng: spot.lng, kind: spot.kind, name: spot.name, detail: "" });
   document.getElementById("map-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -761,19 +781,40 @@ function renderSpots(q) {
   const kindRank = [0, 3, 2, 1];
   hits.sort((a, b) => a[0] - b[0] || kindRank[a[1].kind] - kindRank[b[1].kind] ||
     a[1].name.length - b[1].name.length);
-  // 同じ乗り場群が表記ゆれ・近接ポールで複数候補に出るのを1件にまとめる
-  // （索引側でも統合済みだが、古い索引がキャッシュに残っていても分裂しない保険）
+  // 同じ乗り場群（完全同名・近接）が複数候補に出るのを1件にまとめる保険
+  // （索引側でも統合済みだが、古い索引がキャッシュに残っていても分裂しないため）。
+  // 名前が違うもの（JR有無・駅有無・空白・中黒）はまとめず、離れた同名も分ける。
+  // 索引が正なので、保険は重心同士が統合距離の半分以内で重なっている重複だけに限る
+  // （境界付近で正当に分かれた同名候補＝重心約200mのバス停や約47mの鶴橋駅同士を潰さないため）。
   const merged = [];
-  const mergedByKey = new Map();
+  const mergedByName = new Map(); // 種別|正規化名 -> 統合済み候補の配列
   for (const hit of hits) {
     const s = hit[1];
-    const key = s.noCoord
-      ? s.kind + "|" + normalizePlaceName(s.name, s.kind) + "|" + (s.area || "") + "|nc"
-      : s.kind + "|" + normalizePlaceName(s.name, s.kind) + "|" +
-        Math.round(s.lat * 500) + "|" + Math.round(s.lng * 500);
-    const prev = mergedByKey.get(key);
-    if (!prev) { hit[1] = { ...s }; mergedByKey.set(key, hit); merged.push(hit); continue; }
+    const key = s.kind + "|" + normalizePlaceName(s.name, s.kind);
+    const radius = mergeRadiusM(s.name, s.kind) / 2;
+    let prev = null;
+    for (const cand of mergedByName.get(key) || []) {
+      const p = cand[1];
+      if (s.noCoord || p.noCoord) {
+        if (s.noCoord && p.noCoord && (s.area || "") === (p.area || "")) { prev = cand; break; }
+        continue;
+      }
+      const near = p._coords.some(([lat, lng]) => {
+        const dLat = (lat - s.lat) * 111000;
+        const dLng = (lng - s.lng) * 111000 * Math.cos(s.lat * Math.PI / 180);
+        return dLat * dLat + dLng * dLng <= radius * radius;
+      });
+      if (near) { prev = cand; break; }
+    }
+    if (!prev) {
+      hit[1] = { ...s, _coords: s.noCoord ? [] : [[s.lat, s.lng]] };
+      if (!mergedByName.has(key)) mergedByName.set(key, []);
+      mergedByName.get(key).push(hit);
+      merged.push(hit);
+      continue;
+    }
     const p = prev[1];
+    if (!s.noCoord) p._coords.push([s.lat, s.lng]);
     // 事業者表示を合算（「○○ほかN社」形式を解いて数え直す）
     const opsOf = t => {
       const m = /^(.*)ほか(\d+)社$/.exec(t || "");
@@ -784,9 +825,6 @@ function renderSpots(q) {
     const total = pCount + (sFirst && sFirst !== pFirst ? sCount : 0);
     p.op = pFirst + (total > 1 ? "ほか" + (total - 1) + "社" : "");
     if (!p.area && s.area) p.area = s.area;
-    // 表示名はJRなし・「駅」付きを優先
-    const better = n => (/^jr/i.test(n.normalize("NFKC")) ? 0 : 2) + (n.endsWith("駅") ? 1 : 0);
-    if (better(s.name) > better(p.name)) p.name = s.name;
   }
   hits.length = 0; hits.push(...merged);
   const LIMIT = 50;
