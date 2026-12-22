@@ -209,11 +209,21 @@ function loadPlaceReadings() {
   }
   return placeReadingsPromise;
 }
+// 読みが名称にない要素（JR・駅等）を含む場合は出さない。
+// 例: 港ピン「境港」に鉄道由来の「じぇいあーるさかいみなとえき」が付く誤り防止。
+function readingFitsName(p, reading) {
+  if (!reading) return false;
+  if (reading.includes("じぇいあーる") && !/JR/i.test(p.name)) return false;
+  if (p.kind === 2 && /(じぇいあーる|えき$)/.test(reading) && !p.name.includes("駅")) return false;
+  if (reading.endsWith("えき") && !p.name.includes("駅") &&
+      !/(植木|家城)$/.test(p.name)) return false;
+  return true;
+}
 function findReading(p) {
   if (!placeReadings) return "";
   const v = placeReadings[p.name];
   if (!v) return "";
-  if (typeof v === "string") return v;
+  if (typeof v === "string") return readingFitsName(p, v) ? v : "";
   // 座標付き: 1km以内のうち一番近いものを採用
   let best = "", bestDist = 1000 * 1000;
   for (const [latE4, lngE4, reading] of v) {
@@ -222,7 +232,7 @@ function findReading(p) {
     const d = dLat * dLat + dLng * dLng;
     if (d < bestDist) { bestDist = d; best = reading; }
   }
-  return best;
+  return readingFitsName(p, best) ? best : "";
 }
 let stationLines = null; // 駅名 -> [[緯度*10000,経度*10000,"運営会社|路線名"],...]（国土数値情報N02）
 let stationLinesPromise = null;
@@ -282,8 +292,9 @@ function loadStationUrls() {
   }
   return stationUrlsPromise;
 }
-function stationPageUrl(name, operator, pin) {
-  if (!stationUrls || !stationUrls.urls) return null;
+function stationPageUrl(name, operator, pin, dict) {
+  const urls = dict || (stationUrls && stationUrls.urls);
+  if (!urls) return null;
   operator = operator.replace(/\((貨物|休止)\)$/, "").replace(/（(貨物|休止)）$/, "");
   const canon = LINE_OPERATOR_ALIASES[operator] || operator;
   // 座標付きキー（同名駅の区別用）があれば、ピンから1km以内で一番近いものを採用する。
@@ -292,7 +303,7 @@ function stationPageUrl(name, operator, pin) {
   if (pin && isFinite(pin.lat) && isFinite(pin.lng)) {
     for (const op of [operator, canon]) {
       const prefix = name + "|" + op + "|";
-      for (const key of Object.keys(stationUrls.urls)) {
+      for (const key of Object.keys(urls)) {
         if (!key.startsWith(prefix)) continue;
         const [lat, lng] = key.slice(prefix.length).split(",").map(Number);
         if (!isFinite(lat) || !isFinite(lng)) continue;
@@ -300,13 +311,12 @@ function stationPageUrl(name, operator, pin) {
         const dLat = (lat - pin.lat) * 111000;
         const dLng = (lng - pin.lng) * 111000 * Math.cos(pin.lat * Math.PI / 180);
         const d = dLat * dLat + dLng * dLng;
-        if (d < bestDist) { bestDist = d; best = stationUrls.urls[key]; }
+        if (d < bestDist) { bestDist = d; best = urls[key]; }
       }
     }
     if (hasCoordKey) return best;
   }
-  return stationUrls.urls[name + "|" + operator] ||
-    stationUrls.urls[name + "|" + canon] || null;
+  return urls[name + "|" + operator] || urls[name + "|" + canon] || null;
 }
 const operatorLookup = new Map();
 function normalizeOperatorName(s) {
@@ -454,20 +464,22 @@ function showDetail(p) {
     el.appendChild(lineEl);
     el.appendChild(document.createElement("br"));
   }
-  if (p.kind === 0) {
+  if (p.kind === 0 || p.kind === 1) {
     if (!stationUrls) {
       loadStationUrls().then(() => { if (selected === p) showDetail(p); });
     } else {
+      const dict = p.kind === 0 ? stationUrls.urls : stationUrls.busUrls;
       const seenUrl = new Set();
       const links = [];
       for (const part of parts) {
-        const url = stationPageUrl(p.name, part, p);
+        const url = stationPageUrl(p.name, part, p, dict);
         if (url && !seenUrl.has(url)) { seenUrl.add(url); links.push([part, url]); }
       }
       if (links.length) {
         const span = document.createElement("span");
         span.className = "station-official";
-        span.appendChild(document.createTextNode("駅公式ページ: "));
+        span.appendChild(document.createTextNode(
+          p.kind === 0 ? "駅公式ページ: " : "停留所公式ページ: "));
         links.forEach(([part, url], i) => {
           if (i) span.appendChild(document.createTextNode("、"));
           const a = document.createElement("a");

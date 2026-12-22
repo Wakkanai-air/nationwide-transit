@@ -81,9 +81,11 @@ h1{display:flex;align-items:center;gap:12px;line-height:1.2;margin:.35em 0 .25em
 .site-logo{width:42px;height:42px;border-radius:10px;flex:none;background:#fff;border:1px solid #d9d9d9;object-fit:cover}
 html[data-theme="dark"] .site-logo{border-color:#8a8a8a}
 
-/* 冒頭注記 */
+/* 使い方（折りたたみ） */
 .site-note{margin:.2em 0 .7em;padding:8px 10px;border:1px solid #d7e3f4;border-radius:8px;background:#f2f7ff;color:#33475e;font-size:.88em;line-height:1.6}
 html[data-theme="dark"] .site-note{border-color:#3a4a63;background:#1b2433;color:#c6d4e8}
+.site-note summary{cursor:pointer;font-weight:600}
+.site-note ul{margin:.4em 0 .2em;padding-left:1.2em}
 
 </style>
 <script>try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";var c=dark?"#121212":"#ffffff";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c;});}catch(e){}</script>
@@ -91,8 +93,17 @@ html[data-theme="dark"] .site-note{border-color:#3a4a63;background:#1b2433;color
 <body>
 <header>
   <h1><img class="site-logo" src="logo.png" alt="" width="42" height="42">全国交通検索</h1>
-  <p id="status">読み込み中…</p>
-  <p class="site-note">地図のピンは、位置を確認できた停留所・駅・港・空港だけを表示しています。位置が確認できていないものはピンが無く、スポット検索と事業者一覧にだけ出る場合があります。時刻表・運賃は各事業者の公式ページで確認してください。</p>
+  <details class="site-note">
+    <summary>使い方</summary>
+    <ul>
+      <li>スポット検索: 駅名・バス停名・港名・空港名で探し、候補を押すと地図がその場所へ移動します。</li>
+      <li>事業者検索: 会社名・略称・サービス名で探せます。事業者名を押すと公式ホームページへ飛びます。</li>
+      <li>ピンの色は鉄道駅=青、バス停=橙、港=緑、空港=桃色です。チェックを外した種類は地図・スポット検索・ランダムに出ません。ピンを押すと地点名・事業者・公式ページが地図の下に出ます。</li>
+      <li>ランダムボタンで、チェック中の種類からランダムな地点・事業者を出せます。</li>
+      <li>ダーク／ライトボタンで表示を切り替えられます（次回もそのまま）。ブラウザのメニューからホーム画面に追加（インストール）するとアプリのように使えます。</li>
+      <li>地図のピンは、位置を確認できた停留所・駅・港・空港だけを表示しています。位置が確認できていないものはピンが無く、スポット検索と事業者一覧にだけ出る場合があります。時刻表・運賃は各事業者の公式ページで確認してください。</li>
+    </ul>
+  </details>
   <button id="theme-toggle" type="button">ダークモード</button>
 </header>
 
@@ -133,6 +144,7 @@ html[data-theme="dark"] .site-note{border-color:#3a4a63;background:#1b2433;color
   <p>バス停ピンは国土数値情報（令和4年度）等をもとにしたデモ登録分で、現在の停留所と異なる場合があります。港ピンの一部は平成24年度の定期旅客航路データをもとにしており、現在の運航と異なる場合があります。</p>
   <p>高速バス停留所ピンの一部は、国土数値情報（高速バス停留所データ）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P36-2023.html）を加工して作成しています（2023年度版、CC BY 4.0）。</p>
   <p>鉄道駅の路線名は国土数値情報「鉄道データ」（N02、2025年度版、CC BY 4.0）によります。地点名のふりがなは、GTFSデータリポジトリ・北海道オープンデータプラットフォーム（HODA）・BODIK掲載の各事業者のGTFS（CC BY 4.0等）のtranslations（ja-Hrkt）およびOpenStreetMap contributors（ODbL 1.0）の読みデータによります。一部ピンの位置はOpenStreetMap contributors（ODbL 1.0）およびGTFSデータリポジトリ掲載の各事業者のGTFS（CC BY 4.0／CC0 1.0）のデータによります。読みが確認できなかった地点にはふりがなを表示しません。</p>
+  <p id="status">読み込み中…</p>
 </footer>
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
