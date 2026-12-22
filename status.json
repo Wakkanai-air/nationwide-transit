@@ -1,35 +1,27 @@
 {
-  "checked_at": "2026-12-21",
+  "checked_at": "2026-12-22",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "JRバス関東",
-      "url": "https://www.jrbuskanto.co.jp/"
+      "name": "鹿児島交通",
+      "url": "https://www.kagoshima-kotsu.co.jp/"
     },
     {
-      "name": "青森市営バス",
-      "url": "http://www.bus.city.aomori.aomori.jp/"
+      "name": "金沢ライトアップバス実行委員会",
+      "url": "https://www.hokutetsu.co.jp/tourism-bus/lightup"
     },
     {
-      "name": "アクアネット広島",
-      "url": "https://www.aqua-net-h.co.jp/time_table/"
+      "name": "家老渡フェリー汽船",
+      "url": "https://karouto-ferry.com/"
     },
     {
-      "name": "東運輸",
-      "url": "http://www.azumabus.co.jp/"
+      "name": "関門汽船",
+      "url": "https://www.kanmon-kisen.co.jp/"
     },
     {
-      "name": "網走バス",
-      "url": "http://www.abashiribus.com/"
-    },
-    {
-      "name": "あみ達",
-      "url": "https://www.amitatsu.jp/"
-    },
-    {
-      "name": "石崎汽船",
-      "url": "http://www.ishizakikisen.co.jp/"
+      "name": "北大阪急行電鉄",
+      "url": "https://www.kita-kyu.co.jp/"
     }
   ],
   "gtfs_feed_ids": [
@@ -660,5 +652,551 @@
   ],
   "gtfs_feeds": 624,
   "url_checked_today": 300,
-  "url_cycle_days": 9
+  "url_cycle_days": 10,
+  "url_failures": {
+    "鹿児島交通": {
+      "url": "https://www.kagoshima-kotsu.co.jp/",
+      "count": 1,
+      "first_failed_at": "2026-12-22",
+      "last_failed_at": "2026-12-22"
+    },
+    "金沢ライトアップバス実行委員会": {
+      "url": "https://www.hokutetsu.co.jp/tourism-bus/lightup",
+      "count": 1,
+      "first_failed_at": "2026-12-22",
+      "last_failed_at": "2026-12-22"
+    },
+    "家老渡フェリー汽船": {
+      "url": "https://karouto-ferry.com/",
+      "count": 1,
+      "first_failed_at": "2026-12-22",
+      "last_failed_at": "2026-12-22"
+    },
+    "関門汽船": {
+      "url": "https://www.kanmon-kisen.co.jp/",
+      "count": 1,
+      "first_failed_at": "2026-12-22",
+      "last_failed_at": "2026-12-22"
+    },
+    "北大阪急行電鉄": {
+      "url": "https://www.kita-kyu.co.jp/",
+      "count": 1,
+      "first_failed_at": "2026-12-22",
+      "last_failed_at": "2026-12-22"
+    }
+  },
+  "abolition_candidates": [
+    {
+      "kind": "gtfs_discontinued",
+      "id": "asagocity/acobus",
+      "name": "朝来市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "feel-the-zao/feelthezao",
+      "name": "「世界の蔵王」プロジェクト実行委員会",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-11-09）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "hamabus/iwata_seikatsubus",
+      "name": "浜松バス株式会社",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-08-23）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/asahi-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/higashihiyama-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/kamisekida-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/kushiike-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/oike-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/shobu-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/takatani-tairayama-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/tuboyma-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/utsunomata-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "joetsucity/yamaderayakushi-komodate-line",
+      "name": "上越市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "jr-east-morioka/JR-east_wandotaxi",
+      "name": "JR東日本盛岡支社",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "kitakyushucity/koyanose-kusubashi-hoshigaoka",
+      "name": "北九州市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-11-30）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "kurobecity/ishida-aimoto",
+      "name": "黒部市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-04-01）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "kurobecity/shinkansenikujisen",
+      "name": "黒部市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-04-01）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "munakatacity/MunakataMankitsuShuyuBus",
+      "name": "宗像市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nagai-unyu/tamarin",
+      "name": "永井運輸株式会社",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2024-09-30）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/HiyamajiKamagi",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/Kawaraguchi",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/Kii",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/OshimaIfuku",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/OshimadaiKanayoshi",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/ShinyabaHigashi",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/ShinyabaNishi",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/UenokawauchiMasaki",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/YamautsuriKita",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nakatsucity/YamautsuriMinami",
+      "name": "中津市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "nishinihonjrbus/meikinsen",
+      "name": "西日本ジェイアールバス",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2022-06-30）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "shimantocity/GTFS-Shimantocity_Demandbus",
+      "name": "四万十市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "shizuokacity/iryo-fukushi",
+      "name": "静岡市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-09-30）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "shizuokacity/ojima",
+      "name": "静岡市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-03-31）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "shizuokacity/sunpu-roman",
+      "name": "静岡市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-09-30）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "tambasasayamacity/communitybusheartrun",
+      "name": "丹波篠山市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "tokubus-anan/tokushimabusanan",
+      "name": "徳島バス阿南株式会社（2023年10月1日 徳島バス株式会社と合併）",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2023-09-30）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "toyamacity/jojocommunitybus",
+      "name": "富山市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-09-30）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "toyamacity/mizuhashifureaicommunitybus",
+      "name": "富山市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-09-30）",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_discontinued",
+      "id": "tsuyamacity/bus-tsuyamacity-okayama-jp",
+      "name": "津山市",
+      "reason": "GTFSカタログで廃止（discontinued）と表示",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "andotown/andocombus",
+      "name": "安堵町",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "chiba-rainbow-bus/chibarainbowbus",
+      "name": "ちばレインボーバス株式会社",
+      "reason": "GTFS有効期限（2025-09-30）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "hyogo-kamitown/kamichominbus",
+      "name": "香美町",
+      "reason": "GTFS有効期限（2024-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "iijimatown/iichanbus",
+      "name": "飯島町",
+      "reason": "GTFS有効期限（2025-12-09）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "kamikatsutown/kamikatsutownbus",
+      "name": "上勝町",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "kanumacity/ri-bus",
+      "name": "鹿沼市",
+      "reason": "GTFS有効期限（2024-07-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "katocity/yashiroshigaichinoriaitaxi",
+      "name": "加東市",
+      "reason": "GTFS有効期限（2025-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "kitaaikivillage/soneibus",
+      "name": "北相木村",
+      "reason": "GTFS有効期限（2024-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "kiyosato/kiyosato-picnicbus",
+      "name": "NPO法人清里観光振興会",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "minobutown/furusekikaiiwamasen",
+      "name": "身延町",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "minobutown/furusekizyunkansen",
+      "name": "身延町",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "minobutown/iitomimotosukosen",
+      "name": "身延町",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "nagano-nakanocity/fureaibus",
+      "name": "中野市",
+      "reason": "GTFS有効期限（2025-01-11）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "nirasakicity/shiminbus",
+      "name": "韮崎市",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "okayacity/silkybus",
+      "name": "岡谷市",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "sanjocity/guruttosan",
+      "name": "三条市",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "shinanotown/rosenbus",
+      "name": "信濃町",
+      "reason": "GTFS有効期限（2024-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "susamitown/Communitybus",
+      "name": "すさみ町",
+      "reason": "GTFS有効期限（2025-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "tateshinatown/tateshinasmile",
+      "name": "立科町",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "tochigi-nakagawatown/nakagawamaticommunitybus",
+      "name": "那珂川町",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "tokushima-minamitown/minabubyoinrenrakubus",
+      "name": "美波町",
+      "reason": "GTFS有効期限（2026-03-20）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "tokushimacity/oujinfureaibus",
+      "name": "徳島市",
+      "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "uozucity/omotenashi",
+      "name": "魚津市",
+      "reason": "GTFS有効期限（2026-03-16）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "waketown/wakechoueibasu",
+      "name": "和気町",
+      "reason": "GTFS有効期限（2025-12-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    },
+    {
+      "kind": "gtfs_expired",
+      "id": "yabucity/waiwai-sekimiya-yoka",
+      "name": "養父市",
+      "reason": "GTFS有効期限（2024-12-31）が180日以上前に切れたまま未更新",
+      "first_seen_at": "2026-12-22",
+      "last_seen_at": "2026-12-22"
+    }
+  ]
 }
