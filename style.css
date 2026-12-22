@@ -58,5 +58,6 @@ html[data-theme="dark"] #pin-detail ruby rt{color:#aaa}
 html[data-theme="dark"] #back-to-top-float{background:#2a2a2a;color:#e8e8e8;border-color:#555}
 
 /* サイトロゴ */
-h1{display:flex;align-items:center;gap:10px}
-.site-logo{width:44px;height:44px;border-radius:10px;flex:none;background:#fff}
+h1{display:flex;align-items:center;gap:12px;line-height:1.2;margin:.35em 0 .25em}
+.site-logo{width:42px;height:42px;border-radius:10px;flex:none;background:#fff;border:1px solid rgba(0,0,0,.10);box-shadow:0 1px 3px rgba(0,0,0,.12);object-fit:contain}
+html[data-theme="dark"] .site-logo{border-color:rgba(255,255,255,.22);box-shadow:0 1px 3px rgba(0,0,0,.5)}

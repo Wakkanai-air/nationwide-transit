@@ -268,6 +268,7 @@ function loadStationUrls() {
 }
 function stationPageUrl(name, operator, pin) {
   if (!stationUrls || !stationUrls.urls) return null;
+  operator = operator.replace(/\((貨物|休止)\)$/, "").replace(/（(貨物|休止)）$/, "");
   const canon = LINE_OPERATOR_ALIASES[operator] || operator;
   // 座標付きキー（同名駅の区別用）があれば、ピンから1km以内で一番近いものを採用する。
   // 座標付きキーがあるのに近くに無い場合は、別駅のページを出さないよう通常キーへ落とさない。
@@ -293,7 +294,7 @@ function stationPageUrl(name, operator, pin) {
 }
 const operatorLookup = new Map();
 function normalizeOperatorName(s) {
-  return s.trim()
+  return s.trim().replace(/\((貨物|休止)\)$/, "").replace(/（(貨物|休止)）$/, "")
     .replace(/^(株式会社|\(株\)|（株）|一般財団法人|一般社団法人|公益財団法人|公益社団法人|有限会社|合同会社)/, "")
     .replace(/(株式会社|\(株\)|（株）|有限会社|合同会社)$/, "")
     .trim();
