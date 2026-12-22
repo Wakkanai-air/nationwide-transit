@@ -10,7 +10,7 @@ const KIND_NAMES = ["鉄道駅", "バス停", "港", "空港"];
 const KIND_COLORS = ["#2563eb", "#f97316", "#16a34a", "#ec4899"];
 const enabledKinds = [true, true, true, true];
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix34";
+const DATA_VERSION = "fix35";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
