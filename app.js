@@ -313,6 +313,23 @@ function findOperator(name) {
 }
 
 // ---- ピンを押したら詳細を地図の下に出す（必ず出す） ----
+// 停留所名の表記ゆれを同一停留所として扱うための正規化。
+// 例:「ＪＲ博多南駅」「JR博多南駅」「博多南駅」は同じ乗り場群として
+// 事業者を合算する（春日市だけ／西鉄バスだけに分かれて見えるのを防ぐ）。
+// 鉄道駅は別施設の誤統合を避けるため、先頭JR・末尾「駅」は落とさない。
+function normalizePlaceName(name, kind) {
+  let s = (name || "").normalize("NFKC").toLowerCase()
+    .replace(/[\s　・･]/g, "");
+  if (kind === 1) {
+    s = s.replace(/^jr/, "").replace(/駅$/, "");
+  }
+  return s;
+}
+function boundsAround(lat, lng, radiusM) {
+  const dLat = radiusM / 111000;
+  const dLng = radiusM / (111000 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+  return L.latLngBounds([lat - dLat, lng - dLng], [lat + dLat, lng + dLng]);
+}
 function collectOperators(p) {
   const seen = new Set();
   const out = [];
@@ -326,9 +343,11 @@ function collectOperators(p) {
   // 枝川停留場は約125m離れた別施設）ため、ほぼ同座標の重複ピンだけ統合し、
   // 近くの別駅の事業者は付けない。バス停等は従来どおり約200mで統合する。
   const mergeRadius = p.kind === 0 ? 10 : 200;
-  const bounds = map.getBounds();
+  // 表示範囲の端でも近接ピンを拾えるよう、ピン中心の範囲で探す
+  const bounds = boundsAround(p.lat, p.lng, mergeRadius);
+  const targetName = normalizePlaceName(p.name, p.kind);
   for (const q of p.noCoord ? [] : visiblePoints(bounds)) {
-    if (q.kind !== p.kind || q.name !== p.name) continue;
+    if (q.kind !== p.kind || normalizePlaceName(q.name, q.kind) !== targetName) continue;
     const dLat = (q.lat - p.lat) * 111000;
     const dLng = (q.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
     if (dLat * dLat + dLng * dLng > mergeRadius * mergeRadius) continue;
@@ -681,8 +700,9 @@ async function goToSpot(spot) {
   await ensureCells();
   // 索引の代表点から、実ピンのうち同名・同種別で一番近いものを詳細表示に使う
   let best = null, bestDist = Infinity;
+  const spotName = normalizePlaceName(spot.name, spot.kind);
   for (const p of visiblePoints(map.getBounds())) {
-    if (p.kind !== spot.kind || p.name !== spot.name) continue;
+    if (p.kind !== spot.kind || normalizePlaceName(p.name, p.kind) !== spotName) continue;
     const dLat = (p.lat - spot.lat) * 111000;
     const dLng = (p.lng - spot.lng) * 111000 * Math.cos(spot.lat * Math.PI / 180);
     const d = dLat * dLat + dLng * dLng;
