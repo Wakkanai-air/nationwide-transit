@@ -9,8 +9,20 @@
 const KIND_NAMES = ["鉄道駅", "バス停", "港", "空港"];
 const KIND_COLORS = ["#2563eb", "#f97316", "#16a34a", "#ec4899"];
 const enabledKinds = [true, true, true, true];
+const PREFECTURES = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+const selectedPrefs = new Set(); // 都道府県番号。空なら全部
+const selectedOperators = new Set(); // 事業者名。空なら全部
+function halfWidth(s) { return String(s == null ? "" : s).replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); }
+function passesAreaOperator(pref, detail) {
+  if (selectedPrefs.size && !selectedPrefs.has(pref)) return false;
+  if (selectedOperators.size) {
+    const ops = (detail || "").split("、").map(x => x.trim().replace(/ほか\d+社$/, ""));
+    if (!ops.some(o => selectedOperators.has(o))) return false;
+  }
+  return true;
+}
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix35";
+const DATA_VERSION = "fix36";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -109,7 +121,7 @@ async function ensureCells() {
 }
 
 // 読み込み済みセルのうち、表示範囲内・表示種別のピンを列挙する
-function visiblePoints(bounds) {
+function visiblePoints(bounds, ignoreFilter) {
   const out = [];
   const files = cellsForBounds(bounds);
   for (const f of files) {
@@ -121,7 +133,9 @@ function visiblePoints(bounds) {
       const lat = pt[0] / 100000, lng = pt[1] / 100000;
       if (lat < bounds.getSouth() || lat > bounds.getNorth() ||
           lng < bounds.getWest() || lng > bounds.getEast()) continue;
-      out.push({ lat, lng, kind: pt[2], name: cell.names[pt[3]], detail: cell.details[pt[4]] });
+      const pref = pt.length > 5 ? pt[5] : -1;
+      if (!ignoreFilter && !passesAreaOperator(pref, cell.details[pt[4]])) continue;
+      out.push({ lat, lng, kind: pt[2], name: cell.names[pt[3]], detail: cell.details[pt[4]], pref });
     }
   }
   return out;
@@ -222,7 +236,14 @@ function cleanReading(p, reading) {
   if (!/JR/i.test(p.name)) r = r.replace(/じぇいあーる/g, "");
   if (!p.name.includes("駅") && r.endsWith("えき") &&
       !/(植木|家城)(（.*）)?$/.test(p.name)) r = r.slice(0, -2);
-  return r;
+  r = r.replace(/\(/g, "（").replace(/\)/g, "）");
+  // 愛称付き名称は、ふりがなも愛称部分を括弧で囲む（例: 下地島空港（みやこ下地島空港）
+  // → しもじしまくうこう（みやこしもじしまくうこう））
+  if (p.name.includes("（") && !r.includes("（")) {
+    const m = /^(.*?(?:くうこう|ひこうじょう))(.+)$/.exec(r);
+    if (m) r = m[1] + "（" + m[2] + "）";
+  }
+  return halfWidth(r);
 }
 function findReading(p) {
   if (!placeReadings) return "";
@@ -398,7 +419,7 @@ function collectOperators(p) {
   // 表示範囲の端でも近接ピンを拾えるよう、ピン中心の範囲で探す
   const bounds = boundsAround(p.lat, p.lng, mergeRadius);
   const targetName = normalizePlaceName(p.name, p.kind);
-  for (const q of p.noCoord ? [] : visiblePoints(bounds)) {
+  for (const q of p.noCoord ? [] : visiblePoints(bounds, true)) {
     if (q.kind !== p.kind || normalizePlaceName(q.name, q.kind) !== targetName) continue;
     const dLat = (q.lat - p.lat) * 111000;
     const dLng = (q.lng - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
@@ -721,6 +742,7 @@ function loadSpotIndex() {
               name, norm, kind: pts[i], lat: pts[i + 1] / 10000, lng: pts[i + 2] / 10000,
               area: stride === 5 ? (areas[pts[i + 3]] || "") : "",
               op: stride === 5 ? (ops[pts[i + 4]] || "") : "",
+              pref: PREFECTURES.findIndex(pf => (areas[pts[i + 3]] || "").startsWith(pf)),
             });
             i += stride;
           }
@@ -728,7 +750,8 @@ function loadSpotIndex() {
         // 座標が特定できていない停留所・乗り場も検索候補には出す（位置未登録）
         for (const [name, kind, area, op, detail] of data.extra || []) {
           spotIndex.push({ name, norm: normalizeSpot(name), kind, lat: null, lng: null,
-                           area: area || "", op: op || "", detail: detail || "", noCoord: true });
+                           area: area || "", op: op || "", detail: detail || "", noCoord: true,
+                           pref: PREFECTURES.findIndex(pf => (area || "").startsWith(pf)) });
         }
         note.textContent = "（全国" + spotIndex.length.toLocaleString() + "件から検索）";
         return spotIndex;
@@ -762,7 +785,7 @@ async function goToSpot(spot) {
   let best = null, bestDist = Infinity, bestOpMatch = false;
   const spotName = normalizePlaceName(spot.name, spot.kind);
   const firstOp = (spot.op || "").replace(/ほか\d+社$/, "");
-  for (const p of visiblePoints(map.getBounds())) {
+  for (const p of visiblePoints(map.getBounds(), true)) {
     if (p.kind !== spot.kind || normalizePlaceName(p.name, p.kind) !== spotName) continue;
     const dLat = (p.lat - spot.lat) * 111000;
     const dLng = (p.lng - spot.lng) * 111000 * Math.cos(spot.lat * Math.PI / 180);
@@ -795,6 +818,7 @@ function renderSpots(q) {
   for (const s of spotIndex) {
     // 種別チェックを外したものは候補にも出さない（ランダムと同じ連動。事業者検索は対象外）
     if (!enabledKinds[s.kind]) continue;
+    if (!passesAreaOperator(s.pref, s.detail || s.op)) continue;
     const hinted = !hintKinds || hintKinds.includes(s.kind);
     let rank = -1;
     if (s.norm === query || (hintKinds && hinted && s.norm === base)) rank = 0; // 完全一致（種別語を除く場合は対象種別のみ）
@@ -898,7 +922,7 @@ document.getElementById("spot-random").addEventListener("click", async () => {
   }
   await loadSpotIndex();
   if (!spotIndex || !spotIndex.length) return;
-  const pool = spotIndex.filter(s => !s.noCoord && enabledKinds[s.kind]);
+  const pool = spotIndex.filter(s => !s.noCoord && enabledKinds[s.kind] && passesAreaOperator(s.pref, s.detail || s.op));
   if (!pool.length) {
     document.getElementById("spots").innerHTML =
       '<li class="note">チェックが入っている種別に選べるスポットがありません。</li>';
@@ -916,6 +940,96 @@ spotInput.addEventListener("input", e => {
     renderSpots(e.target.value);
   }, 200);
 });
+
+
+// ---- 都道府県・事業者別表示（複数選択） ----
+function refreshAreaOperatorFilter() {
+  pinLayer.redraw();
+  if (spotIndex && spotInput.value) renderSpots(spotInput.value);
+  const note = document.getElementById("area-operator-note");
+  if (note) {
+    const parts = [];
+    if (selectedPrefs.size) parts.push([...selectedPrefs].map(i => PREFECTURES[i]).join("・"));
+    if (selectedOperators.size) parts.push([...selectedOperators].join("・"));
+    note.textContent = parts.length ? "表示中: " + parts.join(" ／ ") : "全部表示中";
+  }
+}
+(function buildPrefFilter() {
+  const box = document.getElementById("pref-list");
+  if (!box) return;
+  PREFECTURES.forEach((name, i) => {
+    const label = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.value = i;
+    cb.addEventListener("change", () => {
+      if (cb.checked) selectedPrefs.add(i); else selectedPrefs.delete(i);
+      refreshAreaOperatorFilter();
+    });
+    label.append(cb, document.createTextNode(" " + name));
+    box.appendChild(label);
+  });
+  const clear = document.getElementById("pref-clear");
+  if (clear) clear.addEventListener("click", () => {
+    selectedPrefs.clear();
+    box.querySelectorAll("input").forEach(cb => { cb.checked = false; });
+    refreshAreaOperatorFilter();
+  });
+})();
+function renderOperatorFilterCandidates(q) {
+  const list = document.getElementById("operator-filter-list");
+  if (!list) return;
+  list.innerHTML = "";
+  const query = (q || "").trim().toLowerCase();
+  if (!query) return;
+  const hits = operators.filter(op =>
+    [op.name, ...(op.aliases || [])].join(" ").toLowerCase().includes(query)).slice(0, 50);
+  for (const op of hits) {
+    const label = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = selectedOperators.has(op.name);
+    cb.addEventListener("change", () => {
+      if (cb.checked) selectedOperators.add(op.name); else selectedOperators.delete(op.name);
+      renderSelectedOperators();
+      refreshAreaOperatorFilter();
+    });
+    label.append(cb, document.createTextNode(" " + op.name));
+    list.appendChild(label);
+  }
+  if (!hits.length) list.textContent = "見つかりませんでした";
+}
+function renderSelectedOperators() {
+  const box = document.getElementById("operator-filter-selected");
+  if (!box) return;
+  box.innerHTML = "";
+  for (const name of selectedOperators) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = name + " ×";
+    btn.addEventListener("click", () => {
+      selectedOperators.delete(name);
+      renderSelectedOperators();
+      renderOperatorFilterCandidates(document.getElementById("operator-filter-q").value);
+      refreshAreaOperatorFilter();
+    });
+    box.appendChild(btn);
+  }
+}
+(function buildOperatorFilter() {
+  const input = document.getElementById("operator-filter-q");
+  if (!input) return;
+  let timer = null;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => renderOperatorFilterCandidates(input.value), 150);
+  });
+  const clear = document.getElementById("operator-filter-clear");
+  if (clear) clear.addEventListener("click", () => {
+    selectedOperators.clear();
+    renderSelectedOperators();
+    renderOperatorFilterCandidates(input.value);
+    refreshAreaOperatorFilter();
+  });
+})();
 
 // ---- 初期読み込み ----
 fetch(dataUrl("manifest.json")).then(r => r.json()).then(m => {
