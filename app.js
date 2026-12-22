@@ -346,7 +346,8 @@ function collectOperators(p) {
   // ただし鉄道駅は同名でも別施設のことがある（例: JR枝川駅ととさでん
   // 枝川停留場は約125m離れた別施設）ため、ほぼ同座標の重複ピンだけ統合し、
   // 近くの別駅の事業者は付けない。バス停等は従来どおり約200mで統合する。
-  const mergeRadius = p.kind === 0 ? 10 : 200;
+  const mergeRadius = p.kind === 0 ? 10
+    : /(駅前|ターミナル)$/.test(p.name) ? 300 : 200;
   // 表示範囲の端でも近接ピンを拾えるよう、ピン中心の範囲で探す
   const bounds = boundsAround(p.lat, p.lng, mergeRadius);
   const targetName = normalizePlaceName(p.name, p.kind);
