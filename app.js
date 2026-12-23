@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix44";
+const DATA_VERSION = "fix46";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -177,7 +177,7 @@ function visiblePoints(bounds, ignoreFilter) {
           lng < bounds.getWest() || lng > bounds.getEast()) continue;
       const pref = pt.length > 5 ? pt[5] : -1;
       if (!ignoreFilter && !passesAreaOperator(pref, cell.details[pt[4]])) continue;
-      out.push({ lat, lng, kind: pt[2], name: cell.names[pt[3]], detail: cell.details[pt[4]], pref });
+      out.push({ lat, lng, kind: pt[2], name: cell.names[pt[3]], detail: cell.details[pt[4]], pref, approx: pt.length > 6 && pt[6] === 1 });
     }
   }
   return out;
@@ -232,29 +232,56 @@ const PinLayer = L.Layer.extend({
     const points = visiblePoints(bounds);
     const zoom = m.getZoom();
     const radius = zoom <= 6 ? 1.2 : zoom <= 9 ? 2 : zoom <= 12 ? 3 : 4.5;
-    // 日本全土表示では表示範囲のピンが約28万件（うちバス停約27万件）になり、
-    // 全部を1つのcanvasパスに arc すると描画が極端に重くなり、端末によっては
-    // バス等が表示されない／固まる。そのため件数が多いときは画面上の
-    // 小さい格子（数px）ごとに1点だけ描く間引き表示にする（データは削らない。
-    // 拡大して件数が減れば全部描く）。間引き中は下の件数表示でその旨を出す。
-    const thin = points.length > 30000;
-    const gridPx = points.length > 120000 ? 4 : points.length > 60000 ? 3 : 2;
+    // 日本全土表示では表示範囲のピンが約28万件（うちバス停約27万件）。
+    // fix44では画面格子で間引いたため迫力が減った。fix45では間引かず
+    // 全点を ImageData へ直接ピクセル描画する（arc/fillRectを28万回呼ぶより
+    // 桁違いに速く、オレンジの量そのままで固まらない）。投影も
+    // latLngToContainerPoint の代わりにメルカトル式を直接計算する。
     let drawn = 0;
-    ctx.globalAlpha = 0.85;
-    for (let kind = 0; kind < 4; kind++) {
-      ctx.fillStyle = KIND_COLORS[kind];
-      if (thin) {
-        const seenCells = new Set();
+    const thin = false;
+    if (points.length > 8000) {
+      const img = ctx.createImageData(cw, ch);
+      const data = img.data;
+      const scale = 256 * Math.pow(2, zoom);
+      const center = m.getCenter();
+      const cx = (center.lng + 180) / 360 * scale;
+      const sinC = Math.sin(center.lat * Math.PI / 180);
+      const cy = (0.5 - Math.log((1 + sinC) / (1 - sinC)) / (4 * Math.PI)) * scale;
+      const ox = size.x / 2 - cx, oy = size.y / 2 - cy;
+      const rgb = KIND_COLORS.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+      const r = Math.max(1, Math.round(radius * dpr));
+      // 種別順に描き、鉄道・港・空港がバス停の上に残るようにする
+      for (const kind of [1, 0, 2, 3]) {
+        const [cr, cg, cb] = rgb[kind];
         for (const p of points) {
           if (p.kind !== kind) continue;
-          const cp = m.latLngToContainerPoint([p.lat, p.lng]);
-          const key = Math.floor(cp.x / gridPx) + "," + Math.floor(cp.y / gridPx);
-          if (seenCells.has(key)) continue;
-          seenCells.add(key);
-          ctx.fillRect(cp.x - radius, cp.y - radius, radius * 2, radius * 2);
+          const x = Math.round(((p.lng + 180) / 360 * scale + ox) * dpr);
+          const sinP = Math.sin(p.lat * Math.PI / 180);
+          const y = Math.round((((0.5 - Math.log((1 + sinP) / (1 - sinP)) / (4 * Math.PI)) * scale) + oy) * dpr);
+          if (x < -r || y < -r || x >= cw + r || y >= ch + r) continue;
           drawn++;
+          for (let dy = -r; dy <= r; dy++) {
+            const yy = y + dy;
+            if (yy < 0 || yy >= ch) continue;
+            const row = yy * cw;
+            for (let dx = -r; dx <= r; dx++) {
+              if (dx * dx + dy * dy > r * r + r) continue;
+              const xx = x + dx;
+              if (xx < 0 || xx >= cw) continue;
+              const i = (row + xx) * 4;
+              data[i] = cr; data[i + 1] = cg; data[i + 2] = cb; data[i + 3] = 217;
+            }
+          }
         }
-      } else {
+      }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.putImageData(img, 0, 0);
+      ctx.restore();
+    } else {
+      ctx.globalAlpha = 0.85;
+      for (let kind = 0; kind < 4; kind++) {
+        ctx.fillStyle = KIND_COLORS[kind];
         ctx.beginPath();
         for (const p of points) {
           if (p.kind !== kind) continue;
@@ -448,8 +475,16 @@ function normalizeOperatorName(s) {
     .trim();
 }
 function buildOperatorLookup() {
+  // 正式名を先に全部登録してから別名を足す。別名が他事業者の正式名と
+  // 同じ場合（例: さくらやまなみバスの別名「西宮市」）に、正式名の
+  // 事業者（西宮市）より先に当たって誤った公式ページへ飛ぶのを防ぐ。
   for (const op of operators) {
-    for (const key of [op.name, ...(op.aliases || [])]) {
+    if (!operatorLookup.has(op.name)) operatorLookup.set(op.name, op);
+    const n = normalizeOperatorName(op.name);
+    if (!operatorLookup.has(n)) operatorLookup.set(n, op);
+  }
+  for (const op of operators) {
+    for (const key of op.aliases || []) {
       if (!operatorLookup.has(key)) operatorLookup.set(key, op);
       const n = normalizeOperatorName(key);
       if (!operatorLookup.has(n)) operatorLookup.set(n, op);
@@ -547,15 +582,8 @@ function showDetail(p) {
   if (!placeReadings) {
     loadPlaceReadings().then(() => { if (selected === p) showDetail(p); });
   }
-  // 同名駅で会社により読みが違う例: 西院は阪急電鉄「さいいん」、
-  // 京福電気鉄道（嵐電）「さい」（京福電鉄公式Q&Aで確認）。
-  // 1ピン統合のまま片方の読みだけをふりがなにしないよう、両読みを注記する。
-  const dualReadingNote =
-    p.name === "西院" && p.kind === 0 &&
-    Math.abs(p.lat - 35.0033) < 0.01 && Math.abs(p.lng - 135.7335) < 0.01
-      ? "読み: 阪急電鉄「さいいん」、京福電気鉄道（嵐電）「さい」（会社により読みが違います）"
-      : "";
-  const reading = dualReadingNote ? "" : findReading(p);
+  // 西院は阪急「さいいん」／嵐電「さい」で2ピンに分割し、座標付き読みで出し分ける。
+  const reading = findReading(p);
   if (reading && reading !== p.name) {
     const ruby = document.createElement("ruby");
     ruby.appendChild(document.createTextNode(p.name));
@@ -568,17 +596,17 @@ function showDetail(p) {
   }
   el.appendChild(title);
   el.appendChild(document.createElement("br"));
-  if (dualReadingNote) {
-    const note = document.createElement("span");
-    note.className = "dual-reading";
-    note.textContent = dualReadingNote;
-    el.appendChild(note);
-    el.appendChild(document.createElement("br"));
-  }
   if (p.noCoord) {
     const note = document.createElement("span");
     note.textContent = "位置未登録（座標が特定できていないため地図には表示されません" +
       (p.area ? "／" + p.area : "") + "）。停留所の場所は事業者の公式ページで確認してください。";
+    el.appendChild(note);
+    el.appendChild(document.createElement("br"));
+  }
+  if (p.approx) {
+    const note = document.createElement("span");
+    note.className = "approx-note";
+    note.textContent = "概略位置（正確な位置ではありません。おおよその場所にピンを置いています。乗り場の正確な場所は事業者の公式ページで確認してください）。";
     el.appendChild(note);
     el.appendChild(document.createElement("br"));
   }
@@ -741,12 +769,12 @@ if (locateButton) locateButton.addEventListener("click", () => {
       const accuracy = pos.coords.accuracy;
       if (locationMarker) locationMarker.setLatLng(latlng);
       else locationMarker = L.circleMarker(latlng, {
-        radius: 7, color: "#111", weight: 2, fillColor: "#3b82f6", fillOpacity: 1,
+        radius: 7, color: "#fff", weight: 2, fillColor: "#e60012", fillOpacity: 1,
       }).addTo(map).bindTooltip("現在地");
       if (isFinite(accuracy) && accuracy > 0) {
         if (locationCircle) { locationCircle.setLatLng(latlng); locationCircle.setRadius(accuracy); }
         else locationCircle = L.circle(latlng, {
-          radius: accuracy, color: "#3b82f6", weight: 1, fillOpacity: 0.12,
+          radius: accuracy, color: "#e60012", weight: 1, fillColor: "#e60012", fillOpacity: 0.12,
         }).addTo(map);
       }
       map.setView(latlng, Math.max(map.getZoom(), 14));

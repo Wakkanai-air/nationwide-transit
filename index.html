@@ -113,11 +113,11 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
       <li>ランダムボタンで、チェック中の種類からランダムな地点・事業者を出せます。</li>
       <li>地図の上の「都道府県・事業者で絞り込む」で、都道府県や事業者を複数選んで表示できます（事業者は検索して選びます）。</li>
       <li>ダーク／ライトボタンで表示を切り替えられます（次回もそのまま）。ブラウザのメニューからホーム画面に追加（インストール）するとアプリのように使えます。</li>
-      <li>地図のピンは、位置を確認できた停留所・駅・港・空港だけを表示しています。位置が確認できていないものはピンが無く、スポット検索と事業者一覧にだけ出る場合があります。時刻表・運賃は各事業者の公式ページで確認してください。</li>
+      <li>地図のピンは、位置を確認できた停留所・駅・港・空港を表示しています。正確な位置が確認できていないものは、おおよその位置に「概略位置」としてピンを置いている場合があります（正確な位置ではありません。詳細にその旨を表示します）。それでも場所の見当が付かないものはピンが無く、スポット検索と事業者一覧にだけ出る場合があります。時刻表・運賃は各事業者の公式ページで確認してください。</li>
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
-      <li>現在のVer. fix44</li>
+      <li>現在のVer. fix46</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -177,7 +177,7 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix44"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix44").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix46"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix46").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
