@@ -22,7 +22,9 @@ body{font-family:system-ui,sans-serif;margin:0;padding:12px;color:#111;backgroun
 h1{font-size:1.4rem;margin:.2em 0}
 #status{color:#555;margin:.2em 0 .6em}
 #map-wrap{display:flex;flex-direction:column}
-#map-wrap:fullscreen{background:#fff;padding:8px}
+#map-wrap:fullscreen{background:#fff;padding:8px;overflow:auto}
+#map-wrap:fullscreen #spots{max-height:25vh}
+#map-wrap:fullscreen #map{min-height:40vh}
 #map-wrap:fullscreen #map{flex:1;height:auto}
 #map{height:55vh;border:1px solid #ccc;border-radius:8px;z-index:0}
 .pin-canvas{pointer-events:none}
@@ -109,18 +111,19 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
       <li>ダーク／ライトボタンで表示を切り替えられます（次回もそのまま）。ブラウザのメニューからホーム画面に追加（インストール）するとアプリのように使えます。</li>
       <li>地図のピンは、位置を確認できた停留所・駅・港・空港だけを表示しています。位置が確認できていないものはピンが無く、スポット検索と事業者一覧にだけ出る場合があります。時刻表・運賃は各事業者の公式ページで確認してください。</li>
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
+      <li>現在のVer. fix41</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
 </header>
 
+
+<div id="map-wrap">
 <section id="spot-search">
   <h2>スポット検索 <span id="spot-count"></span></h2>
   <div class="search-row"><input id="spot-q" type="search" placeholder="駅名・バス停名・港名・空港名（例: 大阪駅、津名一宮IC、神戸港、伊丹空港）"><button id="spot-random" type="button">ランダム</button></div>
   <ul id="spots"></ul>
 </section>
-
-<div id="map-wrap">
   <div id="map"></div>
   <div id="map-bar">
     <span class="legend"><i style="background:#2563eb"></i>鉄道駅</span>
@@ -166,7 +169,7 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix38"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix38").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix41"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix41").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
