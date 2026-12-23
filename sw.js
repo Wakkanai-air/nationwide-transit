@@ -2,8 +2,8 @@
 // 方針: 画面・コードは network-first（更新をすぐ反映）、
 // データJSONは stale-while-revalidate（表示は速く、裏で最新化）、
 // 画像は cache-first。地図タイル等クロスオリジンは触らない。
-const CACHE = "nationwide-transit-fix37";
-const CORE = ["./", "index.html", "app.js?v=fix37", "app.webmanifest", "logo.png", "apple-touch-icon.png", "icon-maskable-512.png"];
+const CACHE = "nationwide-transit-fix38";
+const CORE = ["./", "index.html", "app.js?v=fix38", "app.webmanifest", "logo.png", "apple-touch-icon.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -30,8 +30,20 @@ self.addEventListener("fetch", event => {
   const isImage = /\.(png|jpg|jpeg|gif|webp|svg|ico)$/.test(url.pathname);
 
   if (isData && !isCell) {
-    // 事業者・読み・停留所ページ等のデータは network-first（更新を確実に反映。
-    // stale-while-revalidateだと初回表示が旧データのままになる事故があった）
+    // ?v=fixNN付きデータは版がURLに入るのでcache-firstで速く、旧データ事故も起きない
+    // （データを変えたら必ずDATA_VERSIONを上げる運用）。版なし(status.json等)はnetwork-first。
+    if (url.searchParams.has("v")) {
+      event.respondWith(
+        caches.open(CACHE).then(async cache => {
+          const cached = await cache.match(req);
+          if (cached) return cached;
+          const res = await fetch(req);
+          if (res.ok) cache.put(req, res.clone());
+          return res;
+        })
+      );
+      return;
+    }
     event.respondWith(
       fetch(req).then(res => {
         if (res.ok) {

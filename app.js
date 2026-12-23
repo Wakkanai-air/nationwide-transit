@@ -13,6 +13,12 @@ const PREFECTURES = ["北海道","青森県","岩手県","宮城県","秋田県"
 const selectedPrefs = new Set(); // 都道府県番号。空なら全部
 const selectedOperators = new Set(); // 事業者名。空なら全部
 function halfWidth(s) { return String(s == null ? "" : s).replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); }
+// 検索専用の正規化: 「ジェイアール」「ジェイ・アール」と「JR」（全角ＪＲ含む）を
+// 同じものとして扱う。検索クエリと検索対象の両方に掛けるので、どちらの表記で
+// 入力しても、どちらの表記の事業者・地点にも当たる。表示名は変えない。
+function normalizeJr(s) {
+  return halfWidth(s).toLowerCase().replace(/ジェイ・?アール/g, "jr");
+}
 function passesAreaOperator(pref, detail) {
   if (selectedPrefs.size && !selectedPrefs.has(pref)) return false;
   if (selectedOperators.size) {
@@ -22,7 +28,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix37";
+const DATA_VERSION = "fix38";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -165,12 +171,19 @@ const PinLayer = L.Layer.extend({
   },
   _hide() { this._canvas.style.opacity = "0"; },
   redraw() {
+    // moveend/zoomend/ensureCells/showDetailからの重複描画をrAFで1回に合流（性能改善・データ不変）
+    if (this._redrawQueued) return;
+    this._redrawQueued = true;
+    requestAnimationFrame(() => { this._redrawQueued = false; this._draw(); });
+  },
+  _draw() {
     const m = this._map;
     if (!m || !this._canvas) return;
     const size = m.getSize();
-    const dpr = window.devicePixelRatio || 1;
-    this._canvas.width = size.x * dpr;
-    this._canvas.height = size.y * dpr;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.round(size.x * dpr), ch = Math.round(size.y * dpr);
+    if (this._canvas.width !== cw) this._canvas.width = cw;
+    if (this._canvas.height !== ch) this._canvas.height = ch;
     this._canvas.style.width = size.x + "px";
     this._canvas.style.height = size.y + "px";
     this._canvas.style.opacity = "1";
@@ -309,11 +322,25 @@ let airportAirlines = {}; // 空港名 -> [航空会社名]
 let airportUrls = {}; // 空港ピン名 -> {url, name, note?}（空港自体の公式ホームページ）
 let stationUrls = null; // {urls: {"駅名|事業者名": 公式駅ページURL}}。同一事業者に同名駅が複数ある場合は "駅名|事業者名|緯度,経度" キーで座標により区別する（例: JR西日本の柏原2駅）
 let stationUrlsPromise = null;
+let stationCoordIndex = null; // "名前|事業者" -> [[lat,lng,url]]（座標付きキーの索引、全走査回避）
+function buildCoordIndex(dict) {
+  const idx = new Map();
+  for (const key of Object.keys(dict || {})) {
+    const parts = key.split("|");
+    if (parts.length < 3) continue;
+    const [lat, lng] = parts[2].split(",").map(Number);
+    if (!isFinite(lat) || !isFinite(lng)) continue;
+    const k = parts[0] + "|" + parts[1];
+    if (!idx.has(k)) idx.set(k, []);
+    idx.get(k).push([lat, lng, dict[key]]);
+  }
+  return idx;
+}
 function loadStationUrls() {
   if (!stationUrlsPromise) {
     stationUrlsPromise = fetch(dataUrl("station-urls.json"))
       .then(r => r.ok ? r.json() : { urls: {} })
-      .then(d => { stationUrls = d; return d; })
+      .then(d => { stationUrls = d; stationCoordIndex = buildCoordIndex(d.urls); return d; })
       .catch(() => { stationUrls = { urls: {} }; return stationUrls; });
   }
   return stationUrlsPromise;
@@ -331,17 +358,14 @@ function stationPageUrl(name, operator, pin, dict) {
   // 座標付きキーがあるのに近くに無い場合は、別駅のページを出さないよう通常キーへ落とさない。
   let best = null, bestDist = 1000 * 1000, hasCoordKey = false;
   if (pin && isFinite(pin.lat) && isFinite(pin.lng)) {
+    const coordIdx = dict === undefined ? stationCoordIndex : buildCoordIndex(dict);
     for (const op of [operator, canon]) {
-      const prefix = name + "|" + op + "|";
-      for (const key of Object.keys(urls)) {
-        if (!key.startsWith(prefix)) continue;
-        const [lat, lng] = key.slice(prefix.length).split(",").map(Number);
-        if (!isFinite(lat) || !isFinite(lng)) continue;
+      for (const [lat, lng, url] of (coordIdx && coordIdx.get(name + "|" + op)) || []) {
         hasCoordKey = true;
         const dLat = (lat - pin.lat) * 111000;
         const dLng = (lng - pin.lng) * 111000 * Math.cos(pin.lat * Math.PI / 180);
         const d = dLat * dLat + dLng * dLng;
-        if (d < bestDist) { bestDist = d; best = urls[key]; }
+        if (d < bestDist) { bestDist = d; best = url; }
       }
     }
     if (hasCoordKey) return best;
@@ -623,23 +647,23 @@ document.addEventListener("fullscreenchange", () => {
 });
 
 // ---- 事業者一覧・検索（A→Z→あ→ん順はファイルの順のまま） ----
-function renderOperators(q) {
+let operatorShowLimit = 200; // 初期DOM生成を軽くする（もっと見るで全件到達可能、データは削らない）
+function renderOperators(q, keepLimit) {
   const list = document.getElementById("operators");
-  const query = (q || "").trim().toLowerCase();
-  let hits = operators.filter(op => !query ||
-    [op.name, op.kind, op.services, ...(op.aliases || [])].join(" ").toLowerCase().includes(query));
+  if (!keepLimit) operatorShowLimit = 200;
+  const query = normalizeJr((q || "").trim());
+  let hits = operators.filter(op => !query || (op._search || "").includes(query));
   if (query) {
-    // 名前・略称が一致するものを先に（同順位内はA→Z→あ→ん順のまま）
     const rank = op =>
-      op.name.toLowerCase() === query || (op.aliases || []).some(a => a.toLowerCase() === query) ? 0 :
-      op.name.toLowerCase().includes(query) ? 1 :
-      (op.aliases || []).some(a => a.toLowerCase().includes(query)) ? 2 : 3;
+      op._nameNorm === query || (op._aliasNorms || []).includes(query) ? 0 :
+      (op._nameNorm || "").includes(query) ? 1 :
+      (op._aliasNorms || []).some(a => a.includes(query)) ? 2 : 3;
     hits = hits.map((op, i) => [rank(op), i, op]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
   }
   document.getElementById("operator-count").textContent =
     "（" + hits.length.toLocaleString() + " / " + operators.length.toLocaleString() + "件）";
   const frag = document.createDocumentFragment();
-  for (const op of hits) {
+  for (const op of hits.slice(0, operatorShowLimit)) {
     const li = document.createElement("li");
     const a = document.createElement("a");
     a.href = op.url;
@@ -659,8 +683,18 @@ function renderOperators(q) {
     frag.appendChild(li);
   }
   list.innerHTML = "";
-  if (hits.length) list.appendChild(frag);
-  else list.innerHTML = "<li>見つかりませんでした</li>";
+  if (hits.length) {
+    list.appendChild(frag);
+    if (hits.length > operatorShowLimit) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "もっと見る（残り" + (hits.length - operatorShowLimit).toLocaleString() + "件）";
+      btn.addEventListener("click", () => { operatorShowLimit += 400; renderOperators(q, true); });
+      li.appendChild(btn);
+      list.appendChild(li);
+    }
+  } else list.innerHTML = "<li>見つかりませんでした</li>";
 }
 let searchTimer = null;
 document.getElementById("q").addEventListener("input", e => {
@@ -714,12 +748,13 @@ let spotIndex = null;
 let spotAliases = []; // [[別名,正式名]] 旧名・地域略称検索 // [{name, norm, kind, lat, lng, area, op}]
 let spotIndexPromise = null;
 function normalizeSpot(s) {
-  // 吸収するのは全角英数字→半角と英字の大小だけ（例: ＪＲ博多南駅=JR博多南駅）。
+  // 吸収するのは全角英数字→半角、英字の大小と、ジェイアール⇔JRの表記ゆれ
+  // （例: ＪＲ博多南駅=JR博多南駅=ジェイアール博多南駅）。索引側の名前（s.norm）・
+  // 別名・検索クエリの全部に掛ける。
   // JR有無・駅有無・空白・中黒は名前の違いとして残すので、
   // 「博多南駅」で検索すると完全一致の博多南駅が先に、JR博多南駅は部分一致で別候補に出る。
-  return s.trim()
-    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
-    .toLowerCase();
+  // ピン統合用の normalizePlaceName には掛けない（統合基準は変えない）。
+  return normalizeJr(s.trim());
 }
 function loadSpotIndex() {
   if (!spotIndexPromise) {
@@ -735,6 +770,7 @@ function loadSpotIndex() {
         const pts = data.points;
         const stride = data.v >= 2 ? 5 : 3;
         spotIndex = [];
+        const prefByArea = areas.map(a => PREFECTURES.findIndex(pf => a.startsWith(pf)));
         let i = 0;
         for (const name of names) {
           const count = pts[i++];
@@ -744,7 +780,7 @@ function loadSpotIndex() {
               name, norm, kind: pts[i], lat: pts[i + 1] / 10000, lng: pts[i + 2] / 10000,
               area: stride === 5 ? (areas[pts[i + 3]] || "") : "",
               op: stride === 5 ? (ops[pts[i + 4]] || "") : "",
-              pref: PREFECTURES.findIndex(pf => (areas[pts[i + 3]] || "").startsWith(pf)),
+              pref: stride === 5 ? (prefByArea[pts[i + 3]] ?? -1) : -1,
             });
             i += stride;
           }
@@ -987,10 +1023,10 @@ function renderOperatorFilterCandidates(q) {
   const list = document.getElementById("operator-filter-list");
   if (!list) return;
   list.innerHTML = "";
-  const query = (q || "").trim().toLowerCase();
+  const query = normalizeJr((q || "").trim());
   if (!query) return;
   const hits = operators.filter(op =>
-    [op.name, ...(op.aliases || [])].join(" ").toLowerCase().includes(query)).slice(0, 50);
+    normalizeJr([op.name, ...(op.aliases || [])].join(" ")).includes(query)).slice(0, 50);
   for (const op of hits) {
     const label = document.createElement("label");
     const cb = document.createElement("input");
@@ -1051,6 +1087,11 @@ fetch(dataUrl("airport-airlines.json")).then(r => r.ok ? r.json() : {}).then(d =
 fetch(dataUrl("airport-urls.json")).then(r => r.ok ? r.json() : {}).then(d => { airportUrls = d; }).catch(() => {});
 fetch(dataUrl("operators.json")).then(r => r.json()).then(data => {
   operators = data;
+  for (const op of operators) {
+    op._nameNorm = normalizeJr(op.name);
+    op._aliasNorms = (op.aliases || []).map(a => normalizeJr(a));
+    op._search = normalizeJr([op.name, op.kind, op.services, ...(op.aliases || [])].join(" "));
+  }
   buildOperatorLookup();
   renderStatus();
   renderOperators("");
