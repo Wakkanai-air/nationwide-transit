@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix46";
+const DATA_VERSION = "fix47";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -1125,10 +1125,20 @@ document.getElementById("spot-random").addEventListener("click", async () => {
   }
   await loadSpotIndex();
   if (!spotIndex || !spotIndex.length) return;
-  const pool = spotIndex.filter(s => !s.noCoord && enabledKinds[s.kind] && passesAreaOperator(s.pref, s.detail || s.op));
+  // 「表示範囲内のみ」ON時はランダムも表示範囲内からだけ選ぶ
+  const visibleOnlyEl = document.getElementById("spot-visible-only");
+  const visibleOnly = !!(visibleOnlyEl && visibleOnlyEl.checked);
+  const viewBounds = visibleOnly ? map.getBounds() : null;
+  const pool = spotIndex.filter(s => !s.noCoord && enabledKinds[s.kind] &&
+    passesAreaOperator(s.pref, s.detail || s.op) &&
+    (!visibleOnly || (isFinite(s.lat) && isFinite(s.lng) &&
+      s.lat >= viewBounds.getSouth() && s.lat <= viewBounds.getNorth() &&
+      s.lng >= viewBounds.getWest() && s.lng <= viewBounds.getEast())));
   if (!pool.length) {
     document.getElementById("spots").innerHTML =
-      '<li class="note">チェックが入っている種別に選べるスポットがありません。</li>';
+      '<li class="note">' + (visibleOnly
+        ? "表示範囲内に選べるスポットがありません。地図を動かすか「表示範囲内のみ」を外してください。"
+        : "チェックが入っている種別に選べるスポットがありません。") + '</li>';
     return;
   }
   const spot = pool[Math.floor(Math.random() * pool.length)];
