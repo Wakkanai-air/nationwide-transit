@@ -32,6 +32,10 @@ h1{font-size:1.4rem;margin:.2em 0}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 #pin-count{color:#555}
 #fullscreen{margin-left:auto;padding:6px 12px}
+#locate{padding:6px 12px;cursor:pointer}
+#locate-status{color:#555;font-size:.9em}
+html[data-theme="dark"] #locate-status{color:#aaa}
+#spot-visible-label{display:inline-block;margin:6px 0;font-size:.95em}
 #filters{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0;font-size:.95em}
 #pin-detail{margin:8px 0;padding:10px;border:1px solid #ddd;border-radius:8px;min-height:3em;overflow-wrap:anywhere;line-height:1.6}
 #pin-detail .place{font-size:1.1em}
@@ -112,7 +116,8 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
       <li>地図のピンは、位置を確認できた停留所・駅・港・空港だけを表示しています。位置が確認できていないものはピンが無く、スポット検索と事業者一覧にだけ出る場合があります。時刻表・運賃は各事業者の公式ページで確認してください。</li>
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
-      <li>現在のVer. fix43</li>
+      <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
+      <li>現在のVer. fix44</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -122,6 +127,7 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
 <div id="map-wrap">
 <section id="spot-search">
   <h2>スポット検索 <span id="spot-count"></span></h2>
+  <label id="spot-visible-label"><input type="checkbox" id="spot-visible-only"> 表示範囲内のみ検索（地図に見えている範囲の候補だけ）</label>
   <div class="search-row"><input id="spot-q" type="search" placeholder="駅名・バス停名・港名・空港名（例: 大阪駅、津名一宮IC、神戸港、伊丹空港）"><button id="spot-random" type="button">ランダム</button></div>
   <ul id="spots"></ul>
 </section>
@@ -132,6 +138,7 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
     <span class="legend"><i style="background:#16a34a"></i>港</span>
     <span class="legend"><i style="background:#ec4899"></i>空港</span>
     <span id="pin-count"></span>
+    <button id="locate" type="button">現在地</button><span id="locate-status" aria-live="polite"></span>
     <button id="fullscreen" type="button">全画面</button>
   </div>
   <details id="area-operator-filter">
@@ -170,7 +177,7 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix43"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix43").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix44"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix44").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>

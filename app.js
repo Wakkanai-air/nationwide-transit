@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix43";
+const DATA_VERSION = "fix44";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -149,7 +149,15 @@ async function ensureCells() {
   const seq = ++loadSeq;
   const files = cellsForBounds(map.getBounds().pad(0.25));
   document.getElementById("pin-count").textContent = "ピンを読み込み中…";
-  await Promise.all(files.map(loadCell));
+  // 日本全土表示では全セル（84ファイル・約28万件）の読み込みに時間がかかるため、
+  // 全部そろうまで待たず、届いたセルから順に描く（バス等が消えたように見える対策）。
+  let lastProgressive = 0;
+  await Promise.all(files.map(file => loadCell(file).then(() => {
+    if (seq === loadSeq && Date.now() - lastProgressive > 600) {
+      lastProgressive = Date.now();
+      pinLayer.redraw();
+    }
+  })));
   if (seq !== loadSeq) return; // 古い読み込み結果は捨てる
   pinLayer.redraw();
 }
@@ -224,17 +232,39 @@ const PinLayer = L.Layer.extend({
     const points = visiblePoints(bounds);
     const zoom = m.getZoom();
     const radius = zoom <= 6 ? 1.2 : zoom <= 9 ? 2 : zoom <= 12 ? 3 : 4.5;
+    // 日本全土表示では表示範囲のピンが約28万件（うちバス停約27万件）になり、
+    // 全部を1つのcanvasパスに arc すると描画が極端に重くなり、端末によっては
+    // バス等が表示されない／固まる。そのため件数が多いときは画面上の
+    // 小さい格子（数px）ごとに1点だけ描く間引き表示にする（データは削らない。
+    // 拡大して件数が減れば全部描く）。間引き中は下の件数表示でその旨を出す。
+    const thin = points.length > 30000;
+    const gridPx = points.length > 120000 ? 4 : points.length > 60000 ? 3 : 2;
+    let drawn = 0;
+    ctx.globalAlpha = 0.85;
     for (let kind = 0; kind < 4; kind++) {
-      ctx.beginPath();
-      for (const p of points) {
-        if (p.kind !== kind) continue;
-        const cp = m.latLngToContainerPoint([p.lat, p.lng]);
-        ctx.moveTo(cp.x + radius, cp.y);
-        ctx.arc(cp.x, cp.y, radius, 0, Math.PI * 2);
-      }
       ctx.fillStyle = KIND_COLORS[kind];
-      ctx.globalAlpha = 0.85;
-      ctx.fill();
+      if (thin) {
+        const seenCells = new Set();
+        for (const p of points) {
+          if (p.kind !== kind) continue;
+          const cp = m.latLngToContainerPoint([p.lat, p.lng]);
+          const key = Math.floor(cp.x / gridPx) + "," + Math.floor(cp.y / gridPx);
+          if (seenCells.has(key)) continue;
+          seenCells.add(key);
+          ctx.fillRect(cp.x - radius, cp.y - radius, radius * 2, radius * 2);
+          drawn++;
+        }
+      } else {
+        ctx.beginPath();
+        for (const p of points) {
+          if (p.kind !== kind) continue;
+          const cp = m.latLngToContainerPoint([p.lat, p.lng]);
+          ctx.moveTo(cp.x + radius, cp.y);
+          ctx.arc(cp.x, cp.y, radius, 0, Math.PI * 2);
+          drawn++;
+        }
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
     if (selected) {
@@ -247,7 +277,11 @@ const PinLayer = L.Layer.extend({
     }
     const total = manifest ? manifest.total.toLocaleString() : "304,880";
     document.getElementById("pin-count").textContent =
-      "表示範囲のピン " + points.length.toLocaleString() + "件 / 全国" + total + "件";
+      "表示範囲のピン " + points.length.toLocaleString() + "件 / 全国" + total + "件" +
+      (thin && drawn < points.length
+        ? "（多すぎるため画面上は間引き表示中: " + drawn.toLocaleString() +
+          "点。地図を拡大すると全部表示されます）"
+        : "");
   },
 });
 const pinLayer = new PinLayer();
@@ -513,7 +547,15 @@ function showDetail(p) {
   if (!placeReadings) {
     loadPlaceReadings().then(() => { if (selected === p) showDetail(p); });
   }
-  const reading = findReading(p);
+  // 同名駅で会社により読みが違う例: 西院は阪急電鉄「さいいん」、
+  // 京福電気鉄道（嵐電）「さい」（京福電鉄公式Q&Aで確認）。
+  // 1ピン統合のまま片方の読みだけをふりがなにしないよう、両読みを注記する。
+  const dualReadingNote =
+    p.name === "西院" && p.kind === 0 &&
+    Math.abs(p.lat - 35.0033) < 0.01 && Math.abs(p.lng - 135.7335) < 0.01
+      ? "読み: 阪急電鉄「さいいん」、京福電気鉄道（嵐電）「さい」（会社により読みが違います）"
+      : "";
+  const reading = dualReadingNote ? "" : findReading(p);
   if (reading && reading !== p.name) {
     const ruby = document.createElement("ruby");
     ruby.appendChild(document.createTextNode(p.name));
@@ -526,6 +568,13 @@ function showDetail(p) {
   }
   el.appendChild(title);
   el.appendChild(document.createElement("br"));
+  if (dualReadingNote) {
+    const note = document.createElement("span");
+    note.className = "dual-reading";
+    note.textContent = dualReadingNote;
+    el.appendChild(note);
+    el.appendChild(document.createElement("br"));
+  }
   if (p.noCoord) {
     const note = document.createElement("span");
     note.textContent = "位置未登録（座標が特定できていないため地図には表示されません" +
@@ -672,6 +721,47 @@ document.getElementById("fullscreen").addEventListener("click", () => {
 });
 document.addEventListener("fullscreenchange", () => {
   setTimeout(() => { map.invalidateSize(); ensureCells(); }, 100);
+});
+
+// 現在地表示: ボタンを押したときだけ Geolocation を使う（常時追跡しない）。
+// 許可された場合のみ現在地マーカーを出し、拒否・失敗時はエラー表示のみ。
+let locationMarker = null;
+let locationCircle = null;
+const locateButton = document.getElementById("locate");
+if (locateButton) locateButton.addEventListener("click", () => {
+  const status = document.getElementById("locate-status");
+  if (!navigator.geolocation) {
+    status.textContent = "このブラウザでは現在地を取得できません。";
+    return;
+  }
+  status.textContent = "現在地を取得中…";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const latlng = [pos.coords.latitude, pos.coords.longitude];
+      const accuracy = pos.coords.accuracy;
+      if (locationMarker) locationMarker.setLatLng(latlng);
+      else locationMarker = L.circleMarker(latlng, {
+        radius: 7, color: "#111", weight: 2, fillColor: "#3b82f6", fillOpacity: 1,
+      }).addTo(map).bindTooltip("現在地");
+      if (isFinite(accuracy) && accuracy > 0) {
+        if (locationCircle) { locationCircle.setLatLng(latlng); locationCircle.setRadius(accuracy); }
+        else locationCircle = L.circle(latlng, {
+          radius: accuracy, color: "#3b82f6", weight: 1, fillOpacity: 0.12,
+        }).addTo(map);
+      }
+      map.setView(latlng, Math.max(map.getZoom(), 14));
+      status.textContent = "現在地を表示しています" +
+        (isFinite(accuracy) ? "（精度 約" + Math.round(accuracy) + "m）" : "");
+    },
+    err => {
+      status.textContent =
+        err.code === 1 ? "現在地の利用が許可されませんでした。ブラウザの設定で位置情報を許可してください。" :
+        err.code === 2 ? "現在地を取得できませんでした。" :
+        err.code === 3 ? "現在地の取得がタイムアウトしました。もう一度押してください。" :
+        "現在地を取得できませんでした。";
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+  );
 });
 
 // ---- 事業者一覧・検索（A→Z→あ→ん順はファイルの順のまま） ----
@@ -886,11 +976,21 @@ function renderSpots(q) {
     const a = normalizeSpot(alias);
     if (a === query || a.startsWith(query) || query.startsWith(a)) aliasTargets.add(normalizeSpot(formal));
   }
+  // 「表示範囲内のみ」ON時は、現在の地図表示範囲内の候補だけにする。
+  // 索引の候補には座標（lat/lng）があるのでそれで判定する。位置未登録
+  // （座標なし）は範囲内と判定できないため出さない。種類・都道府県・
+  // 事業者フィルタとは併用できる（全部AND）。
+  const visibleOnlyEl = document.getElementById("spot-visible-only");
+  const visibleOnly = !!(visibleOnlyEl && visibleOnlyEl.checked);
+  const viewBounds = visibleOnly ? map.getBounds() : null;
   const hits = [];
   for (const s of spotIndex) {
     // 種別チェックを外したものは候補にも出さない（ランダムと同じ連動。事業者検索は対象外）
     if (!enabledKinds[s.kind]) continue;
     if (!passesAreaOperator(s.pref, s.detail || s.op)) continue;
+    if (visibleOnly && (s.noCoord || !isFinite(s.lat) || !isFinite(s.lng) ||
+        s.lat < viewBounds.getSouth() || s.lat > viewBounds.getNorth() ||
+        s.lng < viewBounds.getWest() || s.lng > viewBounds.getEast())) continue;
     const hinted = !hintKinds || hintKinds.includes(s.kind);
     let rank = -1;
     if (aliasTargets.has(s.norm)) rank = 0;
@@ -980,7 +1080,9 @@ function renderSpots(q) {
     frag.appendChild(li);
   }
   if (hits.length) list.appendChild(frag);
-  else list.innerHTML = '<li class="note">見つかりませんでした</li>';
+  else list.innerHTML = '<li class="note">' + (visibleOnly
+    ? "表示範囲内では見つかりませんでした。地図を動かすか「表示範囲内のみ」を外してください"
+    : "見つかりませんでした") + "</li>";
 }
 let spotTimer = null;
 const spotInput = document.getElementById("spot-q");
@@ -1013,6 +1115,20 @@ spotInput.addEventListener("input", e => {
     renderSpots(e.target.value);
   }, 200);
 });
+// 「表示範囲内のみ」トグル: 切り替え時と、ONのまま地図を動かしたときに再検索する
+const spotVisibleOnlyEl = document.getElementById("spot-visible-only");
+if (spotVisibleOnlyEl) {
+  spotVisibleOnlyEl.addEventListener("change", async () => {
+    if (!spotInput.value) return;
+    await loadSpotIndex();
+    renderSpots(spotInput.value);
+  });
+  map.on("moveend", () => {
+    if (!spotVisibleOnlyEl.checked || !spotInput.value || !spotIndex) return;
+    clearTimeout(spotTimer);
+    spotTimer = setTimeout(() => renderSpots(spotInput.value), 200);
+  });
+}
 
 
 // ---- 都道府県・事業者別表示（複数選択） ----
