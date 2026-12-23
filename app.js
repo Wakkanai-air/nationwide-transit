@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix48";
+const DATA_VERSION = "fix50";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -354,13 +354,16 @@ function findReading(p) {
   if (typeof v === "string") return cleanReading(p, v);
   // 座標付き: 1km以内のうち一番近いものを採用
   let best = "", bestDist = 1000 * 1000;
-  for (const [latE4, lngE4, reading] of v) {
+  let generic = "";
+  for (const item of v) {
+    if (typeof item === "string") { generic = item; continue; }
+    const [latE4, lngE4, reading] = item;
     const dLat = (latE4 / 10000 - p.lat) * 111000;
     const dLng = (lngE4 / 10000 - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
     const d = dLat * dLat + dLng * dLng;
     if (d < bestDist) { bestDist = d; best = reading; }
   }
-  return cleanReading(p, best);
+  return cleanReading(p, best || generic);
 }
 let stationLines = null; // 駅名 -> [[緯度*10000,経度*10000,"運営会社|路線名"],...]（国土数値情報N02）
 let stationLinesPromise = null;
