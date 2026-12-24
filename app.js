@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix71";
+const DATA_VERSION = "fix72";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -346,15 +346,24 @@ const PinLayer = L.Layer.extend({
       for (const p of highlightPoints) {
         const cp = m.latLngToContainerPoint([p.lat, p.lng]);
         if (cp.x < -20 || cp.y < -20 || cp.x > size.x + 20 || cp.y > size.y + 20) continue;
+        // fix72: 黄色はバス停の橙に埋もれるため、黒縁＋白縁＋鮮やかな赤で大きく描く
         ctx.beginPath();
-        ctx.arc(cp.x, cp.y, radius + 6, 0, Math.PI * 2);
-        ctx.strokeStyle = "#eab308";
-        ctx.lineWidth = 3;
+        ctx.arc(cp.x, cp.y, radius + 8, 0, Math.PI * 2);
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 5;
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(cp.x, cp.y, radius + 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(234,179,8,.85)";
+        ctx.arc(cp.x, cp.y, radius + 8, 0, Math.PI * 2);
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y, radius + 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#ff0033";
         ctx.fill();
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
     }
     const total = manifest ? manifest.total.toLocaleString() : "304,880";
@@ -888,7 +897,9 @@ function collectOperators(p) {
   const seen = new Set();
   const out = [];
   const add = name => {
-    const n = (name || "").trim();
+    // 「○○ほかN社」は検索索引の要約表記。詳細では実事業者名だけにし、
+    // 同じ事業者が2回出ないようにする（例: 下市口駅の奈良交通）。
+    const n = (name || "").trim().replace(/ほか\d+社$/, "");
     if (!n || seen.has(n)) return;
     seen.add(n); out.push(n);
   };
@@ -1225,8 +1236,8 @@ mapContainer.addEventListener("touchend", () => {
 function closeMapPanels() {
   const filter = document.getElementById("area-operator-filter");
   if (filter && filter.open) filter.open = false;
-  const spots = document.getElementById("spots");
-  if (spots) spots.classList.add("spots-hidden");
+  spotResultsHidden = true;
+  syncResultsToggles();
   const active = document.activeElement;
   if (active && (active.id === "spot-q" || active.id === "operator-filter-q")) active.blur();
 }
@@ -1399,6 +1410,34 @@ if (locateButton) locateButton.addEventListener("click", () => {
   );
 });
 
+// ---- 検索結果の非表示／表示切替（検索語は残す） ----
+let spotResultsHidden = false;
+let operatorResultsHidden = false;
+function syncResultsToggles() {
+  const st = document.getElementById("spot-results-toggle");
+  const spots = document.getElementById("spots");
+  if (st && spots) {
+    const has = spots.children.length > 0;
+    st.hidden = !has && !spotResultsHidden;
+    st.textContent = spotResultsHidden ? "候補を表示" : "候補を隠す";
+    spots.classList.toggle("spots-hidden", spotResultsHidden);
+  }
+  const ot = document.getElementById("operator-results-toggle");
+  const ops = document.getElementById("operators");
+  if (ot && ops) {
+    ot.textContent = operatorResultsHidden ? "候補を表示" : "候補を隠す";
+    ops.classList.toggle("operators-hidden", operatorResultsHidden);
+  }
+}
+document.getElementById("spot-results-toggle").addEventListener("click", () => {
+  spotResultsHidden = !spotResultsHidden;
+  syncResultsToggles();
+});
+document.getElementById("operator-results-toggle").addEventListener("click", () => {
+  operatorResultsHidden = !operatorResultsHidden;
+  syncResultsToggles();
+});
+
 // ---- 事業者一覧・検索（A→Z→あ→ん順はファイルの順のまま） ----
 let operatorShowLimit = 200; // 初期DOM生成を軽くする（もっと見るで全件到達可能、データは削らない）
 function renderOperators(q, keepLimit) {
@@ -1451,9 +1490,11 @@ function renderOperators(q, keepLimit) {
       list.appendChild(li);
     }
   } else list.innerHTML = "<li>見つかりませんでした</li>";
+  syncResultsToggles();
 }
 let searchTimer = null;
 document.getElementById("q").addEventListener("input", e => {
+  operatorResultsHidden = false;
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => renderOperators(e.target.value), 150);
 });
@@ -1606,10 +1647,9 @@ function renderSpots(q) {
     });
   }
   const list = document.getElementById("spots");
-  list.classList.remove("spots-hidden");
   const query = normalizeSpot(q || "");
   list.innerHTML = "";
-  if (!query || !spotIndex) return;
+  if (!query || !spotIndex) { syncResultsToggles(); return; }
   // 末尾の種別語（駅・空港・港・バス停）は種別の絞り込みとして扱う。
   // 例:「大阪駅」→ 大阪・大阪梅田（鉄道駅）は出すが、大阪国際空港は出さない。
   const suffixKinds = [["バス停", [1]], ["空港", [3]], ["駅", [0, 1]], ["港", [2]]];
@@ -1776,6 +1816,7 @@ function renderSpots(q) {
   else list.innerHTML = '<li class="note">' + (visibleOnly
     ? "表示範囲内では見つかりませんでした。地図を動かすか「表示範囲内のみ」を外してください"
     : "見つかりませんでした") + "</li>";
+  syncResultsToggles();
 }
 let spotTimer = null;
 const spotInput = document.getElementById("spot-q");
@@ -1820,6 +1861,7 @@ document.getElementById("spot-random").addEventListener("click", async () => {
   goToSpot(spot);
 });
 spotInput.addEventListener("input", e => {
+  spotResultsHidden = false;
   clearTimeout(spotTimer);
   spotTimer = setTimeout(async () => {
     await loadSpotIndex();
