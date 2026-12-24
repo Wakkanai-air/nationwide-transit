@@ -117,7 +117,7 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
-      <li>現在のVer. fix54</li>
+      <li>現在のVer. fix55</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -171,13 +171,13 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
   <p>時刻表は取り込んでいません。時刻・運賃・運行状況は、各事業者の公式ホームページで確認してください。</p>
   <p>バス停ピンは国土数値情報（令和4年度）等をもとにしたデモ登録分で、現在の停留所と異なる場合があります。港ピンの一部は平成24年度の定期旅客航路データをもとにしており、現在の運航と異なる場合があります。</p>
   <p>高速バス停留所ピンの一部は、国土数値情報（高速バス停留所データ）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P36-2023.html）を加工して作成しています（2023年度版、CC BY 4.0）。</p>
-  <p>鉄道駅の路線名は国土数値情報「鉄道データ」（N02、2025年度版、CC BY 4.0）によります。地点名のふりがなは、GTFSデータリポジトリ・北海道オープンデータプラットフォーム（HODA）・BODIK掲載の各事業者のGTFS（CC BY 4.0等）のtranslations（ja-Hrkt）およびOpenStreetMap contributors（ODbL 1.0）の読みデータによります。一部ピンの位置はOpenStreetMap contributors（ODbL 1.0）およびGTFSデータリポジトリ掲載の各事業者のGTFS（CC BY 4.0／CC0 1.0）のデータによります。読みが確認できなかった地点にはふりがなを表示しません。</p>
+  <p>鉄道駅の路線名は国土数値情報「鉄道データ」（N02、2025年度版、CC BY 4.0）によります。地点名のふりがなは、GTFSデータリポジトリ・北海道オープンデータプラットフォーム（HODA）・BODIK掲載の各事業者のGTFS（CC BY 4.0等）のtranslations（ja-Hrkt）およびOpenStreetMap contributors（ODbL 1.0）の読みデータによります。一部ピンの位置はOpenStreetMap contributors（ODbL 1.0）およびGTFSデータリポジトリ掲載の各事業者のGTFS（CC BY 4.0／CC0 1.0）のデータによります。沖縄県内の停留所名ふりがなの一部は、任意団体「バスマップ沖縄」（https://www.kotsu-okinawa.org/）の公開情報を参照しています。本サイトは完全非営利で運営しています。読みが確認できなかった地点にはふりがなを表示しません。</p>
   <p id="status">読み込み中…</p>
 </footer>
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix54"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix53").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix55"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix55").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
