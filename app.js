@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix57";
+const DATA_VERSION = "fix58";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -780,7 +780,35 @@ function showDetail(p) {
   });
   pinLayer.redraw();
 }
+// 地図タップで開いているオーバーレイを閉じる。ドラッグ／ピンチ直後の
+// click では閉じないよう、押下位置からの移動量とマルチタッチを記録する。
+let mapPointerStart = null;
+let mapMultiTouch = false;
+const mapContainer = map.getContainer();
+mapContainer.addEventListener("pointerdown", e => {
+  mapPointerStart = { x: e.clientX, y: e.clientY, t: Date.now() };
+}, true);
+mapContainer.addEventListener("touchstart", e => {
+  if (e.touches.length > 1) mapMultiTouch = true;
+}, { passive: true, capture: true });
+mapContainer.addEventListener("touchend", () => {
+  setTimeout(() => { mapMultiTouch = false; }, 350);
+}, { passive: true, capture: true });
+function closeMapPanels() {
+  const filter = document.getElementById("area-operator-filter");
+  if (filter && filter.open) filter.open = false;
+  const spots = document.getElementById("spots");
+  if (spots) spots.classList.add("spots-hidden");
+  const active = document.activeElement;
+  if (active && (active.id === "spot-q" || active.id === "operator-filter-q")) active.blur();
+}
 map.on("click", e => {
+  const moved = mapPointerStart && e.originalEvent
+    ? Math.hypot(e.originalEvent.clientX - mapPointerStart.x,
+                 e.originalEvent.clientY - mapPointerStart.y)
+    : 0;
+  if (mapMultiTouch || moved > 12) return; // ドラッグ／ピンチは閉じない
+  closeMapPanels();
   const bounds = map.getBounds();
   const points = visiblePoints(bounds);
   const click = map.latLngToContainerPoint(e.latlng);
@@ -817,7 +845,7 @@ map.on("moveend", () => {
 });
 
 // 種別フィルタ
-document.querySelectorAll("#filters input[data-kind]").forEach(cb => {
+document.querySelectorAll(".kind-pill input[data-kind]").forEach(cb => {
   cb.addEventListener("change", () => {
     enabledKinds[Number(cb.dataset.kind)] = cb.checked;
     pinLayer.redraw();
@@ -825,30 +853,86 @@ document.querySelectorAll("#filters input[data-kind]").forEach(cb => {
   });
 });
 
-// 全画面
+// 全画面: 疑似全画面（fs-mode、地図一面の固定表示）を土台にして、
+// 可能ならネイティブ全画面も併用する。位置情報の許可ダイアログや
+// 別画面への切替でブラウザがネイティブ全画面を解除しても、fs-mode が
+// 残るので地図は一面表示のまま崩れない。終了はボタン操作でのみ行う。
+// ただし Esc 等でユーザーが明示的に解除した場合は fs-mode も外す
+// （画面非表示直後・現在地取得中の解除は明示操作とみなさない）。
+const mapWrap = document.getElementById("map-wrap");
+let lastHiddenAt = 0;
+let locatePendingUntil = 0;
+function setFsMode(on) {
+  mapWrap.classList.toggle("fs-mode", on);
+  document.body.classList.toggle("fs-lock", on);
+  const btn = document.getElementById("fullscreen");
+  if (btn) btn.textContent = on ? "全画面終了" : "全画面";
+  setTimeout(() => { map.invalidateSize(); ensureCells(); }, 100);
+}
 document.getElementById("fullscreen").addEventListener("click", () => {
-  const wrap = document.getElementById("map-wrap");
-  if (document.fullscreenElement) document.exitFullscreen();
-  else if (wrap.requestFullscreen) wrap.requestFullscreen();
+  if (mapWrap.classList.contains("fs-mode")) {
+    setFsMode(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } else {
+    setFsMode(true);
+    if (mapWrap.requestFullscreen) {
+      const p = mapWrap.requestFullscreen();
+      if (p && p.catch) p.catch(() => { /* 疑似全画面のまま続ける */ });
+    }
+  }
 });
 document.addEventListener("fullscreenchange", () => {
-  const btn = document.getElementById("fullscreen");
-  if (btn) btn.textContent = document.fullscreenElement ? "全画面終了" : "全画面";
-  setTimeout(() => { map.invalidateSize(); ensureCells(); }, 100);
+  if (!document.fullscreenElement && mapWrap.classList.contains("fs-mode")) {
+    const involuntary = Date.now() - lastHiddenAt < 5000 || Date.now() < locatePendingUntil;
+    if (!involuntary) setFsMode(false); // Esc 等の明示解除
+    else setTimeout(() => { map.invalidateSize(); ensureCells(); }, 100);
+  } else {
+    setTimeout(() => { map.invalidateSize(); ensureCells(); }, 100);
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) lastHiddenAt = Date.now();
+  else if (mapWrap.classList.contains("fs-mode")) {
+    // 別画面から戻っても全画面表示を維持する（再描画だけ行う）
+    setTimeout(() => { map.invalidateSize(); ensureCells(); }, 100);
+  }
+});
+window.addEventListener("pageshow", () => {
+  if (mapWrap.classList.contains("fs-mode")) {
+    setTimeout(() => { map.invalidateSize(); ensureCells(); }, 100);
+  }
 });
 
 // 現在地表示: ボタンを押したときだけ Geolocation を使う（常時追跡しない）。
 // 許可された場合のみ現在地マーカーを出し、拒否・失敗時はエラー表示のみ。
 let locationMarker = null;
 let locationCircle = null;
+// 現在地の状態表示は数秒で消えるトーストにする（タップでも消せる）
+let locateToastTimer = null;
+function showLocateToast(text, ms) {
+  const status = document.getElementById("locate-status");
+  if (!status) return;
+  status.textContent = text;
+  status.classList.add("show");
+  clearTimeout(locateToastTimer);
+  if (ms) locateToastTimer = setTimeout(() => status.classList.remove("show"), ms);
+}
+(function initLocateToast() {
+  const status = document.getElementById("locate-status");
+  if (status) status.addEventListener("click", () => {
+    clearTimeout(locateToastTimer);
+    status.classList.remove("show");
+  });
+})();
 const locateButton = document.getElementById("locate");
 if (locateButton) locateButton.addEventListener("click", () => {
-  const status = document.getElementById("locate-status");
   if (!navigator.geolocation) {
-    status.textContent = "このブラウザでは現在地を取得できません。";
+    showLocateToast("このブラウザでは現在地を取得できません。", 6000);
     return;
   }
-  status.textContent = "現在地を取得中…";
+  // 許可ダイアログで全画面が解除されても fs-mode を維持するための目印
+  locatePendingUntil = Date.now() + 30000;
+  showLocateToast("現在地を取得中…", 0);
   navigator.geolocation.getCurrentPosition(
     pos => {
       const latlng = [pos.coords.latitude, pos.coords.longitude];
@@ -867,15 +951,17 @@ if (locateButton) locateButton.addEventListener("click", () => {
       map.setView(latlng, Math.max(map.getZoom(), 14));
       if (selected) showDetail(selected);
       if (spotIndex && spotInput.value) renderSpots(spotInput.value);
-      status.textContent = "現在地を表示しています" +
-        (isFinite(accuracy) ? "（精度 約" + Math.round(accuracy) + "m）" : "");
+      locatePendingUntil = Date.now() + 3000;
+      showLocateToast("現在地を表示しています" +
+        (isFinite(accuracy) ? "（精度 約" + Math.round(accuracy) + "m）" : ""), 4000);
     },
     err => {
-      status.textContent =
+      locatePendingUntil = Date.now() + 3000;
+      showLocateToast(
         err.code === 1 ? "現在地の利用が許可されませんでした。ブラウザの設定で位置情報を許可してください。" :
         err.code === 2 ? "現在地を取得できませんでした。" :
         err.code === 3 ? "現在地の取得がタイムアウトしました。もう一度押してください。" :
-        "現在地を取得できませんでした。";
+        "現在地を取得できませんでした。", 6000);
     },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
   );
@@ -1050,7 +1136,7 @@ async function goToSpot(spot) {
   }
   if (!enabledKinds[spot.kind]) {
     enabledKinds[spot.kind] = true;
-    const cb = document.querySelector('#filters input[data-kind="' + spot.kind + '"]');
+    const cb = document.querySelector('.kind-pill input[data-kind="' + spot.kind + '"]');
     if (cb) cb.checked = true;
   }
   map.setView([spot.lat, spot.lng], Math.max(map.getZoom(), 14));
@@ -1084,6 +1170,7 @@ function renderSpots(q) {
     });
   }
   const list = document.getElementById("spots");
+  list.classList.remove("spots-hidden");
   const query = normalizeSpot(q || "");
   list.innerHTML = "";
   if (!query || !spotIndex) return;
@@ -1102,6 +1189,18 @@ function renderSpots(q) {
   for (const [alias, formal] of spotAliases) {
     const a = normalizeSpot(alias);
     if (a === query || a.startsWith(query) || query.startsWith(a)) aliasTargets.add(normalizeSpot(formal));
+  }
+  // 事業者名・別名でもスポットを引けるようにする
+  // （例:「神戸市営バス」で神戸市の停留所が出る。候補の代表事業者で判定）
+  const matchedOperators = new Set();
+  if (query.length >= 2 && operators.length) {
+    for (const op of operators) {
+      if (op._nameNorm === query || (op._aliasNorms || []).includes(query) ||
+          (query.length >= 3 && ((op._nameNorm || "").startsWith(query) ||
+            (op._aliasNorms || []).some(a => a.startsWith(query))))) {
+        matchedOperators.add(op.name);
+      }
+    }
   }
   // 「表示範囲内のみ」ON時は、現在の地図表示範囲内の候補だけにする。
   // 索引の候補には座標（lat/lng）があるのでそれで判定する。位置未登録
@@ -1126,6 +1225,8 @@ function renderSpots(q) {
     else if (hinted && base !== query && s.norm.startsWith(base)) rank = 2;    // 前方一致（種別語を除く・対象種別のみ）
     else if (s.norm.includes(query)) rank = 3;                                // 部分一致（入力そのまま）
     else if (hinted && base !== query && s.norm.includes(base)) rank = 4;      // 部分一致（種別語を除く・対象種別のみ）
+    else if (matchedOperators.size &&
+             matchedOperators.has((s.op || "").replace(/ほか\d+社$/, ""))) rank = 5; // 事業者名・別名一致
     if (rank >= 0) hits.push([rank, s]);
   }
   // 完全一致→前方一致→部分一致、同順位は鉄道駅・空港・港・バス停の順、短い名前を先に
@@ -1283,15 +1384,32 @@ if (spotVisibleOnlyEl) {
 
 
 // ---- 都道府県・事業者別表示（複数選択） ----
+// 自治体名だけの事業者はサービス名を併記する（例: 神戸市（神戸市バス））
+function operatorDisplayName(name) {
+  const op = findOperator(name);
+  if (!op || !/[市町村]$/.test(name)) return name;
+  const aliases = (op.aliases || []).filter(a => a && a !== name);
+  const service = aliases.find(a => a.includes("バス")) || aliases[0];
+  return service ? name + "（" + service + "）" : name;
+}
 function refreshAreaOperatorFilter() {
   pinLayer.redraw();
   if (spotIndex && spotInput.value) renderSpots(spotInput.value);
   const note = document.getElementById("area-operator-note");
   if (note) {
+    // サマリは常時1行の件数表示。名前の詳細はパネルを開いたときだけ出す
     const parts = [];
-    if (selectedPrefs.size) parts.push([...selectedPrefs].map(i => PREFECTURES[i]).join("・"));
-    if (selectedOperators.size) parts.push([...selectedOperators].join("・"));
-    note.textContent = parts.length ? "表示中: " + parts.join(" ／ ") : "全部表示中";
+    if (selectedOperators.size) parts.push("事業者" + selectedOperators.size + "社");
+    if (selectedPrefs.size) parts.push("都道府県" + selectedPrefs.size + "件");
+    note.textContent = parts.length ? "絞り込み中: " + parts.join("・") : "絞り込みなし（全部表示）";
+    const detail = document.getElementById("filter-detail");
+    if (detail) {
+      const lines = [];
+      if (selectedPrefs.size) lines.push("都道府県: " + [...selectedPrefs].map(i => PREFECTURES[i]).join("・"));
+      if (selectedOperators.size) lines.push("事業者: " + [...selectedOperators].map(operatorDisplayName).join("・"));
+      detail.textContent = lines.join(" ／ ");
+      detail.style.display = lines.length ? "" : "none";
+    }
   }
 }
 (function buildPrefFilter() {
@@ -1346,7 +1464,7 @@ function renderSelectedOperators() {
   for (const name of selectedOperators) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = name + " ×";
+    btn.textContent = operatorDisplayName(name) + " ×";
     btn.addEventListener("click", () => {
       selectedOperators.delete(name);
       renderSelectedOperators();
