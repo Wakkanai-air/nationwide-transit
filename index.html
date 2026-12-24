@@ -345,8 +345,8 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
-      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります。「公式時刻表」を押すと事業者の公式ページへ飛びます。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix63</li>
+      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります。系統専用の公式時刻表ページが特定できた系統だけ「公式時刻表」リンクが出ます（無い系統には出しません）。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
+      <li>現在のVer. fix64</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -404,7 +404,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix63"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix63").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix64"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix64").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>

@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix63";
+const DATA_VERSION = "fix64";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -737,7 +737,7 @@ function renderRouteBox(el, title, rows) {
           const bar = document.getElementById("highlight-bar");
           if (bar) bar.hidden = false;
           const text = document.getElementById("highlight-text");
-          if (text) text.textContent = "停車場所データを取得できませんでした。公式時刻表ボタンから確認してください。";
+          if (text) text.textContent = "停車場所データを取得できませんでした。事業者の公式ページから確認してください。";
         }
       } finally { btn.disabled = false; }
     });
@@ -750,12 +750,9 @@ function renderRouteBox(el, title, rows) {
       a.className = "route-official";
       a.textContent = row.urlLabel || "公式時刻表";
       line.appendChild(a);
-    } else {
-      const span = document.createElement("span");
-      span.className = "route-official route-official-none";
-      span.textContent = "公式ページ未特定";
-      line.appendChild(span);
     }
+    // fix64: 系統専用の公式時刻表が特定できた行だけリンクを出す。
+    // 事業者トップ等へのフォールバックは「公式時刻表」と名乗らないため出さない。
     list.appendChild(line);
   }
   details.appendChild(list);
@@ -811,12 +808,11 @@ function renderBusDirections(el, p, parts) {
         idxs.forEach((pi, n) => {
           const pat = busRoutes.patterns[pi];
           const patLabel = busRoutes.labels[pat[1]] || item.label;
-          const url = pat[2] >= 0 ? busRoutes.urls[pat[2]]
-            : pat[3] >= 0 ? busRoutes.urls[pat[3]] : (stopUrl || opUrl);
+          const url = pat[2] >= 0 ? busRoutes.urls[pat[2]] : null;
           rows.push({
             label: (groups.length > 1 ? op + ": " : "") + patLabel + "（経由違い" + (n + 1) + "）",
             url,
-            urlLabel: pat[2] >= 0 || pat[3] >= 0 ? "公式時刻表" : stopUrl ? "停留所公式ページ" : "事業者公式ページ",
+            urlLabel: "公式時刻表",
             ensure: () => loadBusRoutes(),
             fallbackPoints: [{ lat: p.lat, lng: p.lng }],
             points: () => busPatternPoints(pi),
@@ -825,13 +821,11 @@ function renderBusDirections(el, p, parts) {
         continue;
       }
       let url = null;
-      let urlLabel = "停留所公式ページ";
+      const urlLabel = "公式時刻表";
       if (idxs && idxs.length === 1) {
         const pat = busRoutes.patterns[idxs[0]];
-        if (pat[2] >= 0) { url = busRoutes.urls[pat[2]]; urlLabel = "公式時刻表"; }
-        else if (pat[3] >= 0) { url = busRoutes.urls[pat[3]]; urlLabel = "公式時刻表"; }
+        if (pat[2] >= 0) url = busRoutes.urls[pat[2]];
       }
-      if (!url) { url = stopUrl || opUrl; urlLabel = stopUrl ? "停留所公式ページ" : "事業者公式ページ"; }
       rows.push({
         label: (groups.length > 1 ? op + ": " : "") + item.label,
         url,
@@ -964,8 +958,7 @@ function renderPortRoutes(el, p, parts) {
     const opObj = findOperator(op);
     rows.push({
       label: other[0] + "行き（" + op + (type === 1 ? "・航路は推定" : "") + "）",
-      url: opObj && opObj.url ? opObj.url : null,
-      urlLabel: "公式時刻表",
+      url: null,
       points: [{ lat: p.lat, lng: p.lng }, { lat: other[1] / 10000, lng: other[2] / 10000 }],
     });
   }
@@ -976,8 +969,7 @@ function renderPortRoutes(el, p, parts) {
     const opObj = findOperator(part);
     rows.push({
       label: "同じ事業者の港（" + part + "、直行とは限らない）",
-      url: opObj && opObj.url ? opObj.url : null,
-      urlLabel: "公式時刻表",
+      url: null,
       points: list.map(i => ({ lat: port.ports[i][1] / 10000, lng: port.ports[i][2] / 10000 })),
     });
   }
@@ -1003,8 +995,7 @@ function renderAirRoutes(el, p) {
     const opObj = findOperator(op);
     rows.push({
       label: other[0] + "（" + op + (type === 1 ? "・季節/期間限定" : "") + "）",
-      url: opObj && opObj.url ? opObj.url : null,
-      urlLabel: "公式時刻表",
+      url: null,
       points: [{ lat: p.lat, lng: p.lng }, { lat: other[1] / 10000, lng: other[2] / 10000 }],
     });
   }
@@ -1088,7 +1079,6 @@ function showDetail(p) {
       const [op, line] = x.split("|");
       let url = null;
       if (stationUrls && stationUrls.urls) url = stationPageUrl(p.name, op, p, stationUrls.urls);
-      if (!url) { const o = findOperator(op); if (o && o.url) url = o.url; }
       const entry = railRouteEntry(x);
       let label = line + "（" + op + "）";
       if (entry && !entry[2] && routesExtra.rail.names) {
@@ -1099,7 +1089,7 @@ function showDetail(p) {
       return {
         label,
         url,
-        urlLabel: "公式時刻表・駅ページ",
+        urlLabel: "駅公式ページ",
         points: () => entry
           ? entry[3].map(([, la, ln]) => ({ lat: la / 10000, lng: ln / 10000 }))
           : railLinePoints(x),
