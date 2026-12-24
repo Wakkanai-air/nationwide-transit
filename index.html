@@ -308,8 +308,24 @@ html[data-theme="dark"] .site-note{background:#1c1c1c;border-color:#444;color:#d
 html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,.14)}
 .route-box summary{color:inherit}
 .route-label:active{background:rgba(127,127,127,.18)}
-.kind-pill-ropeway i{width:19px;height:19px;border-width:2.5px}
-.kind-pill-ropeway{font-weight:700}
+
+/* fix63: ハイライトバーを詳細シートと重ねない・文字を切らない */
+#highlight-bar{left:calc(10px + env(safe-area-inset-left));right:calc(124px + env(safe-area-inset-right));
+  top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;max-width:none;
+  border-radius:14px;padding:8px 10px}
+#highlight-text{flex:1;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;
+  overflow-wrap:anywhere;line-height:1.35}
+#map-wrap:has(#highlight-bar:not([hidden])) #pin-detail{bottom:calc(76px + env(safe-area-inset-bottom))}
+@media (max-width:560px){
+  #highlight-bar{bottom:calc(10px + env(safe-area-inset-bottom));max-width:none;font-size:.84em}
+  #highlight-bar button{padding:5px 8px}
+}
+/* fix63: 「索道・リフト」の長い種別名が右側ピルに収まるよう少し広げる */
+#map-bar{width:104px}
+#locate,#fullscreen{width:104px}
+#spot-search{width:min(560px,calc(100% - 130px))}
+#pin-detail{width:min(640px,calc(100% - 124px))}
+@media (max-width:560px){#spot-search{width:calc(100% - 126px)}}
 </style>
 <script>try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";var c=dark?"#121212":"#ffffff";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c;});}catch(e){}</script>
 </head>
@@ -321,7 +337,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
     <ul>
       <li>スポット検索: 駅名・バス停名・港名・空港名で探し、候補を押すと地図がその場所へ移動します。読みが登録されている地点は、ひらがな・カタカナでも探せます。候補が多いときは「もっと見る」で全部見られます。</li>
       <li>事業者検索: 会社名・略称・サービス名で探せます。事業者名を押すと公式ホームページへ飛びます。</li>
-      <li>ピンの色は鉄道駅=青、バス停=橙、港=緑、空港=桃色、索道（ロープウェイ・ケーブルカー等）=紫です。チェックを外した種類は地図・スポット検索・ランダムに出ません。ピンを押すと地点名・事業者・公式ページが地図上の詳細シートに出ます。現在地を取得すると、検索候補と詳細に現在地からの直線距離も出ます。</li>
+      <li>ピンの色は鉄道駅=青、バス停=橙、港=緑、空港=桃色、索道・リフト（ロープウェイ・ケーブルカー・スキー場リフト等）=紫です。チェックを外した種類は地図・スポット検索・ランダムに出ません。ピンを押すと地点名・事業者・公式ページが地図上の詳細シートに出ます。現在地を取得すると、検索候補と詳細に現在地からの直線距離も出ます。</li>
       <li>ランダムボタンで、チェック中の種類からランダムな地点・事業者を出せます。</li>
       <li>地図の上の「都道府県・事業者で絞り込む」で、都道府県や事業者を複数選んで表示できます（事業者は検索して選びます）。</li>
       <li>ダーク／ライトボタンで表示を切り替えられます（次回もそのまま）。ブラウザのメニューからホーム画面に追加（インストール）するとアプリのように使えます。</li>
@@ -330,7 +346,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
       <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります。「公式時刻表」を押すと事業者の公式ページへ飛びます。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix62</li>
+      <li>現在のVer. fix63</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -350,7 +366,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
     <label class="kind-pill" style="--kind:#f97316"><input type="checkbox" data-kind="1" checked><i></i>バス停</label>
     <label class="kind-pill" style="--kind:#16a34a"><input type="checkbox" data-kind="2" checked><i></i>港</label>
     <label class="kind-pill" style="--kind:#ec4899"><input type="checkbox" data-kind="3" checked><i></i>空港</label>
-    <label class="kind-pill kind-pill-ropeway" style="--kind:#9333ea"><input type="checkbox" data-kind="4" checked><i></i>索道</label>
+    <label class="kind-pill kind-pill-ropeway" style="--kind:#9333ea"><input type="checkbox" data-kind="4" checked><i></i>索道・リフト</label>
     <span id="pin-count"></span>
     <button id="locate" type="button">現在地</button><span id="locate-status" aria-live="polite"></span>
     <button id="fullscreen" type="button">全画面</button>
@@ -382,13 +398,13 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
   <p>バス停ピンの一部は、国土数値情報（バス停留所データ、P11、2022年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P11-2022.html）を加工して作成しています（CC BY 4.0）。現在の停留所と異なる場合があります。港ピンの一部は、国土数値情報（定期旅客航路データ、N09、2012年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N09.html）を加工して作成しています（非商用条件。本サイトは完全非営利で運営しています）。現在の運航と異なる場合があります。</p>
   <p>高速バス停留所ピンの一部は、国土数値情報（高速バス停留所データ、P36、2023年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P36-2023.html）を加工して作成しています（CC BY 4.0、https://creativecommons.org/licenses/by/4.0/deed.ja）。</p>
   <p>鉄道駅の路線名は、国土数値情報（鉄道データ、N02、2025年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html）を加工して作成しています（CC BY 4.0）。バス停の系統・主要方面は、GTFSデータリポジトリ掲載の各事業者のGTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等、ライセンス確認済みのもの）を加工して作成しています。現在の系統と異なる場合があります。地点名のふりがなは、GTFSデータリポジトリ・北海道オープンデータプラットフォーム（HODA）・BODIK掲載の各事業者のGTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等）のtranslations（ja-Hrkt）、熊本共同バスロケ・ながおかバスi・和歌山バス等の公式GTFS（CC BY 4.0）、広島県バス協会GTFS（CC0 1.0）、およびOpenStreetMap contributors（ODbL 1.0、https://www.openstreetmap.org/copyright）の読みデータによります。一部ピンの位置はOpenStreetMap contributors（ODbL 1.0）および各事業者の公式GTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等）のデータによります。沖縄県内の停留所名ふりがなの一部は、任意団体「バスマップ沖縄」（https://www.kotsu-okinawa.org/）の公開情報を参照しています。島根県松江市内の停留所名ふりがなの一部は、NPO法人プロジェクトゆうあい「どこでもバスネット」（http://www.docodemo-bus.net/）の公開情報を参照しています。本サイトは完全非営利で運営しています。読みが確認できなかった地点にはふりがなを表示しません。</p>
-  <p>索道（ロープウェイ・ゴンドラ）の駅位置の一部は、OpenStreetMap contributors のデータ（ODbL）を加工して作成しています。駅名は公式駅名でない場合があります。</p>
+  <p>索道・リフト（ロープウェイ・ゴンドラ・スキー場リフト）の駅位置の一部は、OpenStreetMap contributors のデータ（ODbL）を加工して作成しています。駅名は公式駅名でない場合があります。</p>
   <p id="status">読み込み中…</p>
 </footer>
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix62"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix62").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix63"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix63").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 //   見えている範囲のセルだけ読み込み、個別ピンをcanvasに描く（まとめない）。
 "use strict";
 
-const KIND_NAMES = ["鉄道駅", "バス停", "港", "空港", "索道"];
+const KIND_NAMES = ["鉄道駅", "バス停", "港", "空港", "索道・リフト"];
 const KIND_COLORS = ["#2563eb", "#f97316", "#16a34a", "#ec4899", "#9333ea"];
 const enabledKinds = [true, true, true, true, true];
 const PREFECTURES = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix62";
+const DATA_VERSION = "fix63";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -294,8 +294,8 @@ const PinLayer = L.Layer.extend({
           const y = Math.round((((0.5 - Math.log((1 + sinP) / (1 - sinP)) / (4 * Math.PI)) * scale) + oy) * dpr);
           if (x < -r || y < -r || x >= cw + r || y >= ch + r) continue;
           drawn++;
-          // fix61: 索道（紫）は小さく橙に埋もれるため大きく白縁で最前面に描く
-          const rr = kind === 4 ? Math.max(Math.round(5 * dpr), Math.round(r * 1.9)) : (kind === 2 || kind === 3) ? Math.max(Math.round(3.5 * dpr), r) : r;
+          // fix63: 索道・リフト・港・空港も他種別と同じ大きさに戻す（描画順で最前面は維持）
+          const rr = r;
           for (let dy = -rr; dy <= rr; dy++) {
             const yy = y + dy;
             if (yy < 0 || yy >= ch) continue;
@@ -306,11 +306,7 @@ const PinLayer = L.Layer.extend({
               const xx = x + dx;
               if (xx < 0 || xx >= cw) continue;
               const i = (row + xx) * 4;
-              if ((kind === 4 || kind === 2 || kind === 3) && dd > (rr - Math.max(1, Math.round(dpr))) ** 2) {
-                data[i] = 255; data[i + 1] = 255; data[i + 2] = 255; data[i + 3] = 255;
-              } else {
-                data[i] = cr; data[i + 1] = cg; data[i + 2] = cb; data[i + 3] = kind === 1 ? 217 : 255;
-              }
+              data[i] = cr; data[i + 1] = cg; data[i + 2] = cb; data[i + 3] = kind === 1 ? 217 : 255;
             }
           }
         }
@@ -322,8 +318,8 @@ const PinLayer = L.Layer.extend({
     } else {
       ctx.globalAlpha = 0.85;
       for (const kind of [1, 0, 2, 3, 4]) {
-        // fix61: 索道（紫）は大きく白縁で最前面に描く
-        const kr = kind === 4 ? Math.max(radius * 1.9, 6) : (kind === 2 || kind === 3) ? Math.max(radius, 4.5) : radius;
+        // fix63: 全種別同じ半径に戻す（描画順で索道・リフトが最前面）
+        const kr = radius;
         ctx.fillStyle = KIND_COLORS[kind];
         ctx.beginPath();
         for (const p of points) {
@@ -335,11 +331,6 @@ const PinLayer = L.Layer.extend({
         }
         ctx.globalAlpha = kind === 1 ? 0.85 : 1;
         ctx.fill();
-        if (kind === 4 || kind === 2 || kind === 3) {
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
       }
     }
     ctx.globalAlpha = 1;
@@ -1785,7 +1776,7 @@ document.getElementById("spot-random").addEventListener("click", async () => {
   // 種別フィルタでチェックが入っている種別の中からだけ選ぶ
   if (!enabledKinds.some(Boolean)) {
     document.getElementById("spots").innerHTML =
-      '<li class="note">種別が全部外れています。鉄道・バス停・港・空港のどれかにチェックを入れてください。</li>';
+      '<li class="note">種別が全部外れています。鉄道駅・バス停・港・空港・索道・リフトのどれかにチェックを入れてください。</li>';
     return;
   }
   await loadSpotIndex();
