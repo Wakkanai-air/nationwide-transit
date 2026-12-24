@@ -2,8 +2,8 @@
 // 方針: 画面・コードは network-first（更新をすぐ反映）、
 // データJSONは stale-while-revalidate（表示は速く、裏で最新化）、
 // 画像は cache-first。地図タイル等クロスオリジンは触らない。
-const CACHE = "nationwide-transit-fix66";
-const CORE = ["./", "index.html", "app.js?v=fix66", "app.webmanifest", "logo.png", "apple-touch-icon.png", "icon-maskable-512.png"];
+const CACHE = "nationwide-transit-fix67";
+const CORE = ["./", "index.html", "app.js?v=fix67", "app.webmanifest", "logo.png", "apple-touch-icon.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -28,7 +28,7 @@ self.addEventListener("fetch", event => {
   const isData = url.pathname.endsWith(".json");
   // fix62: 旧バージョン付きURLはキャッシュを使わずネットワークへ（新旧混在防止）
   const vParam = url.searchParams.get("v");
-  if (vParam && vParam !== "fix66") {
+  if (vParam && vParam !== "fix67") {
     event.respondWith(fetch(req, { cache: "no-store" }));
     return;
   }
