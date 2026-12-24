@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix67";
+const DATA_VERSION = "fix68";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -1066,7 +1066,7 @@ function showDetail(p) {
     }
   }
   const parts = collectOperators(p);
-  const shownOfficialUrls = new Set(); // fix67: 詳細欄で既に出した公式URLと重複する事業者リンクは付けない
+  const shownOfficialUrls = new Set(); // fix68: 詳細欄で既に出した公式URLと重複する事業者リンクは付けない
   if (!parts.length) {
     el.appendChild(document.createTextNode("事業者不明"));
   }
@@ -1084,7 +1084,7 @@ function showDetail(p) {
     }
     renderRouteBox(el, "路線", lines.map(x => {
       const [op, line] = x.split("|");
-      // fix67: 駅公式ページは詳細欄の「公式:」リンクにあるため、路線行には付けない
+      // fix68: 駅公式ページは詳細欄の「公式:」リンクにあるため、路線行には付けない
       const entry = railRouteEntry(x);
       let label = line + (lineOps.get(line).size > 1 ? "（" + op + "）" : "");
       if (entry && !entry[2] && routesExtra.rail.names) {

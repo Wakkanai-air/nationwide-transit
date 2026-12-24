@@ -301,7 +301,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
 
 @media (max-width:560px){
     }
-/* fix67: 「索道･リフト」は半角中点で短くし、ピル列の余分な幅を詰める */
+/* fix68: 「索道･リフト」は半角中点で短くし、ピル列の余分な幅を詰める */
 #map-bar{width:96px}
 #locate,#fullscreen{width:96px}
 #spot-search{width:min(560px,calc(100% - 122px))}
@@ -328,7 +328,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
       <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります（詳細を閉じるか地図の空きを押すと消えます）。路線の「※」は端点が推定という意味です。系統専用の公式時刻表ページが特定できた系統だけ「公式時刻表」リンクが出ます（無い系統には出しません）。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix67</li>
+      <li>現在のVer. fix68</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -380,13 +380,13 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
   <p>高速バス停留所ピンの一部は、国土数値情報（高速バス停留所データ、P36、2023年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P36-2023.html）を加工して作成しています（CC BY 4.0、https://creativecommons.org/licenses/by/4.0/deed.ja）。</p>
   <p>鉄道駅の路線名は、国土数値情報（鉄道データ、N02、2025年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html）を加工して作成しています（CC BY 4.0）。バス停の系統・主要方面は、GTFSデータリポジトリ掲載の各事業者のGTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等、ライセンス確認済みのもの）を加工して作成しています。現在の系統と異なる場合があります。地点名のふりがなは、GTFSデータリポジトリ・北海道オープンデータプラットフォーム（HODA）・BODIK掲載の各事業者のGTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等）のtranslations（ja-Hrkt）、熊本共同バスロケ・ながおかバスi・和歌山バス等の公式GTFS（CC BY 4.0）、広島県バス協会GTFS（CC0 1.0）、およびOpenStreetMap contributors（ODbL 1.0、https://www.openstreetmap.org/copyright）の読みデータによります。一部ピンの位置はOpenStreetMap contributors（ODbL 1.0）および各事業者の公式GTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等）のデータによります。沖縄県内の停留所名ふりがなの一部は、任意団体「バスマップ沖縄」（https://www.kotsu-okinawa.org/）の公開情報を参照しています。島根県松江市内の停留所名ふりがなの一部は、NPO法人プロジェクトゆうあい「どこでもバスネット」（http://www.docodemo-bus.net/）の公開情報を参照しています。本サイトは完全非営利で運営しています。読みが確認できなかった地点にはふりがなを表示しません。</p>
   <p>索道･リフト（ロープウェイ・ゴンドラ・スキー場リフト）の駅位置の一部は、OpenStreetMap contributors のデータ（ODbL）を加工して作成しています。駅名は公式駅名でない場合があります。</p>
-  <p>停留所名ふりがなの一部は、鹿沼市リーバスGTFSデータ（CC BY 4.0）、越後交通オープンデータ「ながおかバスi」（CC BY 4.0）、備前市営バスオープンデータ（CC BY 4.0）を利用しています。</p>
+  <p>停留所名ふりがなの一部は、鹿沼市リーバスGTFSデータ（CC BY 4.0）、越後交通オープンデータ「ながおかバスi」（CC BY 4.0）、備前市営バスオープンデータ（CC BY 4.0）を利用しています。停留所名の読み仮名の一部は、朝来市「アコバス（2025年4月1日予約型運行に移行）」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、ちばレインボーバス株式会社「ちばレインボーバス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、長崎県営バス「長崎県営バス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「樋山路鎌城線」「城井線」「大島伊福線」「山移北線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、成田市「成田市コミュニティバス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、三条市「三条市循環バスぐるっとさん」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、静岡市「葵区中心市街地：医療・福祉施設路線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、丹波篠山市「コミバスハートラン」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、津山市「のるイコつやま」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、羽後交通株式会社「羽後交通（本荘地区）」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。</p>
   <p id="status">読み込み中…</p>
 </footer>
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix67"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix67").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix68"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix68").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
