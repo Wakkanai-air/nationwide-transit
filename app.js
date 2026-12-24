@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix74";
+const DATA_VERSION = "fix75";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -346,22 +346,17 @@ const PinLayer = L.Layer.extend({
       for (const p of highlightPoints) {
         const cp = m.latLngToContainerPoint([p.lat, p.lng]);
         if (cp.x < -20 || cp.y < -20 || cp.x > size.x + 20 || cp.y > size.y + 20) continue;
-        // fix72: 黄色はバス停の橙に埋もれるため、黒縁＋白縁＋鮮やかな赤で大きく描く
+        // fix75: 橙に埋もれない大きさは保ち、黒縁なし・落ち着いたシアン＋白縁で柔らかく
         ctx.beginPath();
-        ctx.arc(cp.x, cp.y, radius + 8, 0, Math.PI * 2);
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 5;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(cp.x, cp.y, radius + 8, 0, Math.PI * 2);
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 2.5;
+        ctx.arc(cp.x, cp.y, radius + 7, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,255,255,0.95)";
+        ctx.lineWidth = 3;
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(cp.x, cp.y, radius + 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#ff0033";
+        ctx.fillStyle = "#0891b2";
         ctx.fill();
-        ctx.strokeStyle = "#111";
+        ctx.strokeStyle = "rgba(255,255,255,0.95)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
@@ -692,7 +687,8 @@ function collectBusDirections(p, parts) {
   const byOp = new Map();
   for (const [latE4, lngE4, opIdx, routes] of entries) {
     const op = busDirections.operators[opIdx] || "";
-    if (pinOps.size && !pinOps.has(normalizeOperatorName(op))) continue;
+    // fix75: 「A、B」形式の複数事業者表記は分割して照合する
+    if (pinOps.size && !op.split("、").some(x => pinOps.has(normalizeOperatorName(x.trim())))) continue;
     const dLat = (latE4 / 10000 - p.lat) * 111000;
     const dLng = (lngE4 / 10000 - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
     if (dLat * dLat + dLng * dLng > radius * radius) continue;
@@ -1259,8 +1255,14 @@ map.on("click", e => {
     if (d < bestDist) { bestDist = d; best = p; }
   }
   if (best) {
-    if (!selected || best.lat !== selected.lat || best.lng !== selected.lng ||
-        best.name !== selected.name) clearHighlight();
+    // fix75: 同じ系統内の停留所を押した場合はハイライトを維持する
+    const inHighlight = highlightPoints.some(p => {
+      const dLat = (p.lat - best.lat) * 111000;
+      const dLng = (p.lng - best.lng) * 111000 * Math.cos(best.lat * Math.PI / 180);
+      return dLat * dLat + dLng * dLng <= 60 * 60;
+    });
+    if (!inHighlight && (!selected || best.lat !== selected.lat || best.lng !== selected.lng ||
+        best.name !== selected.name)) clearHighlight();
     showDetail(best);
   } else {
     clearHighlight();
