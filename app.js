@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix60";
+const DATA_VERSION = "fix62";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -152,10 +152,10 @@ function loadCell(file) {
 }
 function cellsForBounds(bounds) {
   if (manifest && manifest.cells) {
-    return manifest.cells
+    return [...new Set(manifest.cells
       .filter(c => c.maxLat > bounds.getSouth() && c.minLat < bounds.getNorth() &&
                    c.maxLon > bounds.getWest() && c.minLon < bounds.getEast())
-      .map(c => c.file);
+      .map(c => c.file))]; // fix61: 統合セルファイルの二重読み込み防止
   }
   const files = [];
   for (let lat = Math.floor(bounds.getSouth()); lat <= Math.floor(bounds.getNorth()); lat++) {
@@ -285,7 +285,7 @@ const PinLayer = L.Layer.extend({
       const rgb = KIND_COLORS.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
       const r = Math.max(1, Math.round(radius * dpr));
       // 種別順に描き、鉄道・港・空港がバス停の上に残るようにする
-      for (const kind of [1, 0, 4, 2, 3]) {
+      for (const kind of [1, 0, 2, 3, 4]) {
         const [cr, cg, cb] = rgb[kind];
         for (const p of points) {
           if (p.kind !== kind) continue;
@@ -294,16 +294,23 @@ const PinLayer = L.Layer.extend({
           const y = Math.round((((0.5 - Math.log((1 + sinP) / (1 - sinP)) / (4 * Math.PI)) * scale) + oy) * dpr);
           if (x < -r || y < -r || x >= cw + r || y >= ch + r) continue;
           drawn++;
-          for (let dy = -r; dy <= r; dy++) {
+          // fix61: 索道（紫）は小さく橙に埋もれるため大きく白縁で最前面に描く
+          const rr = kind === 4 ? Math.max(Math.round(5 * dpr), Math.round(r * 1.9)) : (kind === 2 || kind === 3) ? Math.max(Math.round(3.5 * dpr), r) : r;
+          for (let dy = -rr; dy <= rr; dy++) {
             const yy = y + dy;
             if (yy < 0 || yy >= ch) continue;
             const row = yy * cw;
-            for (let dx = -r; dx <= r; dx++) {
-              if (dx * dx + dy * dy > r * r + r) continue;
+            for (let dx = -rr; dx <= rr; dx++) {
+              const dd = dx * dx + dy * dy;
+              if (dd > rr * rr + rr) continue;
               const xx = x + dx;
               if (xx < 0 || xx >= cw) continue;
               const i = (row + xx) * 4;
-              data[i] = cr; data[i + 1] = cg; data[i + 2] = cb; data[i + 3] = 217;
+              if ((kind === 4 || kind === 2 || kind === 3) && dd > (rr - Math.max(1, Math.round(dpr))) ** 2) {
+                data[i] = 255; data[i + 1] = 255; data[i + 2] = 255; data[i + 3] = 255;
+              } else {
+                data[i] = cr; data[i + 1] = cg; data[i + 2] = cb; data[i + 3] = kind === 1 ? 217 : 255;
+              }
             }
           }
         }
@@ -314,17 +321,25 @@ const PinLayer = L.Layer.extend({
       ctx.restore();
     } else {
       ctx.globalAlpha = 0.85;
-      for (let kind = 0; kind < KIND_NAMES.length; kind++) {
+      for (const kind of [1, 0, 2, 3, 4]) {
+        // fix61: 索道（紫）は大きく白縁で最前面に描く
+        const kr = kind === 4 ? Math.max(radius * 1.9, 6) : (kind === 2 || kind === 3) ? Math.max(radius, 4.5) : radius;
         ctx.fillStyle = KIND_COLORS[kind];
         ctx.beginPath();
         for (const p of points) {
           if (p.kind !== kind) continue;
           const cp = m.latLngToContainerPoint([p.lat, p.lng]);
-          ctx.moveTo(cp.x + radius, cp.y);
-          ctx.arc(cp.x, cp.y, radius, 0, Math.PI * 2);
+          ctx.moveTo(cp.x + kr, cp.y);
+          ctx.arc(cp.x, cp.y, kr, 0, Math.PI * 2);
           drawn++;
         }
+        ctx.globalAlpha = kind === 1 ? 0.85 : 1;
         ctx.fill();
+        if (kind === 4 || kind === 2 || kind === 3) {
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
       }
     }
     ctx.globalAlpha = 1;
@@ -380,7 +395,7 @@ function clearHighlight() { setHighlight("", [], false); }
 function fitHighlight() {
   if (!highlightPoints.length) return;
   const bounds = L.latLngBounds(highlightPoints.map(p => [p.lat, p.lng]));
-  map.fitBounds(bounds.pad(0.12), { maxZoom: 14 });
+  map.fitBounds(bounds.pad(0.12), { maxZoom: 14, paddingBottomRight: [20, Math.round(map.getSize().y * 0.32)] });
 }
 const pinLayer = new PinLayer();
 pinLayer.addTo(map);
@@ -691,12 +706,17 @@ function collectBusDirections(p, parts) {
 // 系統・路線のコンパクト表示: 初期は1行要約、開いたときだけ一覧。
 // 行を押すと止まる場所すべてをハイライトし、公式ページがある行は
 // 「公式時刻表」リンクを別に付ける（方面先ピンへの移動はしない）。
+const routeBoxOpen = new Set(); // 詳細の再描画で開閉状態を失わない
 function renderRouteBox(el, title, rows) {
   if (!rows.length) return;
   const details = document.createElement("details");
   details.className = "route-box";
+  if (routeBoxOpen.has(title)) details.open = true;
+  details.addEventListener("toggle", () => {
+    if (details.open) routeBoxOpen.add(title); else routeBoxOpen.delete(title);
+  });
   const summary = document.createElement("summary");
-  summary.textContent = title + " " + rows.length + "件";
+  summary.textContent = title + " " + rows.length + "件（押すと一覧・系統タップで停車場所が光ります）";
   details.appendChild(summary);
   const list = document.createElement("div");
   list.className = "route-list";
@@ -707,10 +727,28 @@ function renderRouteBox(el, title, rows) {
     btn.type = "button";
     btn.className = "route-label";
     btn.textContent = halfWidth(row.label);
-    btn.title = "止まる場所を光らせる";
-    btn.addEventListener("click", () => {
-      const pts = typeof row.points === "function" ? row.points() : row.points;
-      if (pts && pts.length) setHighlight(row.label, pts, true);
+    btn.title = halfWidth(row.label) + "（止まる場所を光らせる）";
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        if (row.ensure) await row.ensure();
+        const pts = typeof row.points === "function" ? row.points() : row.points;
+        if (pts && pts.length > 1) {
+          setHighlight(row.label, pts, true);
+          // 詳細シートが地図を隠しすぎないよう一覧を閉じる
+          details.open = false;
+        } else if (pts && pts.length === 1) {
+          setHighlight(row.label + "（停車場所データはこの地点のみ）", pts, true);
+          details.open = false;
+        } else {
+          setHighlight(row.label + "（停車場所データを取得できませんでした。公式ページで確認してください）",
+            row.fallbackPoints || [], false);
+          const bar = document.getElementById("highlight-bar");
+          if (bar) bar.hidden = false;
+          const text = document.getElementById("highlight-text");
+          if (text) text.textContent = "停車場所データを取得できませんでした。公式時刻表ボタンから確認してください。";
+        }
+      } finally { btn.disabled = false; }
     });
     line.appendChild(btn);
     if (row.url) {
@@ -721,6 +759,11 @@ function renderRouteBox(el, title, rows) {
       a.className = "route-official";
       a.textContent = row.urlLabel || "公式時刻表";
       line.appendChild(a);
+    } else {
+      const span = document.createElement("span");
+      span.className = "route-official route-official-none";
+      span.textContent = "公式ページ未特定";
+      line.appendChild(span);
     }
     list.appendChild(line);
   }
@@ -733,8 +776,8 @@ function loadBusRoutes() {
   if (!busRoutesPromise) {
     busRoutesPromise = fetch(dataUrl("bus-routes.json"))
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { busRoutes = d; return d; })
-      .catch(() => { busRoutes = null; return null; });
+      .then(d => { busRoutes = d; if (!d) busRoutesPromise = null; return d; })
+      .catch(() => { busRoutes = null; busRoutesPromise = null; return null; });
   }
   return busRoutesPromise;
 }
@@ -768,6 +811,8 @@ function renderBusDirections(el, p, parts) {
     for (const item of items) {
       const stopUrl = stationUrls && stationUrls.busUrls
         ? stationPageUrl(p.name, op, p, stationUrls.busUrls) : null;
+      const opObj = findOperator(op);
+      const opUrl = opObj && opObj.url ? opObj.url : null;
       const idxs = busRoutes && busRoutes.dirLabelPatterns
         ? busRoutes.dirLabelPatterns[item.labelIdx] : null;
       if (idxs && idxs.length > 1) {
@@ -776,11 +821,13 @@ function renderBusDirections(el, p, parts) {
           const pat = busRoutes.patterns[pi];
           const patLabel = busRoutes.labels[pat[1]] || item.label;
           const url = pat[2] >= 0 ? busRoutes.urls[pat[2]]
-            : pat[3] >= 0 ? busRoutes.urls[pat[3]] : stopUrl;
+            : pat[3] >= 0 ? busRoutes.urls[pat[3]] : (stopUrl || opUrl);
           rows.push({
             label: (groups.length > 1 ? op + ": " : "") + patLabel + "（経由違い" + (n + 1) + "）",
             url,
-            urlLabel: pat[2] >= 0 || pat[3] >= 0 ? "公式時刻表" : "停留所公式ページ",
+            urlLabel: pat[2] >= 0 || pat[3] >= 0 ? "公式時刻表" : stopUrl ? "停留所公式ページ" : "事業者公式ページ",
+            ensure: () => loadBusRoutes(),
+            fallbackPoints: [{ lat: p.lat, lng: p.lng }],
             points: () => busPatternPoints(pi),
           });
         });
@@ -793,11 +840,13 @@ function renderBusDirections(el, p, parts) {
         if (pat[2] >= 0) { url = busRoutes.urls[pat[2]]; urlLabel = "公式時刻表"; }
         else if (pat[3] >= 0) { url = busRoutes.urls[pat[3]]; urlLabel = "公式時刻表"; }
       }
-      if (!url) url = stopUrl;
+      if (!url) { url = stopUrl || opUrl; urlLabel = stopUrl ? "停留所公式ページ" : "事業者公式ページ"; }
       rows.push({
         label: (groups.length > 1 ? op + ": " : "") + item.label,
         url,
         urlLabel,
+        ensure: () => loadBusRoutes(),
+        fallbackPoints: [{ lat: p.lat, lng: p.lng }],
         points: () => busRoutePoints(item, p),
       });
     }
@@ -1900,6 +1949,13 @@ function renderSelectedOperators() {
 
 // ---- 初期読み込み ----
 fetch(dataUrl("manifest.json")).then(r => r.json()).then(m => {
+  // fix61: 新旧ファイル混在（古いセル/索引が残る）検出時は1回だけ再読み込み
+  if (m && m.version && m.version !== DATA_VERSION &&
+      !sessionStorage.getItem("ver-reload-" + DATA_VERSION)) {
+    sessionStorage.setItem("ver-reload-" + DATA_VERSION, "1");
+    location.reload();
+    return;
+  }
   manifest = m;
   renderStatus();
   ensureCells();

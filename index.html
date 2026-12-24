@@ -277,15 +277,19 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
 
 .more-button{width:100%;padding:10px;min-height:44px;cursor:pointer;border-radius:10px;
   border:1px solid rgba(37,99,235,.5);background:rgba(37,99,235,.12);color:inherit;font:inherit}
-/* fix60: 系統・路線のコンパクト表示とハイライト */
-.route-box{margin:.2em 0}
-.route-box summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
-.route-list{max-height:30dvh;overflow:auto;overscroll-behavior:contain}
-.route-row{display:flex;align-items:center;gap:8px;padding:2px 0;border-bottom:1px dashed rgba(127,127,127,.35)}
+/* fix62: 系統・路線はコンパクトに（画面を占領しない） */
+.route-box{margin:.15em 0}
+.route-box summary{cursor:pointer;font-weight:600;min-height:30px;display:flex;align-items:center;
+  font-size:.92em;line-height:1.35}
+.route-list{max-height:20dvh;overflow:auto;overscroll-behavior:contain;font-size:.86em;line-height:1.4}
+.route-row{display:flex;align-items:stretch;gap:6px;padding:1px 0;border-bottom:1px dashed rgba(127,127,127,.35)}
 .route-label{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;
-  cursor:pointer;padding:6px 2px;overflow-wrap:anywhere}
+  cursor:pointer;padding:5px 2px;overflow-wrap:anywhere;min-height:36px}
 .route-label:active{background:rgba(234,179,8,.25)}
-.route-official{flex:none;font-size:.88em;white-space:nowrap}
+.route-label:disabled{opacity:.6}
+.route-official{flex:none;align-self:center;font-size:.85em;white-space:nowrap;padding:6px 8px;
+  border:1px solid rgba(127,127,127,.55);border-radius:999px;text-decoration:none}
+.route-official-none{opacity:.65;border-style:dashed}
 #highlight-bar{position:absolute;z-index:1250;left:50%;transform:translateX(-50%);
   top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;
   max-width:calc(100% - 116px);padding:7px 10px;border-radius:999px;
@@ -304,6 +308,8 @@ html[data-theme="dark"] .site-note{background:#1c1c1c;border-color:#444;color:#d
 html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,.14)}
 .route-box summary{color:inherit}
 .route-label:active{background:rgba(127,127,127,.18)}
+.kind-pill-ropeway i{width:19px;height:19px;border-width:2.5px}
+.kind-pill-ropeway{font-weight:700}
 </style>
 <script>try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";var c=dark?"#121212":"#ffffff";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c;});}catch(e){}</script>
 </head>
@@ -324,7 +330,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
       <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります。「公式時刻表」を押すと事業者の公式ページへ飛びます。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix60</li>
+      <li>現在のVer. fix62</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -344,7 +350,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
     <label class="kind-pill" style="--kind:#f97316"><input type="checkbox" data-kind="1" checked><i></i>バス停</label>
     <label class="kind-pill" style="--kind:#16a34a"><input type="checkbox" data-kind="2" checked><i></i>港</label>
     <label class="kind-pill" style="--kind:#ec4899"><input type="checkbox" data-kind="3" checked><i></i>空港</label>
-    <label class="kind-pill" style="--kind:#9333ea"><input type="checkbox" data-kind="4" checked><i></i>索道</label>
+    <label class="kind-pill kind-pill-ropeway" style="--kind:#9333ea"><input type="checkbox" data-kind="4" checked><i></i>索道</label>
     <span id="pin-count"></span>
     <button id="locate" type="button">現在地</button><span id="locate-status" aria-live="polite"></span>
     <button id="fullscreen" type="button">全画面</button>
@@ -382,7 +388,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix60"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix60").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix62"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix62").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
