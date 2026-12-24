@@ -1,35 +1,51 @@
 {
-  "checked_at": "2026-12-23",
+  "checked_at": "2026-12-24",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "熊取町",
-      "url": "https://www.town.kumatori.lg.jp/soshiki/doro/gyomu/doro_kotsu/kokyokotsu/9064.html"
+      "name": "さぬき市",
+      "url": "https://www.city.sanuki.kagawa.jp/life/conference/cbus"
     },
     {
-      "name": "グランドニッコー東京ベイ 舞浜（ディズニーリゾートクルーザー）",
-      "url": "https://www.tokyodisneyresort.jp/hotel/oh/grandnikko.html"
+      "name": "させぼバス",
+      "url": "https://www.sasebo-bus.jp/"
     },
     {
-      "name": "京葉臨海鉄道",
-      "url": "https://www.rintetu.co.jp/"
+      "name": "シェラトン・グランデ・トーキョーベイ・ホテル（ディズニーリゾートクルーザー）",
+      "url": "https://www.tokyodisneyresort.jp/hotel/guide.html"
     },
     {
-      "name": "高知県航空利用促進協議会",
-      "url": "https://www.kochiap.co.jp/taxi/"
+      "name": "鹿商海運",
+      "url": "https://www.yakushimaferry.com/"
     },
     {
-      "name": "神戸新交通",
-      "url": "https://www.knt-liner.co.jp/"
+      "name": "種子屋久高速船",
+      "url": "https://www.tykousoku.jp/"
     },
     {
-      "name": "坂祝町",
-      "url": "https://www.town.sakahogi.gifu.jp/life/category12/cate12_02.html"
+      "name": "シンリク観光",
+      "url": "https://www.shinrikukankoh.co.jp/%e8%b7%af%e7%b7%9a%e3%83%90%e3%82%b9/"
     },
     {
-      "name": "さくら海運",
-      "url": "http://www.sakurakaiun.jp/"
+      "name": "ジェイアールバス東北",
+      "url": "https://www.jrbustohoku.co.jp/"
+    },
+    {
+      "name": "ジェットスター",
+      "url": "https://www.jetstar.com/jp/ja/home"
+    },
+    {
+      "name": "十王自動車",
+      "url": "https://www.juo.co.jp/"
+    },
+    {
+      "name": "須崎市",
+      "url": "https://www.city.susaki.lg.jp/life/list.php?hdnSKBN=B&hdnKeyword=公共交通等&hdnJPN=日本語"
+    },
+    {
+      "name": "西肥バス",
+      "url": "https://www.saihibus.co.jp/"
     }
   ],
   "gtfs_feed_ids": [
@@ -733,6 +749,72 @@
       "count": 1,
       "first_failed_at": "2026-12-23",
       "last_failed_at": "2026-12-23"
+    },
+    "さぬき市": {
+      "url": "https://www.city.sanuki.kagawa.jp/life/conference/cbus",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "させぼバス": {
+      "url": "https://www.sasebo-bus.jp/",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "シェラトン・グランデ・トーキョーベイ・ホテル（ディズニーリゾートクルーザー）": {
+      "url": "https://www.tokyodisneyresort.jp/hotel/guide.html",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "鹿商海運": {
+      "url": "https://www.yakushimaferry.com/",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "種子屋久高速船": {
+      "url": "https://www.tykousoku.jp/",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "シンリク観光": {
+      "url": "https://www.shinrikukankoh.co.jp/%e8%b7%af%e7%b7%9a%e3%83%90%e3%82%b9/",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "ジェイアールバス東北": {
+      "url": "https://www.jrbustohoku.co.jp/",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "ジェットスター": {
+      "url": "https://www.jetstar.com/jp/ja/home",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "十王自動車": {
+      "url": "https://www.juo.co.jp/",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "須崎市": {
+      "url": "https://www.city.susaki.lg.jp/life/list.php?hdnSKBN=B&hdnKeyword=公共交通等&hdnJPN=日本語",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
+    },
+    "西肥バス": {
+      "url": "https://www.saihibus.co.jp/",
+      "count": 1,
+      "first_failed_at": "2026-12-24",
+      "last_failed_at": "2026-12-24"
     }
   },
   "abolition_candidates": [
@@ -742,7 +824,7 @@
       "name": "朝来市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -750,7 +832,7 @@
       "name": "「世界の蔵王」プロジェクト実行委員会",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-11-09）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -758,7 +840,7 @@
       "name": "浜松バス株式会社",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-08-23）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -766,7 +848,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -774,7 +856,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -782,7 +864,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -790,7 +872,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -798,7 +880,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -806,7 +888,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -814,7 +896,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -822,7 +904,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -830,7 +912,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -838,7 +920,7 @@
       "name": "上越市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -846,7 +928,7 @@
       "name": "JR東日本盛岡支社",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -854,7 +936,7 @@
       "name": "北九州市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-11-30）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -862,7 +944,7 @@
       "name": "黒部市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-04-01）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -870,7 +952,7 @@
       "name": "黒部市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-04-01）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -878,7 +960,7 @@
       "name": "宗像市",
       "reason": "GTFSカタログで廃止（discontinued）と表示",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -886,7 +968,7 @@
       "name": "永井運輸株式会社",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2024-09-30）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -894,7 +976,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -902,7 +984,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -910,7 +992,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -918,7 +1000,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -926,7 +1008,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -934,7 +1016,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -942,7 +1024,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -950,7 +1032,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -958,7 +1040,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -966,7 +1048,7 @@
       "name": "中津市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-10-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -974,7 +1056,7 @@
       "name": "西日本ジェイアールバス",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2022-06-30）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -982,7 +1064,7 @@
       "name": "四万十市",
       "reason": "GTFSカタログで廃止（discontinued）と表示",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -990,7 +1072,7 @@
       "name": "静岡市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-09-30）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -998,7 +1080,7 @@
       "name": "静岡市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2026-03-31）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -1006,7 +1088,7 @@
       "name": "静岡市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-09-30）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -1014,7 +1096,7 @@
       "name": "丹波篠山市",
       "reason": "GTFSカタログで廃止（discontinued）と表示",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -1022,7 +1104,7 @@
       "name": "徳島バス阿南株式会社（2023年10月1日 徳島バス株式会社と合併）",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2023-09-30）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -1030,7 +1112,7 @@
       "name": "富山市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-09-30）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -1038,7 +1120,7 @@
       "name": "富山市",
       "reason": "GTFSカタログで廃止（discontinued）と表示（廃止日 2025-09-30）",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_discontinued",
@@ -1046,7 +1128,7 @@
       "name": "津山市",
       "reason": "GTFSカタログで廃止（discontinued）と表示",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1054,7 +1136,7 @@
       "name": "安堵町",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1062,7 +1144,7 @@
       "name": "ちばレインボーバス株式会社",
       "reason": "GTFS有効期限（2025-09-30）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1070,7 +1152,7 @@
       "name": "香美町",
       "reason": "GTFS有効期限（2024-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1078,7 +1160,7 @@
       "name": "飯島町",
       "reason": "GTFS有効期限（2025-12-09）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1086,7 +1168,7 @@
       "name": "上勝町",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1094,7 +1176,7 @@
       "name": "鹿沼市",
       "reason": "GTFS有効期限（2024-07-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1102,7 +1184,7 @@
       "name": "加東市",
       "reason": "GTFS有効期限（2025-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1110,7 +1192,7 @@
       "name": "北相木村",
       "reason": "GTFS有効期限（2024-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1118,7 +1200,7 @@
       "name": "NPO法人清里観光振興会",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1126,7 +1208,7 @@
       "name": "身延町",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1134,7 +1216,7 @@
       "name": "身延町",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1142,7 +1224,7 @@
       "name": "身延町",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1150,7 +1232,7 @@
       "name": "中野市",
       "reason": "GTFS有効期限（2025-01-11）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1158,7 +1240,7 @@
       "name": "韮崎市",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1166,7 +1248,7 @@
       "name": "岡谷市",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1174,7 +1256,7 @@
       "name": "三条市",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1182,7 +1264,7 @@
       "name": "信濃町",
       "reason": "GTFS有効期限（2024-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1190,7 +1272,7 @@
       "name": "すさみ町",
       "reason": "GTFS有効期限（2025-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1198,7 +1280,7 @@
       "name": "立科町",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1206,7 +1288,7 @@
       "name": "那珂川町",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1214,7 +1296,7 @@
       "name": "美波町",
       "reason": "GTFS有効期限（2026-03-20）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1222,7 +1304,7 @@
       "name": "徳島市",
       "reason": "GTFS有効期限（2026-03-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1230,7 +1312,7 @@
       "name": "魚津市",
       "reason": "GTFS有効期限（2026-03-16）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1238,7 +1320,7 @@
       "name": "和気町",
       "reason": "GTFS有効期限（2025-12-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     },
     {
       "kind": "gtfs_expired",
@@ -1246,7 +1328,7 @@
       "name": "養父市",
       "reason": "GTFS有効期限（2024-12-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
-      "last_seen_at": "2026-12-23"
+      "last_seen_at": "2026-12-24"
     }
   ]
 }
