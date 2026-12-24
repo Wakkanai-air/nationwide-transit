@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix70";
+const DATA_VERSION = "fix71";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -562,8 +562,19 @@ function railLinePoints(opLine) {
 }
 let airportAirlines = {}; // 空港名 -> [航空会社名]
 let airportUrls = {}; // 空港ピン名 -> {url, name, note?}（空港自体の公式ホームページ）
-let stationUrls = null; // {urls: {"駅名|事業者名": 公式駅ページURL}}。同一事業者に同名駅が複数ある場合は "駅名|事業者名|緯度,経度" キーで座標により区別する（例: JR西日本の柏原2駅）
+let stationUrls = null; // {urls: {"駅名|事業者名": 公式駅ページURL}}（fix71: 停留所ページはbus-urls.jsonへ分割し、種別ごとに読む）
 let stationUrlsPromise = null;
+let busUrls = null;
+let busUrlsPromise = null;
+function loadBusUrls() {
+  if (!busUrlsPromise) {
+    busUrlsPromise = fetch(dataUrl("bus-urls.json"))
+      .then(r => r.ok ? r.json() : { busUrls: {} })
+      .then(d => { busUrls = d; return d; })
+      .catch(() => { busUrls = { busUrls: {} }; return busUrls; });
+  }
+  return busUrlsPromise;
+}
 let stationCoordIndex = null; // "名前|事業者" -> [[lat,lng,url]]（座標付きキーの索引、全走査回避）
 function buildCoordIndex(dict) {
   const idx = new Map();
@@ -708,7 +719,13 @@ function renderRouteBox(el, title, rows) {
   details.className = "route-box";
   if (routeBoxOpen.has(title)) details.open = true;
   details.addEventListener("toggle", () => {
-    if (details.open) routeBoxOpen.add(title); else routeBoxOpen.delete(title);
+    if (details.open) {
+      routeBoxOpen.add(title);
+      if (title === "系統" && !busRoutes && selected) {
+        const cur = selected;
+        loadBusRoutes().then(() => { if (selected === cur) showDetail(cur); });
+      }
+    } else routeBoxOpen.delete(title);
   });
   const summary = document.createElement("summary");
   summary.textContent = title + " " + rows.length + "件";
@@ -799,8 +816,8 @@ function renderBusDirections(el, p, parts) {
   const rows = [];
   for (const [op, items] of groups) {
     for (const item of items) {
-      const stopUrl = stationUrls && stationUrls.busUrls
-        ? stationPageUrl(p.name, op, p, stationUrls.busUrls) : null;
+      const stopUrl = busUrls && busUrls.busUrls
+        ? stationPageUrl(p.name, op, p, busUrls.busUrls) : null;
       const opObj = findOperator(op);
       const opUrl = opObj && opObj.url ? opObj.url : null;
       const idxs = busRoutes && busRoutes.dirLabelPatterns
@@ -1103,10 +1120,10 @@ function showDetail(p) {
     }));
   }
   if (p.kind === 1 && !p.noCoord) {
-    if (!busDirections || !busRoutes) {
-      Promise.all([loadBusDirections(), loadBusRoutes()])
-        .then(() => { if (selected === p) showDetail(p); });
-      if (busDirections) renderBusDirections(el, p, parts);
+    // fix71軽量化: 系統一覧はbus-directionsだけ先に出し、重いbus-routesは
+    // 一覧を開いたとき／行を押したときだけ読む（系統時刻表リンクもその時点で付く）
+    if (!busDirections) {
+      loadBusDirections().then(() => { if (selected === p) showDetail(p); });
     } else {
       renderBusDirections(el, p, parts);
     }
@@ -1121,10 +1138,12 @@ function showDetail(p) {
     }
   }
   if (p.kind === 0 || p.kind === 1) {
-    if (!stationUrls) {
-      loadStationUrls().then(() => { if (selected === p) showDetail(p); });
+    const urlsReady = p.kind === 0 ? stationUrls : busUrls;
+    if (!urlsReady) {
+      (p.kind === 0 ? loadStationUrls() : loadBusUrls())
+        .then(() => { if (selected === p) showDetail(p); });
     } else {
-      const dict = p.kind === 0 ? stationUrls.urls : stationUrls.busUrls;
+      const dict = p.kind === 0 ? stationUrls.urls : busUrls.busUrls;
       const seenUrl = new Set();
       const links = [];
       for (const part of parts) {
@@ -1846,7 +1865,7 @@ function refreshAreaOperatorFilter() {
     const parts = [];
     if (selectedOperators.size) parts.push("事業者" + selectedOperators.size + "社");
     if (selectedPrefs.size) parts.push("都道府県" + selectedPrefs.size + "件");
-    note.textContent = parts.length ? "絞り込み中: " + parts.join("・") : "絞り込みなし（全部表示）";
+    note.textContent = parts.length ? parts.join("・") : "なし（全部表示）";
     const detail = document.getElementById("filter-detail");
     if (detail) {
       const lines = [];
@@ -1950,21 +1969,48 @@ fetch(dataUrl("manifest.json")).then(r => r.json()).then(m => {
   ensureCells();
 }).catch(() => ensureCells());
 
-fetch(dataUrl("terminal-operators.json")).then(r => r.ok ? r.json() : []).then(d => { terminalOperators = d; }).catch(() => {});
-fetch(dataUrl("airport-airlines.json")).then(r => r.ok ? r.json() : {}).then(d => { airportAirlines = d; }).catch(() => {});
-fetch(dataUrl("airport-urls.json")).then(r => r.ok ? r.json() : {}).then(d => { airportUrls = d; }).catch(() => {});
-fetch(dataUrl("operators.json")).then(r => r.json()).then(data => {
-  operators = data;
-  for (const op of operators) {
-    op._nameNorm = normalizeJr(op.name);
-    op._aliasNorms = (op.aliases || []).map(a => normalizeJr(a));
-    op._search = normalizeJr([op.name, op.kind, op.services, op.yomi || "", ...(op.aliases || [])].join(" ")) +
-      " " + normalizeKanaQuery(op.yomi || "");
+// fix71軽量化: 初期表示はmanifestと表示範囲セルだけ。事業者一覧・空港・
+// ターミナル情報はアイドル時（または操作時）に遅延読み込みする。
+let operatorsPromise = null;
+function loadOperators() {
+  if (!operatorsPromise) {
+    operatorsPromise = fetch(dataUrl("operators.json")).then(r => r.json()).then(data => {
+      operators = data;
+      for (const op of operators) {
+        op._nameNorm = normalizeJr(op.name);
+        op._aliasNorms = (op.aliases || []).map(a => normalizeJr(a));
+        op._search = normalizeJr([op.name, op.kind, op.services, op.yomi || "", ...(op.aliases || [])].join(" ")) +
+          " " + normalizeKanaQuery(op.yomi || "");
+      }
+      buildOperatorLookup();
+      renderStatus();
+      renderOperators(document.getElementById("q") ? document.getElementById("q").value : "");
+      return operators;
+    }).catch(() => { renderOperators(""); return operators; });
   }
-  buildOperatorLookup();
-  renderStatus();
-  renderOperators("");
-}).catch(() => renderOperators(""));
+  return operatorsPromise;
+}
+let auxPromise = null;
+function loadAuxData() {
+  if (!auxPromise) {
+    auxPromise = Promise.all([
+      fetch(dataUrl("terminal-operators.json")).then(r => r.ok ? r.json() : []).then(d => { terminalOperators = d; }).catch(() => {}),
+      fetch(dataUrl("airport-airlines.json")).then(r => r.ok ? r.json() : {}).then(d => { airportAirlines = d; }).catch(() => {}),
+      fetch(dataUrl("airport-urls.json")).then(r => r.ok ? r.json() : {}).then(d => { airportUrls = d; }).catch(() => {}),
+    ]);
+  }
+  return auxPromise;
+}
+function whenIdle(fn) {
+  if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 3000 });
+  else setTimeout(fn, 1200);
+}
+whenIdle(() => { loadOperators(); loadAuxData(); });
+document.addEventListener("focusin", e => {
+  if (e.target && (e.target.id === "q" || e.target.id === "operator-filter-q")) loadOperators();
+});
+const areaFilterEl = document.getElementById("area-operator-filter");
+if (areaFilterEl) areaFilterEl.addEventListener("toggle", () => { if (areaFilterEl.open) loadOperators(); });
 
 let statusData = null;
 function renderStatus() {
@@ -1979,7 +2025,7 @@ function renderStatus() {
       manifest.total.toLocaleString() + "件を登録済み（毎日の自動確認はまだ実行されていません）";
   }
 }
-fetch("status.json").then(r => (r.ok ? r.json() : null)).then(s => {
+whenIdle(() => fetch("status.json").then(r => (r.ok ? r.json() : null)).then(s => {
   if (s) statusData = s;
   renderStatus();
-}).catch(() => renderStatus()); // status.jsonが無くても事業者・ピン件数表示を上書きしない
+}).catch(() => renderStatus())); // status.jsonが無くても事業者・ピン件数表示を上書きしない
