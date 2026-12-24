@@ -134,7 +134,7 @@ html[data-theme="dark"] #area-operator-filter{border-color:#444}
   width:min(640px,calc(100% - 20px));max-height:44dvh;overflow:auto;overscroll-behavior:contain;margin:0;padding:10px 12px}
 #pin-detail.detail-empty{display:none}
 .detail-close{float:right;margin:0 0 6px 10px;padding:5px 12px;cursor:pointer;border-radius:999px}
-.distance{font-weight:700}
+.distance{font-weight:700;white-space:nowrap}
 .distance-hint{color:#666;font-size:.9em}
 .leaflet-bottom.leaflet-right{bottom:calc(24px + env(safe-area-inset-bottom));right:calc(2px + env(safe-area-inset-right))}
 html[data-theme="dark"] #map-wrap,html[data-theme="dark"] #map-wrap:fullscreen{background:#222}
@@ -290,16 +290,6 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
 .route-official{flex:none;align-self:center;font-size:.85em;white-space:nowrap;padding:6px 8px;
   border:1px solid rgba(127,127,127,.55);border-radius:999px;text-decoration:none}
 .route-official-none{opacity:.65;border-style:dashed}
-#highlight-bar{position:absolute;z-index:1250;left:50%;transform:translateX(-50%);
-  top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;
-  max-width:calc(100% - 116px);padding:7px 10px;border-radius:999px;
-  background:rgba(234,179,8,.88);color:#111;font-size:.88em;font-weight:600;
-  box-shadow:0 4px 18px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#highlight-bar[hidden]{display:none}
-#highlight-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#highlight-bar button{flex:none;padding:5px 10px;border-radius:999px;cursor:pointer;
-  border:1px solid rgba(0,0,0,.35);background:rgba(255,255,255,.85);color:#111;font:inherit}
-@media (max-width:560px){#highlight-bar{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}}
 /* fix60: 使い方の色を各モードに合わせる（青っぽさをなくす） */
 .site-note{background:#f7f7f7;border-color:#ddd;color:#333}
 html[data-theme="dark"] .site-note{background:#1c1c1c;border-color:#444;color:#ddd}
@@ -309,17 +299,8 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
 .route-box summary{color:inherit}
 .route-label:active{background:rgba(127,127,127,.18)}
 
-/* fix63: ハイライトバーを詳細シートと重ねない・文字を切らない */
-#highlight-bar{left:calc(10px + env(safe-area-inset-left));right:calc(124px + env(safe-area-inset-right));
-  top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;max-width:none;
-  border-radius:14px;padding:8px 10px}
-#highlight-text{flex:1;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;
-  overflow-wrap:anywhere;line-height:1.35}
-#map-wrap:has(#highlight-bar:not([hidden])) #pin-detail{bottom:calc(76px + env(safe-area-inset-bottom))}
 @media (max-width:560px){
-  #highlight-bar{bottom:calc(10px + env(safe-area-inset-bottom));max-width:none;font-size:.84em}
-  #highlight-bar button{padding:5px 8px}
-}
+    }
 /* fix63: 「索道・リフト」の長い種別名が右側ピルに収まるよう少し広げる */
 #map-bar{width:104px}
 #locate,#fullscreen{width:104px}
@@ -345,8 +326,8 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
-      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります。系統専用の公式時刻表ページが特定できた系統だけ「公式時刻表」リンクが出ます（無い系統には出しません）。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix64</li>
+      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります（詳細を閉じるか地図の空きを押すと消えます）。路線の「※」は端点が推定という意味です。系統専用の公式時刻表ページが特定できた系統だけ「公式時刻表」リンクが出ます（無い系統には出しません）。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
+      <li>現在のVer. fix65</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -382,7 +363,6 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
     <div id="operator-filter-list"></div>
     <p>選んだ都道府県・事業者のピンだけが地図・スポット検索・ランダムに出ます。何も選んでいなければ全部出ます。</p>
   </details>
-  <div id="highlight-bar" hidden><span id="highlight-text"></span><button id="highlight-fit" type="button">全体表示</button><button id="highlight-clear" type="button">解除</button></div>
   <section id="pin-detail" class="detail-empty" aria-live="polite"></section>
 </div>
 
@@ -404,7 +384,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix64"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix64").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix65"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix65").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>

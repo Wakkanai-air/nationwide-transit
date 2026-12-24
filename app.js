@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix64";
+const DATA_VERSION = "fix65";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -135,7 +135,7 @@ function formatDistance(m) {
 }
 function currentDistanceText(lat, lng) {
   if (!currentLocation || !isFinite(lat) || !isFinite(lng)) return "";
-  return "現在地から直線で" + formatDistance(
+  return "現在地から" + formatDistance(
     distanceMeters(currentLocation.lat, currentLocation.lng, lat, lng));
 }
 
@@ -372,13 +372,8 @@ let highlightLabel = "";
 function setHighlight(label, points, fit) {
   highlightLabel = label || "";
   highlightPoints = (points || []).filter(p => isFinite(p.lat) && isFinite(p.lng));
-  const bar = document.getElementById("highlight-bar");
-  if (bar) {
-    bar.hidden = !highlightPoints.length;
-    const text = document.getElementById("highlight-text");
-    if (text) text.textContent = highlightPoints.length
-      ? "ハイライト中: " + highlightLabel + "（" + highlightPoints.length.toLocaleString() + "か所）" : "";
-  }
+  // fix65: 金色の文字バーは出さない（金色ピンのみ）。
+  // 解除は詳細を閉じる／地図の空きを押す／別のピンを押す。
   if (fit && highlightPoints.length) fitHighlight();
   pinLayer.redraw();
 }
@@ -698,6 +693,15 @@ function collectBusDirections(p, parts) {
 // 行を押すと止まる場所すべてをハイライトし、公式ページがある行は
 // 「公式時刻表」リンクを別に付ける（方面先ピンへの移動はしない）。
 const routeBoxOpen = new Set(); // 詳細の再描画で開閉状態を失わない
+// fix65: 系統・方面の行を短くする（元の全文はtitleに残す）
+function shortRouteLabel(label) {
+  return (label || "")
+    .replace(/方面）/g, "）")
+    .replace(/方面$/g, "")
+    .replace(/（経由違い(\d+)）/g, "（経由$1）")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 function renderRouteBox(el, title, rows) {
   if (!rows.length) return;
   const details = document.createElement("details");
@@ -707,7 +711,7 @@ function renderRouteBox(el, title, rows) {
     if (details.open) routeBoxOpen.add(title); else routeBoxOpen.delete(title);
   });
   const summary = document.createElement("summary");
-  summary.textContent = title + " " + rows.length + "件（押すと一覧・系統タップで停車場所が光ります）";
+  summary.textContent = title + " " + rows.length + "件";
   details.appendChild(summary);
   const list = document.createElement("div");
   list.className = "route-list";
@@ -717,8 +721,8 @@ function renderRouteBox(el, title, rows) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "route-label";
-    btn.textContent = halfWidth(row.label);
-    btn.title = halfWidth(row.label) + "（止まる場所を光らせる）";
+    btn.textContent = halfWidth(shortRouteLabel(row.label));
+    btn.title = halfWidth(row.label);
     btn.addEventListener("click", async () => {
       btn.disabled = true;
       try {
@@ -729,15 +733,13 @@ function renderRouteBox(el, title, rows) {
           // 詳細シートが地図を隠しすぎないよう一覧を閉じる
           details.open = false;
         } else if (pts && pts.length === 1) {
-          setHighlight(row.label + "（停車場所データはこの地点のみ）", pts, true);
+          setHighlight(row.label, pts, true);
           details.open = false;
         } else {
-          setHighlight(row.label + "（停車場所データを取得できませんでした。公式ページで確認してください）",
-            row.fallbackPoints || [], false);
-          const bar = document.getElementById("highlight-bar");
-          if (bar) bar.hidden = false;
-          const text = document.getElementById("highlight-text");
-          if (text) text.textContent = "停車場所データを取得できませんでした。事業者の公式ページから確認してください。";
+          clearHighlight();
+          if (!btn.textContent.includes("取得不可")) {
+            btn.textContent = halfWidth(shortRouteLabel(row.label)) + "（取得不可）";
+          }
         }
       } finally { btn.disabled = false; }
     });
@@ -836,7 +838,7 @@ function renderBusDirections(el, p, parts) {
       });
     }
   }
-  renderRouteBox(el, "系統・方面", rows);
+  renderRouteBox(el, "系統", rows);
 }
 
 // ---- ピンを押したら詳細を地図の下に出す（必ず出す） ----
@@ -957,7 +959,7 @@ function renderPortRoutes(el, p, parts) {
     const op = port.operators[opIdx];
     const opObj = findOperator(op);
     rows.push({
-      label: other[0] + "行き（" + op + (type === 1 ? "・航路は推定" : "") + "）",
+      label: other[0] + "（" + op + (type === 1 ? "・推定" : "") + "）",
       url: null,
       points: [{ lat: p.lat, lng: p.lng }, { lat: other[1] / 10000, lng: other[2] / 10000 }],
     });
@@ -968,12 +970,12 @@ function renderPortRoutes(el, p, parts) {
     if (rows.some(r => r.label.includes(part))) continue;
     const opObj = findOperator(part);
     rows.push({
-      label: "同じ事業者の港（" + part + "、直行とは限らない）",
+      label: "同事業者の港（" + part + "・直行不確定）",
       url: null,
       points: list.map(i => ({ lat: port.ports[i][1] / 10000, lng: port.ports[i][2] / 10000 })),
     });
   }
-  renderRouteBox(el, "航路・相手港", rows);
+  renderRouteBox(el, "航路", rows);
 }
 function renderAirRoutes(el, p) {
   const air = routesExtra && routesExtra.air;
@@ -994,13 +996,13 @@ function renderAirRoutes(el, p) {
     seen.add(key);
     const opObj = findOperator(op);
     rows.push({
-      label: other[0] + "（" + op + (type === 1 ? "・季節/期間限定" : "") + "）",
+      label: other[0] + "（" + op + (type === 1 ? "・季節運航" : "") + "）",
       url: null,
       points: [{ lat: p.lat, lng: p.lng }, { lat: other[1] / 10000, lng: other[2] / 10000 }],
     });
   }
   rows.sort((x, y) => x.label.localeCompare(y.label, "ja"));
-  renderRouteBox(el, "国内線の就航先", rows);
+  renderRouteBox(el, "就航先", rows);
 }
 function showDetail(p) {
   selected = p;
@@ -1013,6 +1015,7 @@ function showDetail(p) {
   closeBtn.textContent = "閉じる";
   closeBtn.setAttribute("aria-label", "詳細を閉じる");
   closeBtn.addEventListener("click", () => {
+    clearHighlight();
     selected = null;
     el.innerHTML = "";
     el.classList.add("detail-empty");
@@ -1040,34 +1043,31 @@ function showDetail(p) {
   el.appendChild(document.createElement("br"));
   if (p.noCoord) {
     const note = document.createElement("span");
-    note.textContent = "位置未登録（座標が特定できていないため地図には表示されません" +
-      (p.area ? "／" + p.area : "") + "）。停留所の場所は事業者の公式ページで確認してください。";
+    note.textContent = "位置未登録（地図に出ません" +
+      (p.area ? "／" + p.area : "") + "）。公式ページで確認を。";
     el.appendChild(note);
     el.appendChild(document.createElement("br"));
   }
   if (p.approx) {
     const note = document.createElement("span");
     note.className = "approx-note";
-    note.textContent = "概略位置（正確な位置ではありません。おおよその場所にピンを置いています。乗り場の正確な場所は事業者の公式ページで確認してください）。";
+    note.textContent = "概略位置です。正確な乗り場は公式ページで確認を。";
     el.appendChild(note);
     el.appendChild(document.createElement("br"));
   }
   if (!p.noCoord && isFinite(p.lat) && isFinite(p.lng)) {
-    const dist = document.createElement("span");
     if (currentLocation) {
+      const dist = document.createElement("span");
       dist.className = "distance";
       dist.textContent = currentDistanceText(p.lat, p.lng) +
-        (p.approx ? "（概略位置からの概算）" : "");
-    } else {
-      dist.className = "distance-hint";
-      dist.textContent = "現在地を取得すると、ここまでの直線距離も表示されます。";
+        (p.approx ? "（概算）" : "");
+      el.appendChild(dist);
+      el.appendChild(document.createElement("br"));
     }
-    el.appendChild(dist);
-    el.appendChild(document.createElement("br"));
   }
   const parts = collectOperators(p);
   if (!parts.length) {
-    el.appendChild(document.createTextNode("事業者情報なし"));
+    el.appendChild(document.createTextNode("事業者不明"));
   }
   if (p.kind === 0 && !stationLines) {
     // 路線名データは初回だけ読み込み、届いたら同じ詳細を描き直す
@@ -1075,21 +1075,27 @@ function showDetail(p) {
   }
   const lines = collectStationLines(p);
   if (lines.length) {
-    renderRouteBox(el, "路線・方面", lines.map(x => {
+    const lineOps = new Map();
+    for (const x of lines) {
+      const [o, l] = x.split("|");
+      if (!lineOps.has(l)) lineOps.set(l, new Set());
+      lineOps.get(l).add(o);
+    }
+    renderRouteBox(el, "路線", lines.map(x => {
       const [op, line] = x.split("|");
       let url = null;
       if (stationUrls && stationUrls.urls) url = stationPageUrl(p.name, op, p, stationUrls.urls);
       const entry = railRouteEntry(x);
-      let label = line + "（" + op + "）";
+      let label = line + (lineOps.get(line).size > 1 ? "（" + op + "）" : "");
       if (entry && !entry[2] && routesExtra.rail.names) {
         const a = routesExtra.rail.names[entry[1][0]];
         const b = routesExtra.rail.names[entry[1][1]];
-        if (a && b && a !== b) label += " " + a + "〜" + b + "方面（端点は推定）";
+        if (a && b && a !== b) label += " " + a + "〜" + b + "※";
       }
       return {
         label,
         url,
-        urlLabel: "駅公式ページ",
+        urlLabel: "公式",
         points: () => entry
           ? entry[3].map(([, la, ln]) => ({ lat: la / 10000, lng: ln / 10000 }))
           : railLinePoints(x),
@@ -1129,7 +1135,7 @@ function showDetail(p) {
         const span = document.createElement("span");
         span.className = "station-official";
         span.appendChild(document.createTextNode(
-          p.kind === 0 ? "駅公式ページ: " : "停留所公式ページ: "));
+          "公式: "));
         links.forEach(([part, url], i) => {
           if (i) span.appendChild(document.createTextNode("、"));
           const a = document.createElement("a");
@@ -1155,7 +1161,7 @@ function showDetail(p) {
     if (info && info.url) {
       const span = document.createElement("span");
       span.className = "airport-official";
-      span.appendChild(document.createTextNode("空港公式ホームページ: "));
+      span.appendChild(document.createTextNode("公式: "));
       const a = document.createElement("a");
       a.href = info.url;
       a.target = "_blank";
@@ -1222,8 +1228,11 @@ map.on("click", e => {
     if (d < bestDist) { bestDist = d; best = p; }
   }
   if (best) {
+    if (!selected || best.lat !== selected.lat || best.lng !== selected.lng ||
+        best.name !== selected.name) clearHighlight();
     showDetail(best);
   } else {
+    clearHighlight();
     selected = null;
     const detailEl = document.getElementById("pin-detail");
     detailEl.innerHTML = "";
@@ -1246,8 +1255,6 @@ map.on("moveend", () => {
   }, 300);
 });
 
-document.getElementById("highlight-clear").addEventListener("click", clearHighlight);
-document.getElementById("highlight-fit").addEventListener("click", fitHighlight);
 
 // 種別フィルタ
 document.querySelectorAll(".kind-pill input[data-kind]").forEach(cb => {
