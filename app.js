@@ -6,7 +6,7 @@
 //   見えている範囲のセルだけ読み込み、個別ピンをcanvasに描く（まとめない）。
 "use strict";
 
-const KIND_NAMES = ["鉄道駅", "バス停", "港", "空港", "索道・リフト"];
+const KIND_NAMES = ["鉄道駅", "バス停", "港", "空港", "索道･リフト"];
 const KIND_COLORS = ["#2563eb", "#f97316", "#16a34a", "#ec4899", "#9333ea"];
 const enabledKinds = [true, true, true, true, true];
 const PREFECTURES = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix65";
+const DATA_VERSION = "fix66";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -294,7 +294,7 @@ const PinLayer = L.Layer.extend({
           const y = Math.round((((0.5 - Math.log((1 + sinP) / (1 - sinP)) / (4 * Math.PI)) * scale) + oy) * dpr);
           if (x < -r || y < -r || x >= cw + r || y >= ch + r) continue;
           drawn++;
-          // fix63: 索道・リフト・港・空港も他種別と同じ大きさに戻す（描画順で最前面は維持）
+          // fix63: 索道･リフト・港・空港も他種別と同じ大きさに戻す（描画順で最前面は維持）
           const rr = r;
           for (let dy = -rr; dy <= rr; dy++) {
             const yy = y + dy;
@@ -318,7 +318,7 @@ const PinLayer = L.Layer.extend({
     } else {
       ctx.globalAlpha = 0.85;
       for (const kind of [1, 0, 2, 3, 4]) {
-        // fix63: 全種別同じ半径に戻す（描画順で索道・リフトが最前面）
+        // fix63: 全種別同じ半径に戻す（描画順で索道･リフトが最前面）
         const kr = radius;
         ctx.fillStyle = KIND_COLORS[kind];
         ctx.beginPath();
@@ -1066,6 +1066,7 @@ function showDetail(p) {
     }
   }
   const parts = collectOperators(p);
+  const shownOfficialUrls = new Set(); // fix66: 詳細欄で既に出した公式URLと重複する事業者リンクは付けない
   if (!parts.length) {
     el.appendChild(document.createTextNode("事業者不明"));
   }
@@ -1083,8 +1084,7 @@ function showDetail(p) {
     }
     renderRouteBox(el, "路線", lines.map(x => {
       const [op, line] = x.split("|");
-      let url = null;
-      if (stationUrls && stationUrls.urls) url = stationPageUrl(p.name, op, p, stationUrls.urls);
+      // fix66: 駅公式ページは詳細欄の「公式:」リンクにあるため、路線行には付けない
       const entry = railRouteEntry(x);
       let label = line + (lineOps.get(line).size > 1 ? "（" + op + "）" : "");
       if (entry && !entry[2] && routesExtra.rail.names) {
@@ -1094,8 +1094,7 @@ function showDetail(p) {
       }
       return {
         label,
-        url,
-        urlLabel: "公式",
+        url: null,
         points: () => entry
           ? entry[3].map(([, la, ln]) => ({ lat: la / 10000, lng: ln / 10000 }))
           : railLinePoints(x),
@@ -1129,7 +1128,7 @@ function showDetail(p) {
       const links = [];
       for (const part of parts) {
         const url = stationPageUrl(p.name, part, p, dict);
-        if (url && !seenUrl.has(url)) { seenUrl.add(url); links.push([part, url]); }
+        if (url && !seenUrl.has(url)) { seenUrl.add(url); shownOfficialUrls.add(url); links.push([part, url]); }
       }
       if (links.length) {
         const span = document.createElement("span");
@@ -1159,6 +1158,7 @@ function showDetail(p) {
       el.appendChild(document.createElement("br"));
     }
     if (info && info.url) {
+      shownOfficialUrls.add(info.url);
       const span = document.createElement("span");
       span.className = "airport-official";
       span.appendChild(document.createTextNode("公式: "));
@@ -1175,7 +1175,7 @@ function showDetail(p) {
   parts.forEach((part, i) => {
     if (i) el.appendChild(document.createTextNode("、"));
     const op = findOperator(part);
-    if (op && op.url) {
+    if (op && op.url && !shownOfficialUrls.has(op.url)) {
       const a = document.createElement("a");
       a.href = op.url;
       a.target = "_blank";
@@ -1773,7 +1773,7 @@ document.getElementById("spot-random").addEventListener("click", async () => {
   // 種別フィルタでチェックが入っている種別の中からだけ選ぶ
   if (!enabledKinds.some(Boolean)) {
     document.getElementById("spots").innerHTML =
-      '<li class="note">種別が全部外れています。鉄道駅・バス停・港・空港・索道・リフトのどれかにチェックを入れてください。</li>';
+      '<li class="note">種別が全部外れています。鉄道駅・バス停・港・空港・索道･リフトのどれかにチェックを入れてください。</li>';
     return;
   }
   await loadSpotIndex();
