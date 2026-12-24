@@ -267,7 +267,7 @@ html[data-theme="dark"] #locate,html[data-theme="dark"] #fullscreen{background:r
 .leaflet-control-zoom a{background:rgba(255,255,255,.78)!important;
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!important;color:#e8e8e8!important}
-#locate-status{max-width:min(440px,calc(100% - 116px))}
+#locate-status{max-width:min(440px,calc(100% - 108px))}
 @media (max-width:560px){
   #spot-search{width:calc(100% - 98px)}
 }
@@ -301,12 +301,12 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
 
 @media (max-width:560px){
     }
-/* fix69: 「索道･リフト」は半角中点で短くし、ピル列の余分な幅を詰める */
-#map-bar{width:96px}
-#locate,#fullscreen{width:96px}
-#spot-search{width:min(560px,calc(100% - 122px))}
-#pin-detail{width:min(640px,calc(100% - 116px))}
-@media (max-width:560px){#spot-search{width:calc(100% - 118px)}}
+/* fix70: 「索道･ﾘﾌﾄ」は半角中点で短くし、ピル列の余分な幅を詰める */
+#map-bar{width:88px}
+#locate,#fullscreen{width:88px}
+#spot-search{width:min(560px,calc(100% - 114px))}
+#pin-detail{width:min(640px,calc(100% - 108px))}
+@media (max-width:560px){#spot-search{width:calc(100% - 110px)}}
 .kind-pill{gap:4px;padding:5px 6px}
 </style>
 <script>try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";var c=dark?"#121212":"#ffffff";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c;});}catch(e){}</script>
@@ -319,7 +319,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
     <ul>
       <li>スポット検索: 駅名・バス停名・港名・空港名で探し、候補を押すと地図がその場所へ移動します。読みが登録されている地点は、ひらがな・カタカナでも探せます。候補が多いときは「もっと見る」で全部見られます。</li>
       <li>事業者検索: 会社名・略称・サービス名で探せます。事業者名を押すと公式ホームページへ飛びます。</li>
-      <li>ピンの色は鉄道駅=青、バス停=橙、港=緑、空港=桃色、索道･リフト（ロープウェイ・ケーブルカー・スキー場リフト等）=紫です。チェックを外した種類は地図・スポット検索・ランダムに出ません。ピンを押すと地点名・事業者・公式ページが地図上の詳細シートに出ます。現在地を取得すると、検索候補と詳細に現在地からの直線距離も出ます。</li>
+      <li>ピンの色は鉄道駅=青、バス停=橙、港=緑、空港=桃色、索道･ﾘﾌﾄ（ロープウェイ・ケーブルカー・スキー場リフト等）=紫です。チェックを外した種類は地図・スポット検索・ランダムに出ません。ピンを押すと地点名・事業者・公式ページが地図上の詳細シートに出ます。現在地を取得すると、検索候補と詳細に現在地からの直線距離も出ます。</li>
       <li>ランダムボタンで、チェック中の種類からランダムな地点・事業者を出せます。</li>
       <li>地図の上の「都道府県・事業者で絞り込む」で、都道府県や事業者を複数選んで表示できます（事業者は検索して選びます）。</li>
       <li>ダーク／ライトボタンで表示を切り替えられます（次回もそのまま）。ブラウザのメニューからホーム画面に追加（インストール）するとアプリのように使えます。</li>
@@ -327,8 +327,8 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
-      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります（詳細を閉じるか地図の空きを押すと消えます）。路線の「※」は端点が推定という意味です。系統専用の公式時刻表ページが特定できた系統だけ「公式時刻表」リンクが出ます（無い系統には出しません）。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix69</li>
+      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります（詳細を閉じるか地図の空きを押すと消えます）。路線の「※」は端点が推定という意味です。系統行の「系統時刻表」は系統・地域別の時刻表で、特定できた系統だけ出ます。詳細欄の「駅ページ」「停留所ページ」「空港ページ」はその地点のページです。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
+      <li>現在のVer. fix70</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -348,7 +348,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
     <label class="kind-pill" style="--kind:#f97316"><input type="checkbox" data-kind="1" checked><i></i>バス停</label>
     <label class="kind-pill" style="--kind:#16a34a"><input type="checkbox" data-kind="2" checked><i></i>港</label>
     <label class="kind-pill" style="--kind:#ec4899"><input type="checkbox" data-kind="3" checked><i></i>空港</label>
-    <label class="kind-pill kind-pill-ropeway" style="--kind:#9333ea"><input type="checkbox" data-kind="4" checked><i></i>索道･リフト</label>
+    <label class="kind-pill kind-pill-ropeway" style="--kind:#9333ea"><input type="checkbox" data-kind="4" checked><i></i>索道･ﾘﾌﾄ</label>
     <span id="pin-count"></span>
     <button id="locate" type="button">現在地</button><span id="locate-status" aria-live="polite"></span>
     <button id="fullscreen" type="button">全画面</button>
@@ -379,14 +379,14 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
   <p>バス停ピンの一部は、国土数値情報（バス停留所データ、P11、2022年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P11-2022.html）を加工して作成しています（CC BY 4.0）。現在の停留所と異なる場合があります。港ピンの一部は、国土数値情報（定期旅客航路データ、N09、2012年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N09.html）を加工して作成しています（非商用条件。本サイトは完全非営利で運営しています）。現在の運航と異なる場合があります。</p>
   <p>高速バス停留所ピンの一部は、国土数値情報（高速バス停留所データ、P36、2023年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P36-2023.html）を加工して作成しています（CC BY 4.0、https://creativecommons.org/licenses/by/4.0/deed.ja）。</p>
   <p>鉄道駅の路線名は、国土数値情報（鉄道データ、N02、2025年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html）を加工して作成しています（CC BY 4.0）。バス停の系統・主要方面は、GTFSデータリポジトリ掲載の各事業者のGTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等、ライセンス確認済みのもの）を加工して作成しています。現在の系統と異なる場合があります。地点名のふりがなは、GTFSデータリポジトリ・北海道オープンデータプラットフォーム（HODA）・BODIK掲載の各事業者のGTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等）のtranslations（ja-Hrkt）、熊本共同バスロケ・ながおかバスi・和歌山バス等の公式GTFS（CC BY 4.0）、広島県バス協会GTFS（CC0 1.0）、およびOpenStreetMap contributors（ODbL 1.0、https://www.openstreetmap.org/copyright）の読みデータによります。一部ピンの位置はOpenStreetMap contributors（ODbL 1.0）および各事業者の公式GTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等）のデータによります。沖縄県内の停留所名ふりがなの一部は、任意団体「バスマップ沖縄」（https://www.kotsu-okinawa.org/）の公開情報を参照しています。島根県松江市内の停留所名ふりがなの一部は、NPO法人プロジェクトゆうあい「どこでもバスネット」（http://www.docodemo-bus.net/）の公開情報を参照しています。本サイトは完全非営利で運営しています。停留所名の読み仮名の一部は、上越市「【板倉区】上関田線」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、上越市「【板倉区】山寺薬師・菰立線」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、上越市「【清里区】櫛池線」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「上ノ川内柾木線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「大島台金吉線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「山移南線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「川原口線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「深耶馬東線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「深耶馬西線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中野市「中野市ふれあいバス」のGTFSデータ（GTFSデータリポジトリ、CC0 1.0）を加工して作成しています。 停留所名の読み仮名の一部は、信濃町「信濃町路線バス」のGTFSデータ（GTFSデータリポジトリ、CC0 1.0）を加工して作成しています。 停留所名の読み仮名の一部は、徳島バス阿南株式会社（2023年10月1日 徳島バス株式会社と合併）「徳島バス阿南株式会社（2023年10月1日 徳島バス株式会社と合併）」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、永井運輸株式会社「（2024年10月1日廃止）玉村町乗合タクシー「たまりん」」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、身延町「古関甲斐岩間線」のGTFSデータ（GTFSデータリポジトリ、CC0 1.0）を加工して作成しています。 停留所名の読み仮名の一部は、静岡市「清水区小島地区：両河内線宍原系統」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、静岡市「葵区中心市街地：駿府浪漫バス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、韮崎市「韮崎市民バス」のGTFSデータ（GTFSデータリポジトリ、CC0 1.0）を加工して作成しています。 読みが確認できなかった地点にはふりがなを表示しません。</p>
-  <p>索道･リフト（ロープウェイ・ゴンドラ・スキー場リフト）の駅位置の一部は、OpenStreetMap contributors のデータ（ODbL）を加工して作成しています。駅名は公式駅名でない場合があります。</p>
+  <p>索道･ﾘﾌﾄ（ロープウェイ・ゴンドラ・スキー場リフト）の駅位置の一部は、OpenStreetMap contributors のデータ（ODbL）を加工して作成しています。駅名は公式駅名でない場合があります。</p>
   <p>停留所名ふりがなの一部は、鹿沼市リーバスGTFSデータ（CC BY 4.0）、越後交通オープンデータ「ながおかバスi」（CC BY 4.0）、備前市営バスオープンデータ（CC BY 4.0）を利用しています。停留所名の読み仮名の一部は、朝来市「アコバス（2025年4月1日予約型運行に移行）」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、ちばレインボーバス株式会社「ちばレインボーバス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、長崎県営バス「長崎県営バス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「樋山路鎌城線」「城井線」「大島伊福線」「山移北線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、成田市「成田市コミュニティバス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、三条市「三条市循環バスぐるっとさん」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、静岡市「葵区中心市街地：医療・福祉施設路線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、丹波篠山市「コミバスハートラン」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、津山市「のるイコつやま」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、羽後交通株式会社「羽後交通（本荘地区）」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。</p>
   <p id="status">読み込み中…</p>
 </footer>
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix69"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix69").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix70"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix70").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>

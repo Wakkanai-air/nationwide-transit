@@ -6,7 +6,7 @@
 //   見えている範囲のセルだけ読み込み、個別ピンをcanvasに描く（まとめない）。
 "use strict";
 
-const KIND_NAMES = ["鉄道駅", "バス停", "港", "空港", "索道･リフト"];
+const KIND_NAMES = ["鉄道駅", "バス停", "港", "空港", "索道･ﾘﾌﾄ"];
 const KIND_COLORS = ["#2563eb", "#f97316", "#16a34a", "#ec4899", "#9333ea"];
 const enabledKinds = [true, true, true, true, true];
 const PREFECTURES = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix69";
+const DATA_VERSION = "fix70";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -294,7 +294,7 @@ const PinLayer = L.Layer.extend({
           const y = Math.round((((0.5 - Math.log((1 + sinP) / (1 - sinP)) / (4 * Math.PI)) * scale) + oy) * dpr);
           if (x < -r || y < -r || x >= cw + r || y >= ch + r) continue;
           drawn++;
-          // fix63: 索道･リフト・港・空港も他種別と同じ大きさに戻す（描画順で最前面は維持）
+          // fix63: 索道･ﾘﾌﾄ・港・空港も他種別と同じ大きさに戻す（描画順で最前面は維持）
           const rr = r;
           for (let dy = -rr; dy <= rr; dy++) {
             const yy = y + dy;
@@ -318,7 +318,7 @@ const PinLayer = L.Layer.extend({
     } else {
       ctx.globalAlpha = 0.85;
       for (const kind of [1, 0, 2, 3, 4]) {
-        // fix63: 全種別同じ半径に戻す（描画順で索道･リフトが最前面）
+        // fix63: 全種別同じ半径に戻す（描画順で索道･ﾘﾌﾄが最前面）
         const kr = radius;
         ctx.fillStyle = KIND_COLORS[kind];
         ctx.beginPath();
@@ -691,7 +691,7 @@ function collectBusDirections(p, parts) {
 }
 // 系統・路線のコンパクト表示: 初期は1行要約、開いたときだけ一覧。
 // 行を押すと止まる場所すべてをハイライトし、公式ページがある行は
-// 「公式時刻表」リンクを別に付ける（方面先ピンへの移動はしない）。
+// 「系統時刻表」リンクを別に付ける（方面先ピンへの移動はしない）。
 const routeBoxOpen = new Set(); // 詳細の再描画で開閉状態を失わない
 // fix65: 系統・方面の行を短くする（元の全文はtitleに残す）
 function shortRouteLabel(label) {
@@ -750,11 +750,11 @@ function renderRouteBox(el, title, rows) {
       a.target = "_blank";
       a.rel = "noopener";
       a.className = "route-official";
-      a.textContent = row.urlLabel || "公式時刻表";
+      a.textContent = row.urlLabel || "系統時刻表";
       line.appendChild(a);
     }
-    // fix64: 系統専用の公式時刻表が特定できた行だけリンクを出す。
-    // 事業者トップ等へのフォールバックは「公式時刻表」と名乗らないため出さない。
+    // fix64: 系統専用の系統時刻表が特定できた行だけリンクを出す。
+    // 事業者トップ等へのフォールバックは「系統時刻表」と名乗らないため出さない。
     list.appendChild(line);
   }
   details.appendChild(list);
@@ -814,7 +814,7 @@ function renderBusDirections(el, p, parts) {
           rows.push({
             label: (groups.length > 1 ? op + ": " : "") + patLabel + "（経由違い" + (n + 1) + "）",
             url,
-            urlLabel: "公式時刻表",
+            urlLabel: "系統時刻表",
             ensure: () => loadBusRoutes(),
             fallbackPoints: [{ lat: p.lat, lng: p.lng }],
             points: () => busPatternPoints(pi),
@@ -823,7 +823,7 @@ function renderBusDirections(el, p, parts) {
         continue;
       }
       let url = null;
-      const urlLabel = "公式時刻表";
+      const urlLabel = "系統時刻表";
       if (idxs && idxs.length === 1) {
         const pat = busRoutes.patterns[idxs[0]];
         if (pat[2] >= 0) url = busRoutes.urls[pat[2]];
@@ -1066,7 +1066,7 @@ function showDetail(p) {
     }
   }
   const parts = collectOperators(p);
-  const shownOfficialUrls = new Set(); // fix69: 詳細欄で既に出した公式URLと重複する事業者リンクは付けない
+  const shownOfficialUrls = new Set(); // fix70: 詳細欄で既に出した公式URLと重複する事業者リンクは付けない
   if (!parts.length) {
     el.appendChild(document.createTextNode("事業者不明"));
   }
@@ -1084,13 +1084,14 @@ function showDetail(p) {
     }
     renderRouteBox(el, "路線", lines.map(x => {
       const [op, line] = x.split("|");
-      // fix69: 駅公式ページは詳細欄の「公式:」リンクにあるため、路線行には付けない
+      // fix70: 駅公式ページは詳細欄の「公式:」リンクにあるため、路線行には付けない
       const entry = railRouteEntry(x);
       let label = line + (lineOps.get(line).size > 1 ? "（" + op + "）" : "");
-      if (entry && !entry[2] && routesExtra.rail.names) {
+      if (entry && entry[2] !== 1 && routesExtra.rail.names) {
         const a = routesExtra.rail.names[entry[1][0]];
         const b = routesExtra.rail.names[entry[1][1]];
-        if (a && b && a !== b) label += " " + a + "〜" + b + "※";
+        // entry[2]=2 は愛称・一般区間で確認済みの端点（※なし）、0 は推定
+        if (a && b && a !== b) label += " " + a + "〜" + b + (entry[2] === 2 ? "" : "※");
       }
       return {
         label,
@@ -1134,7 +1135,7 @@ function showDetail(p) {
         const span = document.createElement("span");
         span.className = "station-official";
         span.appendChild(document.createTextNode(
-          "公式: "));
+          (p.kind === 0 ? "駅ページ: " : "停留所ページ: ")));
         links.forEach(([part, url], i) => {
           if (i) span.appendChild(document.createTextNode("、"));
           const a = document.createElement("a");
@@ -1161,7 +1162,7 @@ function showDetail(p) {
       shownOfficialUrls.add(info.url);
       const span = document.createElement("span");
       span.className = "airport-official";
-      span.appendChild(document.createTextNode("公式: "));
+      span.appendChild(document.createTextNode("空港ページ: "));
       const a = document.createElement("a");
       a.href = info.url;
       a.target = "_blank";
@@ -1773,7 +1774,7 @@ document.getElementById("spot-random").addEventListener("click", async () => {
   // 種別フィルタでチェックが入っている種別の中からだけ選ぶ
   if (!enabledKinds.some(Boolean)) {
     document.getElementById("spots").innerHTML =
-      '<li class="note">種別が全部外れています。鉄道駅・バス停・港・空港・索道･リフトのどれかにチェックを入れてください。</li>';
+      '<li class="note">種別が全部外れています。鉄道駅・バス停・港・空港・索道･ﾘﾌﾄのどれかにチェックを入れてください。</li>';
     return;
   }
   await loadSpotIndex();
