@@ -277,6 +277,33 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
 
 .more-button{width:100%;padding:10px;min-height:44px;cursor:pointer;border-radius:10px;
   border:1px solid rgba(37,99,235,.5);background:rgba(37,99,235,.12);color:inherit;font:inherit}
+/* fix60: 系統・路線のコンパクト表示とハイライト */
+.route-box{margin:.2em 0}
+.route-box summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.route-list{max-height:30dvh;overflow:auto;overscroll-behavior:contain}
+.route-row{display:flex;align-items:center;gap:8px;padding:2px 0;border-bottom:1px dashed rgba(127,127,127,.35)}
+.route-label{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;
+  cursor:pointer;padding:6px 2px;overflow-wrap:anywhere}
+.route-label:active{background:rgba(234,179,8,.25)}
+.route-official{flex:none;font-size:.88em;white-space:nowrap}
+#highlight-bar{position:absolute;z-index:1250;left:50%;transform:translateX(-50%);
+  top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;
+  max-width:calc(100% - 116px);padding:7px 10px;border-radius:999px;
+  background:rgba(234,179,8,.88);color:#111;font-size:.88em;font-weight:600;
+  box-shadow:0 4px 18px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#highlight-bar[hidden]{display:none}
+#highlight-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#highlight-bar button{flex:none;padding:5px 10px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(0,0,0,.35);background:rgba(255,255,255,.85);color:#111;font:inherit}
+@media (max-width:560px){#highlight-bar{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}}
+/* fix60: 使い方の色を各モードに合わせる（青っぽさをなくす） */
+.site-note{background:#f7f7f7;border-color:#ddd;color:#333}
+html[data-theme="dark"] .site-note{background:#1c1c1c;border-color:#444;color:#ddd}
+/* fix60: 系統・方面表示は中立色（バス停ピンの橙と混ざらない） */
+.dir-chip{border-color:#bbb;background:rgba(127,127,127,.12)}
+html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,.14)}
+.route-box summary{color:inherit}
+.route-label:active{background:rgba(127,127,127,.18)}
 </style>
 <script>try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";var c=dark?"#121212":"#ffffff";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c;});}catch(e){}</script>
 </head>
@@ -288,7 +315,7 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
     <ul>
       <li>スポット検索: 駅名・バス停名・港名・空港名で探し、候補を押すと地図がその場所へ移動します。読みが登録されている地点は、ひらがな・カタカナでも探せます。候補が多いときは「もっと見る」で全部見られます。</li>
       <li>事業者検索: 会社名・略称・サービス名で探せます。事業者名を押すと公式ホームページへ飛びます。</li>
-      <li>ピンの色は鉄道駅=青、バス停=橙、港=緑、空港=桃色です。チェックを外した種類は地図・スポット検索・ランダムに出ません。ピンを押すと地点名・事業者・公式ページが地図上の詳細シートに出ます。現在地を取得すると、検索候補と詳細に現在地からの直線距離も出ます。</li>
+      <li>ピンの色は鉄道駅=青、バス停=橙、港=緑、空港=桃色、索道（ロープウェイ・ケーブルカー等）=紫です。チェックを外した種類は地図・スポット検索・ランダムに出ません。ピンを押すと地点名・事業者・公式ページが地図上の詳細シートに出ます。現在地を取得すると、検索候補と詳細に現在地からの直線距離も出ます。</li>
       <li>ランダムボタンで、チェック中の種類からランダムな地点・事業者を出せます。</li>
       <li>地図の上の「都道府県・事業者で絞り込む」で、都道府県や事業者を複数選んで表示できます（事業者は検索して選びます）。</li>
       <li>ダーク／ライトボタンで表示を切り替えられます（次回もそのまま）。ブラウザのメニューからホーム画面に追加（インストール）するとアプリのように使えます。</li>
@@ -296,8 +323,8 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
-      <li>バス停の詳細には、GTFSを公開している事業者について系統・主要方面（○○駅方面、市内循環など）も表示します。方面先が既存のバス停と確認できたものは、押すとそのバス停へ地図が移動します。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えた場合は廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix59</li>
+      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黄色く光ります。「公式時刻表」を押すと事業者の公式ページへ飛びます。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
+      <li>現在のVer. fix60</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -317,6 +344,7 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
     <label class="kind-pill" style="--kind:#f97316"><input type="checkbox" data-kind="1" checked><i></i>バス停</label>
     <label class="kind-pill" style="--kind:#16a34a"><input type="checkbox" data-kind="2" checked><i></i>港</label>
     <label class="kind-pill" style="--kind:#ec4899"><input type="checkbox" data-kind="3" checked><i></i>空港</label>
+    <label class="kind-pill" style="--kind:#9333ea"><input type="checkbox" data-kind="4" checked><i></i>索道</label>
     <span id="pin-count"></span>
     <button id="locate" type="button">現在地</button><span id="locate-status" aria-live="polite"></span>
     <button id="fullscreen" type="button">全画面</button>
@@ -332,6 +360,7 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
     <div id="operator-filter-list"></div>
     <p>選んだ都道府県・事業者のピンだけが地図・スポット検索・ランダムに出ます。何も選んでいなければ全部出ます。</p>
   </details>
+  <div id="highlight-bar" hidden><span id="highlight-text"></span><button id="highlight-fit" type="button">全体表示</button><button id="highlight-clear" type="button">解除</button></div>
   <section id="pin-detail" class="detail-empty" aria-live="polite"></section>
 </div>
 
@@ -347,12 +376,13 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
   <p>バス停ピンの一部は、国土数値情報（バス停留所データ、P11、2022年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P11-2022.html）を加工して作成しています（CC BY 4.0）。現在の停留所と異なる場合があります。港ピンの一部は、国土数値情報（定期旅客航路データ、N09、2012年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N09.html）を加工して作成しています（非商用条件。本サイトは完全非営利で運営しています）。現在の運航と異なる場合があります。</p>
   <p>高速バス停留所ピンの一部は、国土数値情報（高速バス停留所データ、P36、2023年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P36-2023.html）を加工して作成しています（CC BY 4.0、https://creativecommons.org/licenses/by/4.0/deed.ja）。</p>
   <p>鉄道駅の路線名は、国土数値情報（鉄道データ、N02、2025年度版）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html）を加工して作成しています（CC BY 4.0）。バス停の系統・主要方面は、GTFSデータリポジトリ掲載の各事業者のGTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等、ライセンス確認済みのもの）を加工して作成しています。現在の系統と異なる場合があります。地点名のふりがなは、GTFSデータリポジトリ・北海道オープンデータプラットフォーム（HODA）・BODIK掲載の各事業者のGTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等）のtranslations（ja-Hrkt）、熊本共同バスロケ・ながおかバスi・和歌山バス等の公式GTFS（CC BY 4.0）、広島県バス協会GTFS（CC0 1.0）、およびOpenStreetMap contributors（ODbL 1.0、https://www.openstreetmap.org/copyright）の読みデータによります。一部ピンの位置はOpenStreetMap contributors（ODbL 1.0）および各事業者の公式GTFS（CC BY 4.0／CC BY 2.1 JP／CC0 1.0等）のデータによります。沖縄県内の停留所名ふりがなの一部は、任意団体「バスマップ沖縄」（https://www.kotsu-okinawa.org/）の公開情報を参照しています。島根県松江市内の停留所名ふりがなの一部は、NPO法人プロジェクトゆうあい「どこでもバスネット」（http://www.docodemo-bus.net/）の公開情報を参照しています。本サイトは完全非営利で運営しています。読みが確認できなかった地点にはふりがなを表示しません。</p>
+  <p>索道（ロープウェイ・ゴンドラ）の駅位置の一部は、OpenStreetMap contributors のデータ（ODbL）を加工して作成しています。駅名は公式駅名でない場合があります。</p>
   <p id="status">読み込み中…</p>
 </footer>
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix59"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix59").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix60"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix60").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
