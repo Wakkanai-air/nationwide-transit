@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix56";
+const DATA_VERSION = "fix57";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -64,6 +64,7 @@ let saved = null;
 try { saved = JSON.parse(localStorage.getItem("mapView") || "null"); } catch (e) { saved = null; }
 const start = saved && isFinite(saved.lat) ? saved : { lat: 34.69, lng: 135.35, zoom: 10 };
 const map = L.map("map").setView([start.lat, start.lng], start.zoom);
+if (map.zoomControl) map.zoomControl.setPosition("bottomright");
 // ダークモード: 地図タイルも夜用に切り替える。設定はlocalStorageに保存し、
 // 未設定のときはシステム設定（prefers-color-scheme）に追従する。
 const TILE_LIGHT = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -117,6 +118,26 @@ if (window.matchMedia) {
 let manifest = null;
 const cellCache = new Map(); // file -> Promise<cell|null>
 let selected = null; // {lat,lng,kind,name,detail}
+let currentLocation = null; // 現在地ボタンで取得した座標のみ（常時追跡しない）
+function distanceMeters(lat1, lng1, lat2, lng2) {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function formatDistance(m) {
+  if (!isFinite(m)) return "";
+  if (m < 1000) return "約" + Math.max(10, Math.round(m / 10) * 10).toLocaleString() + "m";
+  const km = m / 1000;
+  return "約" + (km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString()) + "km";
+}
+function currentDistanceText(lat, lng) {
+  if (!currentLocation || !isFinite(lat) || !isFinite(lng)) return "";
+  return "現在地から直線で" + formatDistance(
+    distanceMeters(currentLocation.lat, currentLocation.lng, lat, lng));
+}
 
 function cellFile(lat, lon) {
   return Math.floor(lat) + "_" + Math.floor(lon) + ".json";
@@ -365,6 +386,39 @@ function findReading(p) {
   }
   return cleanReading(p, best || generic);
 }
+function normalizeReadingForCompare(s) {
+  return String(s || "").replace(/[ァ-ヶ]/g, c =>
+    String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/[\s・（）()\[\]「」『』\-ー]/g, "");
+}
+function isDuplicateReading(name, reading) {
+  if (!reading) return true;
+  const n = normalizeReadingForCompare(name);
+  const r = normalizeReadingForCompare(reading);
+  return !!n && n === r;
+}
+function findReadingForSpot(s) {
+  if (!placeReadings) return "";
+  if (s.noCoord) {
+    const v = placeReadings[s.name];
+    return typeof v === "string" ? cleanReading(s, v) : "";
+  }
+  const coords = (s._coords && s._coords.length) ? s._coords : [[s.lat, s.lng]];
+  const readings = new Set();
+  for (const [lat, lng] of coords) {
+    const r = findReading({ name: s.name, lat, lng });
+    if (r) readings.add(r);
+  }
+  // 同名でも事業者で読みが割れる候補（例: 西院）は誤付着を避けて出さない
+  return readings.size === 1 ? [...readings][0] : "";
+}
+function operatorYomiSpan(op) {
+  if (!op || !op.yomi || isDuplicateReading(op.name, op.yomi)) return null;
+  const span = document.createElement("span");
+  span.className = "operator-yomi";
+  span.textContent = "（" + halfWidth(op.yomi) + "）";
+  return span;
+}
 let stationLines = null; // 駅名 -> [[緯度*10000,経度*10000,"運営会社|路線名"],...]（国土数値情報N02）
 let stationLinesPromise = null;
 function loadStationLines() {
@@ -579,7 +633,20 @@ function collectOperators(p) {
 function showDetail(p) {
   selected = p;
   const el = document.getElementById("pin-detail");
+  el.classList.remove("detail-empty");
   el.innerHTML = "";
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "detail-close";
+  closeBtn.textContent = "閉じる";
+  closeBtn.setAttribute("aria-label", "詳細を閉じる");
+  closeBtn.addEventListener("click", () => {
+    selected = null;
+    el.innerHTML = "";
+    el.classList.add("detail-empty");
+    pinLayer.redraw();
+  });
+  el.appendChild(closeBtn);
   const title = document.createElement("strong");
   title.className = "place";
   if (!placeReadings) {
@@ -611,6 +678,19 @@ function showDetail(p) {
     note.className = "approx-note";
     note.textContent = "概略位置（正確な位置ではありません。おおよその場所にピンを置いています。乗り場の正確な場所は事業者の公式ページで確認してください）。";
     el.appendChild(note);
+    el.appendChild(document.createElement("br"));
+  }
+  if (!p.noCoord && isFinite(p.lat) && isFinite(p.lng)) {
+    const dist = document.createElement("span");
+    if (currentLocation) {
+      dist.className = "distance";
+      dist.textContent = currentDistanceText(p.lat, p.lng) +
+        (p.approx ? "（概略位置からの概算）" : "");
+    } else {
+      dist.className = "distance-hint";
+      dist.textContent = "現在地を取得すると、ここまでの直線距離も表示されます。";
+    }
+    el.appendChild(dist);
     el.appendChild(document.createElement("br"));
   }
   const parts = collectOperators(p);
@@ -715,8 +795,9 @@ map.on("click", e => {
     showDetail(best);
   } else {
     selected = null;
-    document.getElementById("pin-detail").textContent =
-      "近くにピンがありません。地図を拡大してピンを押してください。";
+    const detailEl = document.getElementById("pin-detail");
+    detailEl.innerHTML = "";
+    detailEl.classList.add("detail-empty");
     pinLayer.redraw();
   }
 });
@@ -751,6 +832,8 @@ document.getElementById("fullscreen").addEventListener("click", () => {
   else if (wrap.requestFullscreen) wrap.requestFullscreen();
 });
 document.addEventListener("fullscreenchange", () => {
+  const btn = document.getElementById("fullscreen");
+  if (btn) btn.textContent = document.fullscreenElement ? "全画面終了" : "全画面";
   setTimeout(() => { map.invalidateSize(); ensureCells(); }, 100);
 });
 
@@ -780,7 +863,10 @@ if (locateButton) locateButton.addEventListener("click", () => {
           radius: accuracy, color: "#e60012", weight: 1, fillColor: "#e60012", fillOpacity: 0.12,
         }).addTo(map);
       }
+      currentLocation = { lat: latlng[0], lng: latlng[1] };
       map.setView(latlng, Math.max(map.getZoom(), 14));
+      if (selected) showDetail(selected);
+      if (spotIndex && spotInput.value) renderSpots(spotInput.value);
       status.textContent = "現在地を表示しています" +
         (isFinite(accuracy) ? "（精度 約" + Math.round(accuracy) + "m）" : "");
     },
@@ -822,7 +908,8 @@ function renderOperators(q, keepLimit) {
     const span = document.createElement("span");
     span.className = "type";
     span.textContent = op.kind || "";
-    li.append(a, span);
+    const yomi = operatorYomiSpan(op);
+    if (yomi) li.append(a, yomi, span); else li.append(a, span);
     if (op.services) {
       const s = document.createElement("span");
       s.className = "services";
@@ -877,7 +964,8 @@ document.getElementById("operator-random").addEventListener("click", () => {
   const span = document.createElement("span");
   span.className = "type";
   span.textContent = op.kind || "";
-  li.append(a, span);
+  const yomi = operatorYomiSpan(op);
+  if (yomi) li.append(a, yomi, span); else li.append(a, span);
   if (op.services) {
     const sv = document.createElement("span");
     sv.className = "services";
@@ -986,7 +1074,15 @@ async function goToSpot(spot) {
   showDetail(best || { lat: spot.lat, lng: spot.lng, kind: spot.kind, name: spot.name, detail: "" });
   document.getElementById("map-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+let spotReadingsRerenderQueued = false;
 function renderSpots(q) {
+  if (!placeReadings && !spotReadingsRerenderQueued) {
+    spotReadingsRerenderQueued = true;
+    loadPlaceReadings().then(() => {
+      spotReadingsRerenderQueued = false;
+      if (spotIndex && spotInput.value) renderSpots(spotInput.value);
+    });
+  }
   const list = document.getElementById("spots");
   const query = normalizeSpot(q || "");
   list.innerHTML = "";
@@ -1093,7 +1189,16 @@ function renderSpots(q) {
     badge.style.background = KIND_COLORS[s.kind];
     badge.textContent = KIND_NAMES[s.kind];
     btn.append(badge, document.createTextNode(s.name));
-    const subText = [s.area, s.op, s.noCoord ? "位置未登録" : ""].filter(Boolean).join("／");
+    const spotReading = findReadingForSpot(s);
+    if (spotReading && !isDuplicateReading(s.name, spotReading)) {
+      const readingEl = document.createElement("span");
+      readingEl.className = "spot-reading";
+      readingEl.textContent = "（" + spotReading + "）";
+      btn.appendChild(readingEl);
+    }
+    const subText = [s.area, s.op,
+      (!s.noCoord && currentLocation) ? currentDistanceText(s.lat, s.lng) : "",
+      s.noCoord ? "位置未登録" : ""].filter(Boolean).join("／");
     if (subText) {
       const sub = document.createElement("span");
       sub.className = "spot-sub";
@@ -1117,7 +1222,12 @@ function renderSpots(q) {
 }
 let spotTimer = null;
 const spotInput = document.getElementById("spot-q");
-spotInput.addEventListener("focus", () => { loadSpotIndex(); }, { once: true });
+spotInput.addEventListener("focus", () => {
+  loadSpotIndex();
+  loadPlaceReadings().then(() => {
+    if (spotIndex && spotInput.value) renderSpots(spotInput.value);
+  });
+}, { once: true });
 // スポットランダム: 全国のスポットから無作為に1件選んで地図を移動し詳細を出す
 document.getElementById("spot-random").addEventListener("click", async () => {
   // 種別フィルタでチェックが入っている種別の中からだけ選ぶ
@@ -1222,7 +1332,9 @@ function renderOperatorFilterCandidates(q) {
       renderSelectedOperators();
       refreshAreaOperatorFilter();
     });
-    label.append(cb, document.createTextNode(" " + op.name));
+    const yomiText = (op.yomi && !isDuplicateReading(op.name, op.yomi))
+      ? "（" + halfWidth(op.yomi) + "）" : "";
+    label.append(cb, document.createTextNode(" " + op.name + yomiText));
     list.appendChild(label);
   }
   if (!hits.length) list.textContent = "見つかりませんでした";
