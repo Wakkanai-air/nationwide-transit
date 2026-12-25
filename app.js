@@ -170,7 +170,7 @@ function refreshOperatorFilterAfterDataLoad() {
   }
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix84";
+const DATA_VERSION = "fix86";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -1239,7 +1239,9 @@ function renderRouteBox(el, title, rows) {
         } finally { btn.disabled = false; }
       });
       line.appendChild(btn);
-      if (row.url) {
+      // fix86: 系統時刻表が無い系統ではタブ／ボタン／ラベル自体を出さない。
+      // ある系統だけに出す（空のタブや「なし」表示は紛らわしいため作らない）。
+      if (row.url && String(row.url).trim()) {
         const a = document.createElement("a");
         a.href = row.url;
         a.target = "_blank";
@@ -1394,7 +1396,7 @@ function renderBusDirections(el, p, parts) {
           rows.push({
             label: (groups.length > 1 ? op + ": " : "") + patLabel + "（経由違い" + (n + 1) + "）",
             url,
-            urlLabel: "系統時刻表",
+            urlLabel: url ? "系統時刻表" : null,
             ensure: () => loadBusRoutes(),
             fallbackPoints: [{ lat: p.lat, lng: p.lng }],
             points: () => busPatternPoints(pi),
@@ -1403,7 +1405,6 @@ function renderBusDirections(el, p, parts) {
         continue;
       }
       let url = null;
-      const urlLabel = "系統時刻表";
       if (idxs && idxs.length === 1) {
         const pat = busRoutes.patterns[idxs[0]];
         if (pat[2] >= 0) url = busRoutes.urls[pat[2]];
@@ -1411,7 +1412,7 @@ function renderBusDirections(el, p, parts) {
       rows.push({
         label: (groups.length > 1 ? op + ": " : "") + item.label,
         url,
-        urlLabel,
+        urlLabel: url ? "系統時刻表" : null,
         ensure: () => loadBusRoutes(),
         fallbackPoints: [{ lat: p.lat, lng: p.lng }],
         points: () => busRoutePoints(item, p),
@@ -1708,7 +1709,7 @@ function showDetail(p) {
       label: (tramOps.size > 1 ? sys.operator + ": " : "") + sys.label,
       // 系統専用・地域別の公式時刻表が特定できた行だけリンクを出す
       url: sys.url || null,
-      urlLabel: "系統時刻表",
+      urlLabel: sys.url ? "系統時刻表" : null,
       points: sys.stops.map(st => ({ lat: st.lat, lng: st.lon })),
     })));
     const note = document.createElement("span");

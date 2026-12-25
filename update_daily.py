@@ -28,12 +28,14 @@ feeds.json の形式（系統・方面データの取り込み元フィード一
 """
 import concurrent.futures
 import csv
+import gzip
 import datetime
 import io
 import json
 import math
 import os
 import pathlib
+import re
 import urllib.error
 import urllib.request
 import zipfile
@@ -48,13 +50,40 @@ URLS_PER_DAY = 300
 ROUTE_FEEDS_PER_DAY = int(os.environ.get("ROUTE_FEEDS_PER_DAY", "60"))
 MAX_ZIP_BYTES = 40 * 1024 * 1024  # これより大きいGTFS zipはroute確認を諦める
 EXPIRING_SOON_DAYS = 30
+# fix86: feeds.jsonにはGTFSデータリポジトリ以外の公式フィード
+# （HODA・BODIK・Bus-Vision・ODPT・自治体公式等）も入っている。
+# それらをリポジトリ一覧と比べると「フィード消失」と誤検出するため、
+# リポジトリ外の取得元は消失判定の対象から外す（期限切れ判定は行う）。
+NON_REPOSITORY_PREFIXES = {
+    "akita-bus", "bodik", "bus-vision", "chiba-od", "fukui", "gifu",
+    "hiroshima-bus-kyo", "hoda", "kagawa", "kahokucity", "kotoden",
+    "nagaokacity", "niigatacity", "odpt", "okaden", "otake", "ottop",
+    "saga", "shibukawacity", "shibuya", "shizuoka-od", "tokachibus",
+    "tottori", "yonkoh",
+}
+
+
+def is_repository_feed(feed, key):
+    """GTFSデータリポジトリ由来のフィードか。source明記があれば優先する。"""
+    source = str(feed.get("source") or "").strip().lower()
+    if source:
+        return source in ("gtfs-data.jp", "gtfs_repository", "repository")
+    return key.split("/", 1)[0] not in NON_REPOSITORY_PREFIXES
 
 
 def fetch_bytes(url, timeout=30, max_bytes=None):
     req = urllib.request.Request(url, headers={"User-Agent": "nationwide-transit-daily-check"})
     with urllib.request.urlopen(req, timeout=timeout) as res:
         if max_bytes is None:
-            return res.read()
+            data = res.read()
+            # fix86: /v2/files等がgzipで返る場合がある。urllibは自動展開しないため
+            # magic bytesを見て展開する（展開失敗時は元のバイト列を返す）。
+            if data[:2] == b"\x1f\x8b":
+                try:
+                    return gzip.decompress(data)
+                except Exception:
+                    return data
+            return data
         data = res.read(max_bytes + 1)
         if len(data) > max_bytes:
             raise ValueError(f"too large (>{max_bytes} bytes): {url}")
@@ -162,6 +191,26 @@ def fetch_catalog():
                 entry["file_url"] = i["file_url"]
             if i.get("feed_name") or i.get("name"):
                 entry["name"] = i.get("feed_name") or i.get("name")
+            # fix86: 配信終了（discontinued）表示を拾う。フィールド名の揺れと
+            # フィード名末尾の「（YYYY-MM-DDに配信終了）」表記の両方を見る。
+            for field in ("discontinued", "is_discontinued", "feed_discontinued"):
+                if i.get(field):
+                    entry["discontinued"] = True
+            for field in ("discontinued_date", "feed_discontinued_date",
+                          "distribution_end_date", "end_date"):
+                d = parse_date(i.get(field))
+                if d and entry.get("discontinued"):
+                    entry["discontinued_date"] = d
+            name = entry.get("name") or ""
+            if "配信終了" in name or "discontinued" in name.lower():
+                entry["discontinued"] = True
+                m = re.search(r"(20\d\d)[-/年](\d{1,2})[-/月](\d{1,2})", name)
+                if m:
+                    try:
+                        entry["discontinued_date"] = datetime.date(
+                            int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                    except ValueError:
+                        pass
     if not catalog:
         raise RuntimeError("; ".join(errors) or "catalog empty")
     return catalog, errors
@@ -248,6 +297,22 @@ def detect_abolition_candidates(feeds, catalog, today):
             entry = matches[0] if len(matches) == 1 else None
 
         if entry is None:
+            # fix86: リポジトリ外フィードは一覧に無くて当然なので消失としない。
+            # ただしfeeds.json記載の期限切れだけは候補にする。
+            if not is_repository_feed(feed, key):
+                exp = parse_date(feed.get("expiration"))
+                if exp and exp < today:
+                    candidates.append({
+                        "id": f"feed_expired:{key}",
+                        "kind": "feed_expired",
+                        "feed_id": key,
+                        "name": name,
+                        "expiration": exp.isoformat(),
+                        "reason": f"GTFSフィードの有効期限（{exp.isoformat()}）を過ぎている"
+                                  "（更新停止か廃止か要公式確認）",
+                        "detected_at": today.isoformat(),
+                    })
+                continue
             if not catalog_suspicious:
                 checked_keys.add(key)
                 candidates.append({
@@ -262,6 +327,22 @@ def detect_abolition_candidates(feeds, catalog, today):
             continue
 
         checked_keys.add(key)
+
+        # fix86: カタログで配信終了と表示されているフィードは廃止候補にする。
+        # サービス自体の廃止とは限らない（移転・後継フィードの可能性）ため
+        # 自動削除はせず、公式確認待ちとして記録するだけ。
+        if entry.get("discontinued"):
+            disc_date = entry.get("discontinued_date")
+            candidates.append({
+                "id": f"gtfs_discontinued:{key}",
+                "kind": "gtfs_discontinued",
+                "feed_id": key,
+                "name": name,
+                "reason": "GTFSカタログで配信終了（discontinued）と表示"
+                          + (f"（配信終了日 {disc_date.isoformat()}）" if disc_date else "")
+                          + "（サービス廃止か移転か要公式確認）",
+                "detected_at": today.isoformat(),
+            })
 
         # 期限切れ: feeds.json記載とカタログ記載の新しい方でも過ぎていたら候補。
         # カタログ側に新しい期限があれば更新済みとして候補にしない。
@@ -313,25 +394,47 @@ def detect_abolition_candidates(feeds, catalog, today):
     return candidates, checked_keys, route_checked_keys, expiring_soon, notes
 
 
-def merge_candidates(previous, detected, checked_keys, route_checked_keys, today):
+def merge_candidates(previous, detected, checked_keys, route_checked_keys, today,
+                     non_repository_keys=()):
     """既存候補を引き継ぎ、新規検出を統合し、解消したものを履歴へ移す。
     解消判定は「今回実際に確認できた範囲」だけに限る
     （確認していない日の候補を勝手に解消扱いしない）。"""
-    detected_by_id = {c["id"]: c for c in detected}
+    # fix86: 旧候補（idが素のfeed_id）と新検出（kind:feed_id）で
+    # 同じ候補が重複しないよう、統合キーだけ正規化する。
+    def canonical(cand):
+        kind = cand.get("kind") or ""
+        feed_id = cand.get("feed_id") or ""
+        if not feed_id and ":" in cand.get("id", ""):
+            feed_id = cand["id"].split(":", 1)[1]
+        elif not feed_id:
+            feed_id = cand.get("id", "")
+        if kind in ("gtfs_expired", "feed_expired"):
+            kind = "feed_expired"
+        return f"{kind}:{feed_id}" if feed_id else cand.get("id", "")
+    detected_by_id = {canonical(c): c for c in detected}
     active, resolved = [], []
     seen = set()
     for cand in previous or []:
         if not isinstance(cand, dict) or not cand.get("id"):
             continue
-        seen.add(cand["id"])
-        if cand["id"] in detected_by_id:
+        seen.add(canonical(cand))
+        if canonical(cand) in detected_by_id:
             cand = {**cand, "last_seen_at": today.isoformat()}  # detected_atは初回を保持
             active.append(cand)
             continue
         # 今回確認できた範囲で検出されなかった＝解消
         feed_id = cand.get("feed_id") or ""
+        # fix86: 旧候補はfeed_idが無くidに埋まっている場合がある
+        if not feed_id and ":" in cand["id"]:
+            feed_id = cand["id"].split(":", 1)[1]
+        # fix86: リポジトリ外フィードのfeed_missingは誤検出として解消する
+        if cand.get("kind") == "feed_missing" and feed_id in non_repository_keys:
+            resolved.append({**cand, "resolved_at": today.isoformat(),
+                             "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"})
+            continue
         was_checked = (
-            (cand.get("kind") in ("feed_missing", "feed_expired")
+            (cand.get("kind") in ("feed_missing", "feed_expired",
+                                  "gtfs_discontinued", "gtfs_expired")
              and feed_id in checked_keys)
             or (cand.get("kind") == "route_missing" and feed_id in route_checked_keys)
         )
@@ -340,7 +443,7 @@ def merge_candidates(previous, detected, checked_keys, route_checked_keys, today
         else:
             active.append(cand)
     for cand in detected:
-        if cand["id"] not in seen:
+        if canonical(cand) not in seen:
             active.append({**cand, "last_seen_at": today.isoformat()})
     active.sort(key=lambda c: (c.get("detected_at") or "", c["id"]))
     return active, resolved
@@ -359,6 +462,19 @@ def main():
         feeds = feeds.get("feeds", [])
     if not isinstance(feeds, list):
         feeds = []
+    # fix86: feeds.jsonに配列形式の壊れた1件が混ざっても落ちないよう正規化する
+    normalized_feeds = []
+    for f in feeds:
+        if isinstance(f, dict):
+            normalized_feeds.append(f)
+        elif isinstance(f, list) and f:
+            normalized_feeds.append({
+                "feed_id": f[0],
+                "org": f[1] if len(f) > 1 else "",
+                "name": f[2] if len(f) > 2 else f[0],
+                "license": f[4] if len(f) > 4 else "",
+            })
+    feeds = normalized_feeds
 
     # 1) GTFSカタログの増減 + 廃止候補検出
     added, removed = [], []
@@ -384,8 +500,14 @@ def main():
             detected, checked, route_checked, expiring_soon, notes = \
                 detect_abolition_candidates(feeds, catalog, today)
             detection_notes.extend(notes)
+            non_repository_keys = {
+                feed_key(f.get("org"), f.get("feed_id"))
+                for f in feeds
+                if not is_repository_feed(f, feed_key(f.get("org"), f.get("feed_id")))
+            }
             candidates, newly_resolved = merge_candidates(
-                candidates, detected, checked, route_checked, today)
+                candidates, detected, checked, route_checked, today,
+                non_repository_keys)
             resolved_history = (resolved_history + newly_resolved)[-200:]
     except Exception as e:
         gtfs_error = str(e)
