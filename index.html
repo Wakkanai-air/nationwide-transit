@@ -182,7 +182,6 @@ html[data-theme="dark"] .spot-reading,html[data-theme="dark"] .operator-yomi,htm
 #map-wrap:has(#spot-search:focus-within) #filters,
 #map-wrap:has(#spot-search:focus-within) #area-operator-filter{display:none}
 #spots.spots-hidden{display:none}
-#operators.operators-hidden{display:none}
 .results-toggle{margin:4px 0 0;padding:2px 10px;font-size:.82em;border-radius:999px;cursor:pointer}
 .results-toggle[hidden]{display:none}
 #area-operator-filter[open]{max-height:52dvh}
@@ -293,6 +292,11 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
 .route-official{flex:none;align-self:center;font-size:.85em;white-space:nowrap;padding:6px 8px;
   border:1px solid rgba(127,127,127,.55);border-radius:999px;text-decoration:none}
 .route-official-none{opacity:.65;border-style:dashed}
+/* fix80: 系統・路線の複数選択（選択中が分かる表示） */
+.route-label.route-selected{background:rgba(8,145,178,.16);box-shadow:inset 4px 0 0 var(--hl,#0891b2);font-weight:600}
+html[data-theme="dark"] .route-label.route-selected{background:rgba(34,211,238,.18)}
+.route-clear{flex:none;align-self:center;font-size:.82em;padding:4px 10px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(127,127,127,.55);background:none;color:inherit;font:inherit}
 /* fix60: 使い方の色を各モードに合わせる（青っぽさをなくす） */
 .site-note{background:#f7f7f7;border-color:#ddd;color:#333}
 html[data-theme="dark"] .site-note{background:#1c1c1c;border-color:#444;color:#ddd}
@@ -321,7 +325,7 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
     <summary>使い方</summary>
     <ul>
       <li>スポット検索: 駅名・バス停名・港名・空港名で探し、候補を押すと地図がその場所へ移動します。読みが登録されている地点は、ひらがな・カタカナでも探せます。候補が多いときは「もっと見る」で全部見られます。「候補を隠す」で一覧を閉じ、「候補を表示」で戻せます。</li>
-      <li>事業者検索: 会社名・略称・サービス名で探せます。事業者名を押すと公式ホームページへ飛びます。</li>
+      <li>事業者検索: 会社名・略称・サービス名で探せます。事業者名を押すと公式ホームページへ飛びます。ランダムを押すと選んだ事業者名が検索欄に入ります。</li>
       <li>ピンの色は鉄道駅=青、バス停=橙、港=緑、空港=桃色、索道･ﾘﾌﾄ（ロープウェイ・ケーブルカー・スキー場リフト等）=紫です。チェックを外した種類は地図・スポット検索・ランダムに出ません。ピンを押すと地点名・事業者・公式ページが地図上の詳細シートに出ます。現在地を取得すると、検索候補と詳細に現在地からの直線距離も出ます。</li>
       <li>ランダムボタンで、チェック中の種類からランダムな地点・事業者を出せます。</li>
       <li>地図の上の「都道府県・事業者で絞り込む」で、都道府県や事業者を複数選んで表示できます（事業者は検索して選びます）。</li>
@@ -330,8 +334,8 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
-      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてが黒縁付きの赤で大きく光ります（詳細を閉じるか地図の空きを押すと消えます）。路線の「※」は端点が推定という意味です。系統行の「系統時刻表」は系統・地域別の時刻表で、特定できた系統だけ出ます。詳細欄の「駅ページ」「停留所ページ」「空港ページ」はその地点のページです。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix79</li>
+      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてがシアン＋白縁で光ります。複数押すと複数同時に表示でき、もう一度押すとその系統だけ消えます（詳細を閉じるか地図の空きを押すと全部消えます）。路線の「※」は端点が推定という意味です。系統行の「系統時刻表」は系統・地域別の時刻表で、特定できた系統だけ出ます。詳細欄の「駅ページ」「停留所ページ」「空港ページ」はその地点のページです。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
+      <li>現在のVer. fix80</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -374,7 +378,6 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
 <section>
   <h2>事業者検索 <span id="operator-count"></span></h2>
   <div class="search-row"><input id="q" type="search" placeholder="事業者名・略称・ブランド名（例: 近鉄、シルバーフェリー、めおん）"><button id="operator-random" type="button">ランダム</button></div>
-  <button id="operator-results-toggle" class="results-toggle" type="button">候補を隠す</button>
   <ul id="operators"></ul>
   <button id="back-to-top" type="button">一番上へ戻る</button>
 </section>
@@ -387,12 +390,13 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
   <p>停留所名ふりがなの一部は、新常磐交通公式時刻表検索の読み仮名を参照しています。</p>
   <p>索道･ﾘﾌﾄ（ロープウェイ・ゴンドラ・スキー場リフト）の駅位置の一部は、OpenStreetMap contributors のデータ（ODbL）を加工して作成しています。駅名は公式駅名でない場合があります。</p>
   <p>停留所名ふりがなの一部は、鹿沼市リーバスGTFSデータ（CC BY 4.0）、越後交通オープンデータ「ながおかバスi」（CC BY 4.0）、備前市営バスオープンデータ（CC BY 4.0）を利用しています。停留所名の読み仮名の一部は、朝来市「アコバス（2025年4月1日予約型運行に移行）」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、ちばレインボーバス株式会社「ちばレインボーバス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、長崎県営バス「長崎県営バス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「樋山路鎌城線」「城井線」「大島伊福線」「山移北線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、成田市「成田市コミュニティバス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、三条市「三条市循環バスぐるっとさん」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、静岡市「葵区中心市街地：医療・福祉施設路線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、丹波篠山市「コミバスハートラン」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、津山市「のるイコつやま」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、羽後交通株式会社「羽後交通（本荘地区）」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。</p>
+  <p>バス停の系統・主要方面の一部は、北海道オープンデータプラットフォーム（HODA、CC BY 2.1 JP）、OTTOP GTFSオープンデータ（CC BY 4.0）、Bus-Visionオープンデータ（CC BY 4.0）、公共交通オープンデータセンター（ODPT、CC BY 4.0）、BODIK（CC BY 4.0）等の各事業者GTFSを加工して作成しています。停留所名の読みの一部は、デジタル庁アドレス・ベース・レジストリ町字マスター（PDL1.0）を加工して作成しています。停留所名の読みの一部は、厚生労働省「介護サービス情報公表システム」オープンデータおよび厚生労働省・WAM NET「障害福祉サービス等情報公表システム」オープンデータを加工して作成しています。停留所名の読みの一部は、日本郵便「郵便番号データ」を加工して作成しています。</p>
   <p id="status">読み込み中…</p>
 </footer>
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix79"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix79").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix80"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix80").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
