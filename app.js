@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix80";
+const DATA_VERSION = "fix81";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -398,7 +398,8 @@ function syncRouteSelection() {
     const title = sum.dataset.routeTitle;
     let n = 0;
     for (const key of highlightGroups.keys()) if (key.startsWith(title + "|")) n++;
-    sum.textContent = title + " " + sum.dataset.routeCount + "件" + (n ? "（選択中" + n + "）" : "");
+    sum.textContent = title + " " + sum.dataset.routeCount + "件" + (n ? "（選択中" + n + "）" : "") +
+      (sum.dataset.filterNote || "");
   });
   document.querySelectorAll(".route-clear").forEach(btn => {
     btn.hidden = highlightGroups.size === 0;
@@ -445,11 +446,29 @@ let operators = [];
 let terminalOperators = []; // [{names:[], lat,lng,radius_m, operators:[]}]
 let placeReadings = null; // 地点名 -> 読み、または地点名 -> [[緯度*10000,経度*10000,読み],...]
 let placeReadingsPromise = null;
+function decodePlaceReadings(d) {
+  // fix81軽量化: v2形式 {names:"名前\n…", readings:[読み], e:[件数,緯度,経度,読み番号,…]}
+  if (!d || d.v !== 2) return d || {};
+  const names = d.names.split("\n"), out = {};
+  let i = 0;
+  for (const name of names) {
+    const count = d.e[i++];
+    if (count === -1) { out[name] = d.readings[d.e[i++]]; continue; }
+    const ents = [];
+    for (let j = 0; j < count; j++) {
+      if (d.e[i] === -1) ents.push(d.readings[d.e[i + 2]]); // 座標なし汎用読み
+      else ents.push([d.e[i], d.e[i + 1], d.readings[d.e[i + 2]]]);
+      i += 3;
+    }
+    out[name] = ents;
+  }
+  return out;
+}
 function loadPlaceReadings() {
   if (!placeReadingsPromise) {
     placeReadingsPromise = fetch(dataUrl("place-readings.json"))
       .then(r => (r.ok ? r.json() : {}))
-      .then(d => { placeReadings = d; return d; })
+      .then(d => { placeReadings = decodePlaceReadings(d); return placeReadings; })
       .catch(() => { placeReadings = {}; return placeReadings; });
   }
   return placeReadingsPromise;
@@ -620,11 +639,20 @@ let stationUrls = null; // {urls: {"駅名|事業者名": 公式駅ページURL}
 let stationUrlsPromise = null;
 let busUrls = null;
 let busUrlsPromise = null;
+function decodeBusUrls(d) {
+  // fix81軽量化: v2形式 {names:"停留所名\n…", ops:[事業者], prefs:[URL前半], e:[事業者番号,前半番号,URL後半,…], extraLinks}
+  if (!d || d.v !== 2) return d || { busUrls: {} };
+  const names = d.names.split("\n"), dict = {};
+  for (let i = 0; i < names.length; i++) {
+    dict[names[i] + "|" + d.ops[d.e[i * 3]]] = d.prefs[d.e[i * 3 + 1]] + d.e[i * 3 + 2];
+  }
+  return { busUrls: dict, extraLinks: d.extraLinks || {} };
+}
 function loadBusUrls() {
   if (!busUrlsPromise) {
     busUrlsPromise = fetch(dataUrl("bus-urls.json"))
       .then(r => r.ok ? r.json() : { busUrls: {} })
-      .then(d => { busUrls = d; return d; })
+      .then(d => { busUrls = decodeBusUrls(d); return busUrls; })
       .catch(() => { busUrls = { busUrls: {} }; return busUrls; });
   }
   return busUrlsPromise;
@@ -652,6 +680,11 @@ function loadStationUrls() {
   }
   return stationUrlsPromise;
 }
+const coordIndexCache = new WeakMap(); // fix81軽量化: 辞書ごとの座標索引を1回だけ作る（従来は呼ぶたび全件走査）
+function coordIndexFor(dict) {
+  if (!coordIndexCache.has(dict)) coordIndexCache.set(dict, buildCoordIndex(dict));
+  return coordIndexCache.get(dict);
+}
 const BUS_OPERATOR_ALIASES = {
   "神戸市営バス": "神戸市", "神戸市バス": "神戸市", "神戸市交通局": "神戸市",
 };
@@ -665,7 +698,7 @@ function stationPageUrl(name, operator, pin, dict) {
   // 座標付きキーがあるのに近くに無い場合は、別駅のページを出さないよう通常キーへ落とさない。
   let best = null, bestDist = 1000 * 1000, hasCoordKey = false;
   if (pin && isFinite(pin.lat) && isFinite(pin.lng)) {
-    const coordIdx = dict === undefined ? stationCoordIndex : buildCoordIndex(dict);
+    const coordIdx = dict === undefined ? stationCoordIndex : coordIndexFor(dict);
     for (const op of [operator, canon]) {
       for (const [lat, lng, url] of (coordIdx && coordIdx.get(name + "|" + op)) || []) {
         hasCoordKey = true;
@@ -720,11 +753,28 @@ function findOperator(name) {
 // 時刻は取り込んでいない。方面先が既存ピンと照合できたものだけタップで移動できる。
 let busDirections = null;
 let busDirectionsPromise = null;
+function decodeBusDirections(d) {
+  // fix81軽量化: v2形式 {labels, operators, dests, stopNames:"停留所名\n…", e:[件数,緯度,経度,事業者番号,系統数,表示番号,方面先番号,…]}
+  if (!d || d.v !== 2) return d;
+  const names = d.stopNames.split("\n"), stops = {};
+  let i = 0;
+  for (const name of names) {
+    const count = d.e[i++], ents = [];
+    for (let j = 0; j < count; j++) {
+      const lat = d.e[i], lng = d.e[i + 1], op = d.e[i + 2], rc = d.e[i + 3]; i += 4;
+      const routes = [];
+      for (let k = 0; k < rc; k++) { routes.push([d.e[i], d.e[i + 1]]); i += 2; }
+      ents.push([lat, lng, op, routes]);
+    }
+    stops[name] = ents;
+  }
+  return { labels: d.labels, operators: d.operators, dests: d.dests, stops };
+}
 function loadBusDirections() {
   if (!busDirectionsPromise) {
     busDirectionsPromise = fetch(dataUrl("bus-directions.json"))
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { busDirections = d; return d; })
+      .then(d => { busDirections = decodeBusDirections(d); return busDirections; })
       .catch(() => { busDirections = null; return null; });
   }
   return busDirectionsPromise;
@@ -789,6 +839,18 @@ function renderRouteBox(el, title, rows) {
   details.appendChild(summary);
   const list = document.createElement("div");
   list.className = "route-list";
+  // fix81: 系統・路線が10件以上ある停留所（広島バスセンター等は100件超）は
+  // 一覧上部に検索欄を出して系統名・方面で絞り込めるようにする。
+  // 9件以下では出さず画面を圧迫しない。選択済み行は絞り込み中も残して解除できる。
+  let routeSearchInput = null;
+  if (rows.length >= 10) {
+    routeSearchInput = document.createElement("input");
+    routeSearchInput.type = "search";
+    routeSearchInput.className = "route-search";
+    routeSearchInput.placeholder = title + "を検索（系統名・方面）";
+    routeSearchInput.setAttribute("aria-label", title + "検索");
+    list.appendChild(routeSearchInput);
+  }
   const clearRow = document.createElement("div");
   clearRow.className = "route-row";
   const clearBtn = document.createElement("button");
@@ -840,7 +902,25 @@ function renderRouteBox(el, title, rows) {
     }
     // fix64: 系統専用の系統時刻表が特定できた行だけリンクを出す。
     // 事業者トップ等へのフォールバックは「系統時刻表」と名乗らないため出さない。
+    line.dataset.label = row.label;
     list.appendChild(line);
+  }
+  if (routeSearchInput) {
+    const applyFilter = () => {
+      const q = normalizeSpot(routeSearchInput.value || "");
+      let shown = 0;
+      for (const line of list.querySelectorAll(".route-row[data-label]")) {
+        const selectedRow = !!line.querySelector(".route-selected");
+        const hit = !q || normalizeSpot(line.dataset.label).includes(q) ||
+          kanaToHira(line.dataset.label).includes(kanaToHira(routeSearchInput.value || ""));
+        line.hidden = !(hit || selectedRow);
+        if (!line.hidden) shown++;
+      }
+      summary.dataset.filterNote = q ? "（" + shown + "件表示）" : "";
+      syncRouteSelection();
+    };
+    routeSearchInput.addEventListener("input", applyFilter);
+    routeSearchInput.addEventListener("click", ev => ev.stopPropagation());
   }
   details.appendChild(list);
   el.appendChild(details);
@@ -881,7 +961,15 @@ function busRoutePoints(item, p) {
 }
 function renderBusDirections(el, p, parts) {
   const groups = collectBusDirections(p, parts);
-  if (!groups.length) return;
+  if (!groups.length) {
+    // fix81: 系統データが無い停留所も全部入りと誤解しないよう短く注記する
+    const note = document.createElement("span");
+    note.className = "route-incomplete-note";
+    note.textContent = "※系統・方面は未収録です（表示できていない系統があります）";
+    el.appendChild(note);
+    el.appendChild(document.createElement("br"));
+    return;
+  }
   const rows = [];
   for (const [op, items] of groups) {
     for (const item of items) {
@@ -925,6 +1013,12 @@ function renderBusDirections(el, p, parts) {
     }
   }
   renderRouteBox(el, "系統", rows);
+  // fix81: 一部系統だけ収録の停留所（共同運行の片方欠け等）でも誤解しない注記
+  const note = document.createElement("span");
+  note.className = "route-incomplete-note";
+  note.textContent = "※表示できていない系統がある場合があります";
+  el.appendChild(note);
+  el.appendChild(document.createElement("br"));
 }
 
 // ---- ピンを押したら詳細を地図の下に出す（必ず出す） ----
@@ -1220,6 +1314,12 @@ function showDetail(p) {
       for (const part of parts) {
         const url = stationPageUrl(p.name, part, p, dict);
         if (url && !seenUrl.has(url)) { seenUrl.add(url); shownOfficialUrls.add(url); links.push([part, url]); }
+      }
+      // fix81: 停留所全体のページ（共同運行で系統が分かれる場合のラベル付きリンク）
+      const extraLinks = (p.kind === 1 && busUrls && busUrls.extraLinks &&
+        busUrls.extraLinks[p.name]) || [];
+      for (const [label, url] of extraLinks) {
+        if (!seenUrl.has(url)) { seenUrl.add(url); shownOfficialUrls.add(url); links.push([label, url]); }
       }
       if (links.length) {
         const span = document.createElement("span");
@@ -1676,7 +1776,9 @@ let spotReadingsRerenderQueued = false;
 let spotShowLimit = 50; // スポット候補の初期表示件数（もっと見るで全件到達可能）
 let lastSpotQuery = null;
 function renderSpots(q) {
-  if (!placeReadings && !spotReadingsRerenderQueued) {
+  // fix81軽量化: 読みデータ（大きい）はかな検索のときだけ読む。漢字検索では読まない。
+  const kanaOnly = /^[ぁ-んァ-ヶー\s]+$/.test((q || "").trim()) && (q || "").trim().length > 0;
+  if (kanaOnly && !placeReadings && !spotReadingsRerenderQueued) {
     spotReadingsRerenderQueued = true;
     loadPlaceReadings().then(() => {
       spotReadingsRerenderQueued = false;
