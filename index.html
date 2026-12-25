@@ -349,7 +349,7 @@ html[data-theme="dark"] .route-search{border-color:#555}
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
       <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてがシアン＋白縁で光ります。複数押すと複数同時に表示でき、もう一度押すとその系統だけ消えます（詳細を閉じるか地図の空きを押すと全部消えます）。路線の「※」は端点が推定という意味です。系統が10件以上ある停留所では一覧の上部に検索欄が出て、系統名・方面で絞り込めます。表示できていない系統がある場合があります（詳細にも注記が出ます）。系統行の「系統時刻表」は系統・地域別の時刻表で、特定できた系統だけ出ます。詳細欄の「駅ページ」「停留所ページ」「空港ページ」はその地点のページです。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix82</li>
+      <li>現在のVer. fix83</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -411,7 +411,7 @@ html[data-theme="dark"] .route-search{border-color:#555}
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="app.js?v=fix82"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix82").then(function(r){r.update();}).catch(function(){});});}</script>
+<script defer src="app.js?v=fix83"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix83").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
