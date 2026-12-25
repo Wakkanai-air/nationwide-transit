@@ -170,7 +170,7 @@ function refreshOperatorFilterAfterDataLoad() {
   }
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix83";
+const DATA_VERSION = "fix84";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -1770,33 +1770,54 @@ function showDetail(p) {
         .then(() => queueDetail(p));
     } else {
       const dict = p.kind === 0 ? stationUrls.urls : busUrls.busUrls;
+      // fix84: 駅・停留所ページの書き方を全国で統一する。
+      // 事業者ごとに代表1本（ラベルは事業者名だけ）を「／」で並べ、
+      // 方向別時刻表は必要な場合だけ別行に短い統一ラベルで出す。
+      // 同じ事業者の重複リンクは並べない。
+      const pageLabel = op => (op === "神戸市" ? "神戸市交通局" : op);
       const seenUrl = new Set();
-      const links = [];
-      for (const part of parts) {
-        const url = stationPageUrl(p.name, part, p, dict);
-        if (url && !seenUrl.has(url)) { seenUrl.add(url); shownOfficialUrls.add(url); links.push([part, url]); }
-      }
-      // fix82: 停留所全体のページ（共同運行で系統が分かれる場合のラベル付きリンク）
+      const reps = new Map(); // 事業者ラベル -> URL（代表1本）
+      const dirLinks = []; // [短いラベル, URL] 方向別時刻表
+      const addRep = (op, url) => {
+        const label = pageLabel(op);
+        if (!url || seenUrl.has(url) || reps.has(label)) return;
+        seenUrl.add(url); shownOfficialUrls.add(url); reps.set(label, url);
+      };
       const extraLinks = (p.kind === 1 && busUrls && busUrls.extraLinks &&
         busUrls.extraLinks[p.name]) || [];
+      // extraLinksの代表（時刻表でないもの）を先に採用する
       for (const [label, url] of extraLinks) {
-        if (!seenUrl.has(url)) { seenUrl.add(url); shownOfficialUrls.add(url); links.push([label, url]); }
+        if (/時刻表/.test(label)) continue;
+        addRep(String(label).split("・")[0], url);
       }
-      if (links.length) {
+      for (const part of parts) {
+        addRep(part, stationPageUrl(p.name, part, p, dict));
+      }
+      for (const [label, url] of extraLinks) {
+        if (!/時刻表/.test(label) || seenUrl.has(url)) continue;
+        seenUrl.add(url); shownOfficialUrls.add(url);
+        const short = pageLabel(String(label).replace(/時刻表$/, "")
+          .replace(/・方向別PDF$/, "").split("・").join(" "));
+        if (!dirLinks.some(([l]) => l === short)) dirLinks.push([short, url]);
+      }
+      const renderLinkLine = (head, entries) => {
+        if (!entries.length) return;
         const span = document.createElement("span");
         span.className = "station-official";
-        span.appendChild(document.createTextNode(
-          (p.kind === 0 ? "駅ページ: " : "停留所ページ: ")));
-        links.forEach(([part, url], i) => {
-          if (i) span.appendChild(document.createTextNode("、"));
+        span.appendChild(document.createTextNode(head));
+        entries.forEach(([label, url], i) => {
+          if (i) span.appendChild(document.createTextNode("／"));
           const a = document.createElement("a");
           a.href = url; a.target = "_blank"; a.rel = "noopener";
-          a.textContent = part;
+          a.textContent = label;
           span.appendChild(a);
         });
         el.appendChild(span);
         el.appendChild(document.createElement("br"));
-      }
+      };
+      renderLinkLine(p.kind === 0 ? "駅ページ: " : "停留所ページ: ",
+        [...reps.entries()]);
+      if (p.kind === 1) renderLinkLine("停留所時刻表: ", dirLinks);
     }
   }
   if (p.kind === 3) {
@@ -1824,8 +1845,9 @@ function showDetail(p) {
       el.appendChild(document.createElement("br"));
     }
   }
+  if (parts.length) el.appendChild(document.createTextNode("事業者: "));
   parts.forEach((part, i) => {
-    if (i) el.appendChild(document.createTextNode("、"));
+    if (i) el.appendChild(document.createTextNode("／"));
     const op = findOperator(part);
     if (op && op.url && !shownOfficialUrls.has(op.url)) {
       const a = document.createElement("a");
