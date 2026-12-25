@@ -315,6 +315,10 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
 #pin-detail{width:min(640px,calc(100% - 108px))}
 @media (max-width:560px){#spot-search{width:calc(100% - 110px)}}
 .kind-pill{gap:4px;padding:5px 6px}
+/* fix81: 系統検索欄と未収録注記 */
+.route-search{width:100%;box-sizing:border-box;margin:4px 0;padding:6px 8px;border:1px solid #bbb;border-radius:8px;background:transparent;color:inherit}
+html[data-theme="dark"] .route-search{border-color:#555}
+.route-incomplete-note{font-size:.82em;opacity:.75}
 </style>
 <script>try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";var c=dark?"#121212":"#ffffff";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c;});}catch(e){}</script>
 </head>
@@ -334,8 +338,8 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
       <li>間違い・不足の報告先: <a href="mailto:shinpo.rd@gmail.com">shinpo.rd@gmail.com</a> へメールで送ってください。報告の書き方: ①事業者名 ②地点名（駅・バス停・港・空港の名前。事業者だけの報告なら不要） ③都道府県 ④内容（何が違うか・何が足りないか） ⑤根拠になる公式URL（事業者や自治体の公式ページ）。公式サイトで確認できるものだけを反映します。</li>
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
-      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてがシアン＋白縁で光ります。複数押すと複数同時に表示でき、もう一度押すとその系統だけ消えます（詳細を閉じるか地図の空きを押すと全部消えます）。路線の「※」は端点が推定という意味です。系統行の「系統時刻表」は系統・地域別の時刻表で、特定できた系統だけ出ます。詳細欄の「駅ページ」「停留所ページ」「空港ページ」はその地点のページです。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix80</li>
+      <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてがシアン＋白縁で光ります。複数押すと複数同時に表示でき、もう一度押すとその系統だけ消えます（詳細を閉じるか地図の空きを押すと全部消えます）。路線の「※」は端点が推定という意味です。系統が10件以上ある停留所では一覧の上部に検索欄が出て、系統名・方面で絞り込めます。表示できていない系統がある場合があります（詳細にも注記が出ます）。系統行の「系統時刻表」は系統・地域別の時刻表で、特定できた系統だけ出ます。詳細欄の「駅ページ」「停留所ページ」「空港ページ」はその地点のページです。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
+      <li>現在のVer. fix81</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -391,12 +395,13 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
   <p>索道･ﾘﾌﾄ（ロープウェイ・ゴンドラ・スキー場リフト）の駅位置の一部は、OpenStreetMap contributors のデータ（ODbL）を加工して作成しています。駅名は公式駅名でない場合があります。</p>
   <p>停留所名ふりがなの一部は、鹿沼市リーバスGTFSデータ（CC BY 4.0）、越後交通オープンデータ「ながおかバスi」（CC BY 4.0）、備前市営バスオープンデータ（CC BY 4.0）を利用しています。停留所名の読み仮名の一部は、朝来市「アコバス（2025年4月1日予約型運行に移行）」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、ちばレインボーバス株式会社「ちばレインボーバス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、長崎県営バス「長崎県営バス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、中津市「樋山路鎌城線」「城井線」「大島伊福線」「山移北線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、成田市「成田市コミュニティバス」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、三条市「三条市循環バスぐるっとさん」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、静岡市「葵区中心市街地：医療・福祉施設路線」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、丹波篠山市「コミバスハートラン」のGTFSデータ（GTFSデータリポジトリ、CC BY 2.1 JP）を加工して作成しています。 停留所名の読み仮名の一部は、津山市「のるイコつやま」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。 停留所名の読み仮名の一部は、羽後交通株式会社「羽後交通（本荘地区）」のGTFSデータ（GTFSデータリポジトリ、CC BY 4.0）を加工して作成しています。</p>
   <p>バス停の系統・主要方面の一部は、北海道オープンデータプラットフォーム（HODA、CC BY 2.1 JP）、OTTOP GTFSオープンデータ（CC BY 4.0）、Bus-Visionオープンデータ（CC BY 4.0）、公共交通オープンデータセンター（ODPT、CC BY 4.0）、BODIK（CC BY 4.0）等の各事業者GTFSを加工して作成しています。停留所名の読みの一部は、デジタル庁アドレス・ベース・レジストリ町字マスター（PDL1.0）を加工して作成しています。停留所名の読みの一部は、厚生労働省「介護サービス情報公表システム」オープンデータおよび厚生労働省・WAM NET「障害福祉サービス等情報公表システム」オープンデータを加工して作成しています。停留所名の読みの一部は、日本郵便「郵便番号データ」を加工して作成しています。</p>
+  <p>バス停の系統・主要方面の一部は、十勝バス公式オープンデータを加工して作成しています（出典: 十勝バス）。</p>
   <p id="status">読み込み中…</p>
 </footer>
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix80"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix80").then(function(r){r.update();}).catch(function(){});});}</script>
+<script src="app.js?v=fix81"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix81").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>
