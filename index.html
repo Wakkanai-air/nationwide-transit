@@ -13,6 +13,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="全国交通検索">
+<!-- fix82軽量化: Leaflet CDNと地図タイルへの接続を先に張る -->
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
@@ -51,6 +54,7 @@ html[data-theme="dark"] #locate-status{color:#aaa}
 #operator-count{font-size:.75em;color:#555;font-weight:normal}
 #operators{list-style:none;padding:0;margin:8px 0}
 #operators li{padding:8px 4px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+#operators li.operator-section{font-weight:bold;padding:12px 4px 4px;border-bottom:2px solid #ccc}
 #operators .type{color:#666;font-size:.85em;margin-left:.5em}
 #operators .services{display:block;color:#666;font-size:.85em;margin-top:2px}
 footer{color:#666;font-size:.85em;margin-top:20px;line-height:1.6}
@@ -286,7 +290,7 @@ html[data-theme="dark"] .leaflet-control-zoom a{background:rgba(42,42,42,.78)!im
 .route-list{max-height:20dvh;overflow:auto;overscroll-behavior:contain;font-size:.86em;line-height:1.4}
 .route-row{display:flex;align-items:stretch;gap:6px;padding:1px 0;border-bottom:1px dashed rgba(127,127,127,.35)}
 .route-label{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;
-  cursor:pointer;padding:5px 2px;overflow-wrap:anywhere;min-height:36px}
+  cursor:pointer;padding:5px 2px 5px 12px;overflow-wrap:anywhere;min-height:36px}
 .route-label:active{background:rgba(234,179,8,.25)}
 .route-label:disabled{opacity:.6}
 .route-official{flex:none;align-self:center;font-size:.85em;white-space:nowrap;padding:6px 8px;
@@ -315,9 +319,15 @@ html[data-theme="dark"] .dir-chip{border-color:#555;background:rgba(160,160,160,
 #pin-detail{width:min(640px,calc(100% - 108px))}
 @media (max-width:560px){#spot-search{width:calc(100% - 110px)}}
 .kind-pill{gap:4px;padding:5px 6px}
-/* fix81: 系統検索欄と未収録注記 */
-.route-search{width:100%;box-sizing:border-box;margin:4px 0;padding:6px 8px;border:1px solid #bbb;border-radius:8px;background:transparent;color:inherit}
+/* fix82: 系統検索欄と未収録注記 */
+.route-search{width:100%;box-sizing:border-box;margin:4px 0;padding:6px 8px;border:1px solid #bbb;border-radius:8px;background:transparent;color:inherit;font:inherit}
 html[data-theme="dark"] .route-search{border-color:#555}
+/* fix82: .route-row{display:flex} はUA既定の[hidden]{display:none}に勝つため、
+   系統検索でhiddenにしても行が消えず「表示が変わらない」不具合になっていた。
+   hiddenを明示的に優先させる（選択解除行も同じ）。 */
+.route-row[hidden]{display:none}
+.route-empty{padding:6px 2px;opacity:.75}
+.route-empty[hidden]{display:none}
 .route-incomplete-note{font-size:.82em;opacity:.75}
 </style>
 <script>try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";var c=dark?"#121212":"#ffffff";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c;});}catch(e){}</script>
@@ -339,7 +349,7 @@ html[data-theme="dark"] .route-search{border-color:#555}
       <li>検索では旧字・異体字の違いを吸収します（例:「四条畷」でも「四條畷」でも両方出ます。澤⇔沢、邊⇔辺、嶋⇔島、龍⇔竜、ヶ⇔ケ、長音「ー」の有無なども同様です）。表示される名前は元のままです。</li>
       <li>ピンの位置は数m〜数十mずれている場合があるので注意してください。乗り場の正確な場所は事業者の公式ページで確認してください。</li>
       <li>バス停・駅・港・空港の詳細には、系統・路線・航路・就航先を1行にまとめて表示します。開いて系統などを押すと、止まる場所すべてがシアン＋白縁で光ります。複数押すと複数同時に表示でき、もう一度押すとその系統だけ消えます（詳細を閉じるか地図の空きを押すと全部消えます）。路線の「※」は端点が推定という意味です。系統が10件以上ある停留所では一覧の上部に検索欄が出て、系統名・方面で絞り込めます。表示できていない系統がある場合があります（詳細にも注記が出ます）。系統行の「系統時刻表」は系統・地域別の時刻表で、特定できた系統だけ出ます。詳細欄の「駅ページ」「停留所ページ」「空港ページ」はその地点のページです。鉄道の方面の端点と、一部の航路は推定表示です。系統・方面の元データは毎日の自動確認で、フィードや路線が消えていないかを確認し、消えたものは廃止候補として記録します（自動では削除しません）。</li>
-      <li>現在のVer. fix81</li>
+      <li>現在のVer. fix82</li>
     </ul>
   </details>
   <button id="theme-toggle" type="button">ダークモード</button>
@@ -400,8 +410,8 @@ html[data-theme="dark"] .route-search{border-color:#555}
 </footer>
 
 <button id="back-to-top-float" type="button" hidden>一番上へ戻る</button>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=fix81"></script>
-<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix81").then(function(r){r.update();}).catch(function(){});});}</script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="app.js?v=fix82"></script>
+<script>if("serviceWorker" in navigator){var __reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(__reloaded)return;__reloaded=true;location.reload();});addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=fix82").then(function(r){r.update();}).catch(function(){});});}</script>
 </body>
 </html>

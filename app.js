@@ -38,8 +38,20 @@ const VARIANT_PAIRS =
 const VARIANT_MAP = new Map();
 for (let i = 0; i < VARIANT_PAIRS.length; i += 2) VARIANT_MAP.set(VARIANT_PAIRS[i], VARIANT_PAIRS[i + 1]);
 const VARIANT_RE = new RegExp("[" + [...VARIANT_MAP.keys()].join("") + "]", "g");
+const NORMALIZE_FAST_RE = /^[ぁ-んァ-ヶー・\u3400-\u9fff\s]+$/;
+const NORMALIZE_SMALL_RE = /[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶゐゑヰヱ々〻ヽヾゝゞ]/;
 function normalizeJr(s) {
-  let t = String(s == null ? "" : s).normalize("NFKC").toLowerCase()
+  const raw = String(s == null ? "" : s);
+  // fix82軽量化: 漢字・かな・中黒・空白だけ（小書き・異体字・繰り返し記号なし）の
+  // 文字列はNFKC等を通しても「ー」除去と全角空白→半角以外変わらないので近道する。
+  // 索引212,359名・読み159,080件・セル名257,103件で従来結果と全件一致を確認済み。
+  if (NORMALIZE_FAST_RE.test(raw) && !NORMALIZE_SMALL_RE.test(raw) &&
+      !VARIANT_RE.test(raw)) {
+    VARIANT_RE.lastIndex = 0;
+    return raw.replace(/[ー　]/g, c => (c === "ー" ? "" : " "));
+  }
+  VARIANT_RE.lastIndex = 0;
+  let t = raw.normalize("NFKC").toLowerCase()
     .replace(/ジェイ・?アール/g, "jr")
     .replace(/じぇい・?あーる/g, "jr");
   t = t.replace(VARIANT_RE, c => VARIANT_MAP.get(c));
@@ -47,16 +59,118 @@ function normalizeJr(s) {
   for (let prev = ""; prev !== t; ) { prev = t; t = t.replace(/(.)[々〻ヽヾゝゞ]/g, "$1$1"); }
   return t.replace(/ー/g, "");
 }
-function passesAreaOperator(pref, detail) {
-  if (selectedPrefs.size && !selectedPrefs.has(pref)) return false;
-  if (selectedOperators.size) {
-    const ops = (detail || "").split("、").map(x => x.trim().replace(/ほか\d+社$/, ""));
-    if (!ops.some(o => selectedOperators.has(o))) return false;
+// 事業者表示文字列を事業者名の配列にする。
+// fix82: search-index.json の ops は「Aほか2社」の要約ではなく「A、B、C」と
+// 全事業者を並べる形式にする（生成側も要変更。表示は operatorDisplayText で
+// 従来どおり「Aほか2社」に戻す）。旧形式「Aほか2社」も読めるが、その場合は
+// 1番目しか分からないので旧来の判定になる。ピンの detail も「A、B、C」形式。
+// 同じ文字列は1回だけ解いて使い回す（スポット検索・ピン列挙は全件走査のため、
+// 候補ごとに split しない。索引側は辞書の事業者集合ごとに配列を共有する）。
+const operatorListCache = new Map();
+function parseOperatorList(detail) {
+  if (Array.isArray(detail)) return detail;
+  const key = detail || "";
+  let list = operatorListCache.get(key);
+  if (!list) {
+    list = [];
+    const seen = new Set();
+    for (const part of key.split("、")) {
+      const name = part.trim().replace(/ほか\d+社$/, "");
+      if (name && !seen.has(name)) { seen.add(name); list.push(name); }
+    }
+    if (operatorListCache.size < 20000) operatorListCache.set(key, list);
   }
-  return true;
+  return list;
+}
+function operatorDisplayText(detail) {
+  const list = parseOperatorList(detail);
+  return list.length
+    ? list[0] + (list.length > 1 ? "ほか" + (list.length - 1) + "社" : "") : "";
+}
+// ターミナル乗り入れ（manifest.terminal）と空港就航会社（airport-airlines.json）は
+// ピン detail / 検索索引の事業者集合に入っていないが、詳細表示
+// （collectOperators）では乗り入れ事業者として出す。絞り込みでも同じ集合で
+// 判定しないと、詳細に出る事業者で絞ったときにピンも検索候補も消える。
+// 判定条件は collectOperators と同一（バス停・名前完全一致・半径内／
+// 空港・名前か愛称を除いた名前）。
+// 全ピン・全候補の走査で重くならないよう、走査の前に「選択中の事業者が
+// 乗り入れているターミナル名・空港名」だけを前計算する（makeOperatorFilterContext）。
+// 走査中は事業者集合の照合＋名前の Map 参照1回で終わり、名前が当たった
+// ものだけ半径判定をする。選択が空なら前計算自体をしない。
+const TERMINAL_NAME_NORM_RE = /[Ａ-Ｚａ-ｚ０-９A-Z]/;
+function makeOperatorFilterContext(selected) {
+  if (!selected || !selected.size) return null;
+  const terminal = new Map(); // 停留所名（原文・正規化後）-> ターミナル
+  for (const t of terminalOperators || []) {
+    if (!(t.operators || []).some(op => selected.has(op))) continue;
+    for (const n of t.names || []) {
+      for (const key of new Set([n, normalizePlaceName(n, 1)])) {
+        if (!terminal.has(key)) terminal.set(key, []);
+        terminal.get(key).push(t);
+      }
+    }
+  }
+  const airports = new Set(); // 就航会社が選択中の空港名
+  for (const [name, airlines] of Object.entries(airportAirlines || {})) {
+    if ((airlines || []).some(op => selected.has(op))) airports.add(name);
+  }
+  return { selected, terminal, airports };
+}
+// detail（文字列か事業者名配列）＋ターミナル乗り入れ＋空港就航会社の
+// どれかに、選択中の事業者が含まれるか。地図ピンとスポット検索候補と
+// スポットランダムと事業者名検索（rank5）で共通に使う。
+// selectedOrContext は makeOperatorFilterContext の戻り値（走査用）か
+// 事業者名の Set（単発用。その場で前計算する）。空なら常に true。
+function hasSelectedOperator(detail, name, kind, lat, lng, selectedOrContext) {
+  const context = selectedOrContext instanceof Set
+    ? makeOperatorFilterContext(selectedOrContext) : selectedOrContext;
+  if (!context) return true;
+  for (const op of parseOperatorList(detail)) {
+    if (context.selected.has(op)) return true;
+  }
+  if (kind === 1 && name && context.terminal.size) {
+    let entries = context.terminal.get(name);
+    // normalizePlaceName が変えるのは全角英数字と英字の大小だけなので、
+    // それらを含む名前だけ正規化して引き直す（全件走査で正規化しないため）。
+    if (!entries && TERMINAL_NAME_NORM_RE.test(name)) {
+      entries = context.terminal.get(normalizePlaceName(name, 1));
+    }
+    if (entries && isFinite(lat) && isFinite(lng)) {
+      for (const t of entries) {
+        if (!isFinite(t.lat) || !isFinite(t.lng)) continue;
+        const dLat = (t.lat - lat) * 111000;
+        const dLng = (t.lng - lng) * 111000 * Math.cos(lat * Math.PI / 180);
+        const radius = t.radius_m || 300;
+        if (dLat * dLat + dLng * dLng <= radius * radius) return true;
+      }
+    }
+  }
+  if (kind === 3 && name && context.airports.size) {
+    if (context.airports.has(name) ||
+        context.airports.has(name.replace(/（.*）$/, ""))) return true;
+  }
+  return false;
+}
+function passesAreaOperator(pref, detail, name, kind, lat, lng, context) {
+  if (selectedPrefs.size && !selectedPrefs.has(pref)) return false;
+  return hasSelectedOperator(detail, name, kind, lat, lng,
+    context === undefined ? selectedOperators : context);
+}
+// ターミナル／就航会社データが後から届いたら、絞り込み済みの表示を判定し直す
+// （届く前に絞り込んでいた場合に、乗り入れ事業者のピン・候補が消えたままに
+// ならないため）。visiblePoints のキャッシュは perf.patch で Map 化される
+// ため、両方の形に対応する。
+function refreshOperatorFilterAfterDataLoad() {
+  if (!selectedOperators.size) return;
+  if (visiblePointsCache instanceof Map) visiblePointsCache.clear();
+  else visiblePointsCache = { key: "", points: null };
+  pinLayer.redraw();
+  if (spotIndex && typeof spotInput !== "undefined" && spotInput.value) {
+    renderSpots(spotInput.value);
+  }
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix81";
+const DATA_VERSION = "fix82";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -144,9 +258,20 @@ function cellFile(lat, lon) {
 }
 function loadCell(file) {
   if (!cellCache.has(file)) {
-    cellCache.set(file, fetch(dataUrl(file))
+    let p;
+    p = fetch(dataUrl(file))
       .then(r => (r.ok ? r.json() : null))
-      .catch(() => null));
+      .catch(() => null)
+      .then(cell => {
+        // fix82: 取得に失敗したセルをキャッシュに残すと、その範囲のピンが
+        // 再読み込みまで二度と出なくなる（初回現在地ジャンプ先で起きると
+        // 全ピン消滅に見える）。manifestで存在が分かっているファイルだけ、
+        // 次回のensureCellsで取り直せるよう外す。manifest未取得時の
+        // 推測ファイル名は404が正常な場合があるので残す。
+        if (!cell && manifest && cellCache.get(file) === p) cellCache.delete(file);
+        return cell;
+      });
+    cellCache.set(file, p);
   }
   return cellCache.get(file);
 }
@@ -169,12 +294,20 @@ let loadSeq = 0;
 async function ensureCells() {
   const seq = ++loadSeq;
   const files = cellsForBounds(map.getBounds().pad(0.25));
+  // fix82軽量化: 中心に近いセルから先に取りに行く（ブラウザの同時接続枠を
+  // 周辺セルに占有され、見ている中心のピンが後回しになるのを防ぐ）
+  const center = map.getCenter();
+  const cellDist = f => {
+    const [la, lo] = f.replace(".json", "").split("_").map(Number);
+    return (la + 0.5 - center.lat) ** 2 + (lo + 0.5 - center.lng) ** 2;
+  };
+  files.sort((a, b) => cellDist(a) - cellDist(b));
   document.getElementById("pin-count").textContent = "ピンを読み込み中…";
   // 日本全土表示では全セル（84ファイル・約28万件）の読み込みに時間がかかるため、
   // 全部そろうまで待たず、届いたセルから順に描く（バス等が消えたように見える対策）。
   let lastProgressive = 0;
   await Promise.all(files.map(file => loadCell(file).then(() => {
-    if (seq === loadSeq && Date.now() - lastProgressive > 600) {
+    if (seq === loadSeq && !document.hidden && Date.now() - lastProgressive > 600) {
       lastProgressive = Date.now();
       pinLayer.redraw();
     }
@@ -184,20 +317,31 @@ async function ensureCells() {
 }
 
 // 読み込み済みセルのうち、表示範囲内・表示種別のピンを列挙する
-let visiblePointsCache = { key: "", points: null };
+// fix82軽量化: 描画用の全画面範囲と、詳細・タップ判定用の小範囲が
+// 互いのキャッシュを消し合わないよう複数保持する（従来は1件だけだったため
+// 詳細を開くたび全画面ピンを再計算していた）。セルが増えたら全部捨てる。
+const visiblePointsCache = new Map();
+let visiblePointsCacheCells = -1;
+function loadedCellCount() {
+  let n = 0;
+  for (const p of cellCache.values()) if (p._cell) n++;
+  return n;
+}
 function visiblePoints(bounds, ignoreFilter) {
-  // 同じ範囲・同じ条件の再計算を避ける（描画とタップ判定で繰り返し呼ばれるため）
-  let loadedCells = 0;
-  for (const p of cellCache.values()) if (p._cell) loadedCells++;
+  const loadedCells = loadedCellCount();
+  if (loadedCells !== visiblePointsCacheCells) {
+    visiblePointsCache.clear();
+    visiblePointsCacheCells = loadedCells;
+  }
   const cacheKey = [bounds.getSouth().toFixed(5), bounds.getNorth().toFixed(5),
     bounds.getWest().toFixed(5), bounds.getEast().toFixed(5),
     enabledKinds.join(""), ignoreFilter ? 1 : 0,
-    [...selectedPrefs].join(","), [...selectedOperators].join(","),
-    loadedCells].join("|");
-  if (visiblePointsCache.key === cacheKey && visiblePointsCache.points) {
-    return visiblePointsCache.points;
-  }
+    [...selectedPrefs].join(","), [...selectedOperators].join(",")].join("|");
+  const cached = visiblePointsCache.get(cacheKey);
+  if (cached) return cached;
   const out = [];
+  const operatorContext = ignoreFilter
+    ? null : makeOperatorFilterContext(selectedOperators);
   const files = cellsForBounds(bounds);
   for (const f of files) {
     const p = cellCache.get(f);
@@ -209,11 +353,14 @@ function visiblePoints(bounds, ignoreFilter) {
       if (lat < bounds.getSouth() || lat > bounds.getNorth() ||
           lng < bounds.getWest() || lng > bounds.getEast()) continue;
       const pref = pt.length > 5 ? pt[5] : -1;
-      if (!ignoreFilter && !passesAreaOperator(pref, cell.details[pt[4]])) continue;
+      if (!ignoreFilter && !passesAreaOperator(pref, cell.details[pt[4]], cell.names[pt[3]], pt[2], lat, lng, operatorContext)) continue;
       out.push({ lat, lng, kind: pt[2], name: cell.names[pt[3]], detail: cell.details[pt[4]], pref, approx: pt.length > 6 && pt[6] === 1 });
     }
   }
-  visiblePointsCache = { key: cacheKey, points: out };
+  if (visiblePointsCache.size >= 10) {
+    visiblePointsCache.delete(visiblePointsCache.keys().next().value);
+  }
+  visiblePointsCache.set(cacheKey, out);
   return out;
 }
 // fetch結果を同期的に引けるよう、解決時にセル本体をPromiseへ付けておく
@@ -230,21 +377,85 @@ const PinLayer = L.Layer.extend({
     this._map = m;
     this._canvas = L.DomUtil.create("canvas", "pin-canvas leaflet-zoom-animated");
     m.getPanes().overlayPane.appendChild(this._canvas);
-    m.on("moveend zoomend resize", this.redraw, this);
+    m.on("moveend zoomend resize viewreset", this.redraw, this);
     m.on("zoomstart", this._hide, this);
+    m.on("zoom", this._noteZoom, this);
     this.redraw();
   },
   onRemove(m) {
     L.DomUtil.remove(this._canvas);
-    m.off("moveend zoomend resize", this.redraw, this);
+    m.off("moveend zoomend resize viewreset", this.redraw, this);
     m.off("zoomstart", this._hide, this);
+    m.off("zoom", this._noteZoom, this);
+    clearTimeout(this._retryTimer);
+    this._retryTimer = null;
   },
-  _hide() { this._canvas.style.opacity = "0"; },
+  _noteZoom() { this._lastZoomAt = Date.now(); },
+  _hide() {
+    this._canvas.style.opacity = "0";
+    // fix82: zoomendが来ないまま隠れっぱなしにならないよう見張る
+    this._retryCount = 0;
+    this._scheduleRetry();
+  },
   redraw() {
+    this._retryCount = 0;
+    this._queueDraw();
+    this._scheduleRetry();
+  },
+  _queueDraw() {
     // moveend/zoomend/ensureCells/showDetailからの重複描画をrAFで1回に合流（性能改善・データ不変）
     if (this._redrawQueued) return;
     this._redrawQueued = true;
-    requestAnimationFrame(() => { this._redrawQueued = false; this._draw(); });
+    requestAnimationFrame(() => {
+      this._redrawQueued = false;
+      try {
+        this._draw();
+        this._drawFailed = false;
+        this._drawnCellStamp = this._cellStamp();
+      }
+      catch (e) {
+        if (!this._drawFailed) console.error(e);
+        this._drawFailed = true;
+        this._scheduleRetry();
+      }
+    });
+  },
+  // fix82: 「ピンが全部消えたまま戻らない」対策の見張り。表示範囲の
+  // セルがまだ届いていない／zoomstartで隠れたまま／描画で例外が出た、
+  // のどれかなら少し待って描き直す。ensureCellsの途中描画の間引き
+  // （600ms）で本命セルの到着が捨てられ、隣セルの取得停滞で最終描画も
+  // 来ない場合でも、届いた分はここで出る（初回現在地ジャンプで顕在化）。
+  // ズーム中（アニメーション・ピンチ継続中）は描かずに先送りする。
+  // 回数上限があるのでセル取得が完全に止まっても無限には回らない
+  // （次の地図操作・現在地ボタン等のredrawで見張りは再開する）。
+  _cellStamp() {
+    // 読み込み済みセル数。描いた後にセルが届いたら値が変わる
+    let n = 0;
+    for (const p of cellCache.values()) if (p._cell) n++;
+    return n;
+  },
+  _scheduleRetry() {
+    if (this._retryTimer || !this._map) return;
+    this._retryTimer = setTimeout(() => {
+      this._retryTimer = null;
+      if (!this._map || !this._canvas) return;
+      const pending = cellsForBounds(this._map.getBounds()).some(file => {
+        const p = cellCache.get(file);
+        return p && p._cell === undefined;
+      });
+      const hidden = this._canvas.style.opacity === "0";
+      // 描いた後に届いたセルがある場合も描き直す（pendingが解消した
+      // 時点では「もう待つものが無い」ように見えるため、数で比べる）
+      const arrived = this._cellStamp() !== this._drawnCellStamp;
+      if (!pending && !hidden && !arrived && !this._drawFailed) {
+        this._retryCount = 0; return;
+      }
+      if ((this._retryCount = (this._retryCount || 0) + 1) > 12) return;
+      const zooming = this._map._animatingZoom ||
+        (hidden && Date.now() - (this._lastZoomAt || 0) < 700);
+      if (!zooming) this._queueDraw();
+      this._scheduleRetry();
+    }, 800);
   },
   _draw() {
     const m = this._map;
@@ -259,81 +470,104 @@ const PinLayer = L.Layer.extend({
     this._canvas.style.opacity = "1";
     L.DomUtil.setPosition(this._canvas, m.containerPointToLayerPoint([0, 0]));
     const ctx = this._canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, size.x, size.y);
-
     const bounds = m.getBounds();
-    const points = visiblePoints(bounds);
     const zoom = m.getZoom();
     const radius = zoom <= 6 ? 1.2 : zoom <= 9 ? 2 : zoom <= 12 ? 3 : 4.5;
-    // 日本全土表示では表示範囲のピンが約28万件（うちバス停約27万件）。
-    // fix44では画面格子で間引いたため迫力が減った。fix45では間引かず
-    // 全点を ImageData へ直接ピクセル描画する（arc/fillRectを28万回呼ぶより
-    // 桁違いに速く、オレンジの量そのままで固まらない）。投影も
-    // latLngToContainerPoint の代わりにメルカトル式を直接計算する。
-    let drawn = 0;
-    const thin = false;
-    if (points.length > 8000) {
-      const img = ctx.createImageData(cw, ch);
-      const data = img.data;
-      const scale = 256 * Math.pow(2, zoom);
-      const center = m.getCenter();
-      const cx = (center.lng + 180) / 360 * scale;
-      const sinC = Math.sin(center.lat * Math.PI / 180);
-      const cy = (0.5 - Math.log((1 + sinC) / (1 - sinC)) / (4 * Math.PI)) * scale;
-      const ox = size.x / 2 - cx, oy = size.y / 2 - cy;
-      const rgb = KIND_COLORS.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
-      const r = Math.max(1, Math.round(radius * dpr));
-      // 種別順に描き、鉄道・港・空港がバス停の上に残るようにする
-      for (const kind of [1, 0, 2, 3, 4]) {
-        const [cr, cg, cb] = rgb[kind];
-        for (const p of points) {
-          if (p.kind !== kind) continue;
-          const x = Math.round(((p.lng + 180) / 360 * scale + ox) * dpr);
-          const sinP = Math.sin(p.lat * Math.PI / 180);
-          const y = Math.round((((0.5 - Math.log((1 + sinP) / (1 - sinP)) / (4 * Math.PI)) * scale) + oy) * dpr);
-          if (x < -r || y < -r || x >= cw + r || y >= ch + r) continue;
-          drawn++;
-          // fix63: 索道･ﾘﾌﾄ・港・空港も他種別と同じ大きさに戻す（描画順で最前面は維持）
-          const rr = r;
-          for (let dy = -rr; dy <= rr; dy++) {
-            const yy = y + dy;
-            if (yy < 0 || yy >= ch) continue;
-            const row = yy * cw;
-            for (let dx = -rr; dx <= rr; dx++) {
-              const dd = dx * dx + dy * dy;
-              if (dd > rr * rr + rr) continue;
-              const xx = x + dx;
-              if (xx < 0 || xx >= cw) continue;
-              const i = (row + xx) * 4;
-              data[i] = cr; data[i + 1] = cg; data[i + 2] = cb; data[i + 3] = kind === 1 ? 217 : 255;
+    // fix82軽量化: ピン本体は別canvas（base）に描いて保持し、選択輪・系統
+    // ハイライトだけの再描画（詳細を開く／系統を押す）ではbaseを貼るだけにする。
+    // 全土表示で約28万点を毎回描き直すのが「押すたび固まる」主因だった。
+    // baseを作り直すのは表示範囲・種別・絞り込み・読み込み済みセルが変わったときだけ。
+    const baseCenter = m.getCenter();
+    const baseKey = [baseCenter.lat.toFixed(6), baseCenter.lng.toFixed(6), zoom, cw, ch,
+      enabledKinds.join(""), [...selectedPrefs].join(","),
+      [...selectedOperators].join(","), loadedCellCount()].join("|");
+    if (this._baseKey !== baseKey || !this._baseCanvas) {
+      this._baseKey = baseKey;
+      if (!this._baseCanvas) this._baseCanvas = document.createElement("canvas");
+      if (this._baseCanvas.width !== cw) this._baseCanvas.width = cw;
+      if (this._baseCanvas.height !== ch) this._baseCanvas.height = ch;
+      const bctx = this._baseCanvas.getContext("2d");
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bctx.clearRect(0, 0, size.x, size.y);
+      const points = visiblePoints(bounds);
+      this._basePointCount = points.length;
+      // 日本全土表示では表示範囲のピンが約28万件（うちバス停約27万件）。
+      // 間引かず全点を ImageData へ直接ピクセル描画する（密度は従来どおり）。
+      // fix82: 1ピクセルをUint32で1回書き、ImageDataも使い回してGCを減らす。
+      if (points.length > 8000) {
+        if (!this._img || this._img.width !== cw || this._img.height !== ch) {
+          this._img = bctx.createImageData(cw, ch);
+          this._img32 = new Uint32Array(this._img.data.buffer);
+        }
+        const data = this._img.data;
+        const data32 = this._img32;
+        data32.fill(0);
+        const scale = 256 * Math.pow(2, zoom);
+        const center = m.getCenter();
+        const cx = (center.lng + 180) / 360 * scale;
+        const sinC = Math.sin(center.lat * Math.PI / 180);
+        const cy = (0.5 - Math.log((1 + sinC) / (1 - sinC)) / (4 * Math.PI)) * scale;
+        const ox = size.x / 2 - cx, oy = size.y / 2 - cy;
+        const rgb = KIND_COLORS.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+        // Uint32のバイト順は環境依存。リトルエンディアンならABGR、違えば従来の4バイト書き。
+        const littleEndian = new Uint32Array(new Uint8Array([1, 0, 0, 0]).buffer)[0] === 1;
+        const r = Math.max(1, Math.round(radius * dpr));
+        // 種別順に描き、鉄道・港・空港がバス停の上に残るようにする
+        for (const kind of [1, 0, 2, 3, 4]) {
+          const [cr, cg, cb] = rgb[kind];
+          const alpha = kind === 1 ? 217 : 255;
+          const color32 = ((alpha << 24) | (cb << 16) | (cg << 8) | cr) >>> 0;
+          for (const p of points) {
+            if (p.kind !== kind) continue;
+            const x = Math.round(((p.lng + 180) / 360 * scale + ox) * dpr);
+            const sinP = Math.sin(p.lat * Math.PI / 180);
+            const y = Math.round((((0.5 - Math.log((1 + sinP) / (1 - sinP)) / (4 * Math.PI)) * scale) + oy) * dpr);
+            if (x < -r || y < -r || x >= cw + r || y >= ch + r) continue;
+            const interior = x >= r && y >= r && x < cw - r && y < ch - r;
+            for (let dy = -r; dy <= r; dy++) {
+              const yy = y + dy;
+              if (!interior && (yy < 0 || yy >= ch)) continue;
+              const row = yy * cw;
+              for (let dx = -r; dx <= r; dx++) {
+                if (dx * dx + dy * dy > r * r + r) continue;
+                const xx = x + dx;
+                if (!interior && (xx < 0 || xx >= cw)) continue;
+                if (littleEndian) {
+                  data32[row + xx] = color32;
+                } else {
+                  const i = (row + xx) * 4;
+                  data[i] = cr; data[i + 1] = cg; data[i + 2] = cb; data[i + 3] = alpha;
+                }
+              }
             }
           }
         }
-      }
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.putImageData(img, 0, 0);
-      ctx.restore();
-    } else {
-      ctx.globalAlpha = 0.85;
-      for (const kind of [1, 0, 2, 3, 4]) {
-        // fix63: 全種別同じ半径に戻す（描画順で索道･ﾘﾌﾄが最前面）
-        const kr = radius;
-        ctx.fillStyle = KIND_COLORS[kind];
-        ctx.beginPath();
-        for (const p of points) {
-          if (p.kind !== kind) continue;
-          const cp = m.latLngToContainerPoint([p.lat, p.lng]);
-          ctx.moveTo(cp.x + kr, cp.y);
-          ctx.arc(cp.x, cp.y, kr, 0, Math.PI * 2);
-          drawn++;
+        bctx.save();
+        bctx.setTransform(1, 0, 0, 1, 0, 0);
+        bctx.putImageData(this._img, 0, 0);
+        bctx.restore();
+      } else {
+        bctx.globalAlpha = 0.85;
+        for (const kind of [1, 0, 2, 3, 4]) {
+          const kr = radius;
+          bctx.fillStyle = KIND_COLORS[kind];
+          bctx.beginPath();
+          for (const p of points) {
+            if (p.kind !== kind) continue;
+            const cp = m.latLngToContainerPoint([p.lat, p.lng]);
+            bctx.moveTo(cp.x + kr, cp.y);
+            bctx.arc(cp.x, cp.y, kr, 0, Math.PI * 2);
+          }
+          bctx.globalAlpha = kind === 1 ? 0.85 : 1;
+          bctx.fill();
         }
-        ctx.globalAlpha = kind === 1 ? 0.85 : 1;
-        ctx.fill();
+        bctx.globalAlpha = 1;
       }
     }
-    ctx.globalAlpha = 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(this._baseCanvas, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (selected) {
       const cp = m.latLngToContainerPoint([selected.lat, selected.lng]);
       ctx.beginPath();
@@ -368,11 +602,7 @@ const PinLayer = L.Layer.extend({
     }
     const total = manifest ? manifest.total.toLocaleString() : "304,880";
     document.getElementById("pin-count").textContent =
-      "表示範囲のピン " + points.length.toLocaleString() + "件 / 全国" + total + "件" +
-      (thin && drawn < points.length
-        ? "（多すぎるため画面上は間引き表示中: " + drawn.toLocaleString() +
-          "点。地図を拡大すると全部表示されます）"
-        : "");
+      "表示範囲のピン " + (this._basePointCount || 0).toLocaleString() + "件 / 全国" + total + "件";
   },
 });
 // ---- 系統・路線ハイライト（止まる場所すべてを光らせる） ----
@@ -403,6 +633,10 @@ function syncRouteSelection() {
   });
   document.querySelectorAll(".route-clear").forEach(btn => {
     btn.hidden = highlightGroups.size === 0;
+  });
+  // fix82: ボタンだけ隠すと空の行（罫線）が残るので行ごと隠す
+  document.querySelectorAll(".route-clear-row").forEach(row => {
+    row.hidden = highlightGroups.size === 0;
   });
 }
 function toggleHighlight(key, label, points) {
@@ -447,7 +681,7 @@ let terminalOperators = []; // [{names:[], lat,lng,radius_m, operators:[]}]
 let placeReadings = null; // 地点名 -> 読み、または地点名 -> [[緯度*10000,経度*10000,読み],...]
 let placeReadingsPromise = null;
 function decodePlaceReadings(d) {
-  // fix81軽量化: v2形式 {names:"名前\n…", readings:[読み], e:[件数,緯度,経度,読み番号,…]}
+  // fix82軽量化: v2形式 {names:"名前\n…", readings:[読み], e:[件数,緯度,経度,読み番号,…]}
   if (!d || d.v !== 2) return d || {};
   const names = d.names.split("\n"), out = {};
   let i = 0;
@@ -482,18 +716,38 @@ function normalizeKanaQuery(s) {
   return kanaToHira(normalizeJr(s)).replace(/[\s・（）()\[\]「」『』\-]/g, "");
 }
 let readingsByName = null; // 地点名 -> [正規化した読み]
+let readingsBuildDone = false;
 function buildReadingsByName() {
   if (readingsByName || !placeReadings) return readingsByName;
+  // fix82軽量化: 全166,074名の正規化を一気にやると1秒級固まるため、
+  // 8,000件ずつ分割して進め、終わったらかな検索を描き直す。
+  // 途中でも構築済み分は検索に使える（不足分は完了時の再描画で出る）。
   readingsByName = new Map();
-  for (const [name, v] of Object.entries(placeReadings)) {
-    const set = new Set();
-    if (typeof v === "string") set.add(normalizeKanaQuery(v));
-    else for (const item of v) {
-      const r = typeof item === "string" ? item : item[2];
-      if (r) set.add(normalizeKanaQuery(r));
+  const entries = Object.entries(placeReadings);
+  let i = 0;
+  const step = () => {
+    const end = Math.min(entries.length, i + 8000);
+    for (; i < end; i++) {
+      const [name, v] = entries[i];
+      const set = new Set();
+      if (typeof v === "string") set.add(normalizeKanaQuery(v));
+      else for (const item of v) {
+        const r = typeof item === "string" ? item : item[2];
+        if (r) set.add(normalizeKanaQuery(r));
+      }
+      if (set.size) readingsByName.set(name, [...set]);
     }
-    if (set.size) readingsByName.set(name, [...set]);
-  }
+    if (i < entries.length) {
+      setTimeout(step, 0);
+    } else {
+      readingsBuildDone = true;
+      if (spotIndex && typeof spotInput !== "undefined" && spotInput.value &&
+          /^[ぁ-んァ-ヶー\s]+$/.test(spotInput.value.trim())) {
+        renderSpots(spotInput.value);
+      }
+    }
+  };
+  step();
   return readingsByName;
 }
 // 読みが名称にない要素（JR・駅等）を含む場合は出さない。
@@ -565,6 +819,84 @@ function operatorYomiSpan(op) {
   span.className = "operator-yomi";
   span.textContent = "（" + halfWidth(op.yomi) + "）";
   return span;
+}
+
+// ---- 事業者の並び順（fix82）: A→Z のあと読みのあ→ん ----
+// ファイル順・追加順に依存しないよう読み込み時に必ず並び替える。
+// 読みソートキーはかなのみ（ローマ字キー禁止）。英字始まりは A→Z 区画で
+// 英字表記順（yomi は表示・検索用で並びには使わない）。
+// かな区画: 濁点・半濁点は清音と同位置で清<濁<半濁、小書きは大書きと
+// 同位置で小書きが先、長音ーは直前の母音（お行は「う」）と同位置で後、
+// ゐ=い・ゑ=え・を=お（同位置、後順位）、ん は最後。
+// 読みが無い非英字事業者は末尾「その他」区画（名前順）。新規追加分も
+// yomi を付ければ自動で50音位置に入る。
+const OPERATOR_GOJUON = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
+const OPERATOR_DAKU = {が:"か",ぎ:"き",ぐ:"く",げ:"け",ご:"こ",ざ:"さ",じ:"し",ず:"す",ぜ:"せ",ぞ:"そ",だ:"た",ぢ:"ち",づ:"つ",で:"て",ど:"と",ば:"は",び:"ひ",ぶ:"ふ",べ:"へ",ぼ:"ほ"};
+const OPERATOR_HANDAKU = {ぱ:"は",ぴ:"ひ",ぷ:"ふ",ぺ:"へ",ぽ:"ほ"};
+const OPERATOR_SMALL = {ぁ:"あ",ぃ:"い",ぅ:"う",ぇ:"え",ぉ:"お",っ:"つ",ゃ:"や",ゅ:"ゆ",ょ:"よ",ゎ:"わ",ゖ:"け"};
+const OPERATOR_VOWEL = {};
+for (const [row, v] of [["あかさたなはまやらわ","あ"],["いきしちにひみり","い"],
+    ["うくすつぬふむゆる","う"],["えけせてねへめれ","え"],["おこそとのほもよろを","う"]])
+  for (const c of row) OPERATOR_VOWEL[c] = v;
+function operatorKanaKey(yomi) {
+  const prim = [], sec = [];
+  let prev = null;
+  for (const c of kanaToHira(String(yomi || "")).replace(/ヶ/g, "け").replace(/ヵ/g, "か").replace(/ヴ/g, "ぶ")) {
+    if (c === "ー") { prim.push(OPERATOR_GOJUON.indexOf(OPERATOR_VOWEL[prev] || "あ")); sec.push([0, 1, 1]); continue; }
+    let base = null;
+    if (c === "ゐ") base = "い";
+    else if (c === "ゑ") base = "え";
+    else if (OPERATOR_DAKU[c]) base = OPERATOR_DAKU[c];
+    else if (OPERATOR_HANDAKU[c]) base = OPERATOR_HANDAKU[c];
+    else if (OPERATOR_SMALL[c]) base = OPERATOR_SMALL[c];
+    else if (OPERATOR_GOJUON.includes(c)) base = c;
+    else continue;
+    prim.push(OPERATOR_GOJUON.indexOf(base));
+    sec.push([OPERATOR_DAKU[c] ? 1 : OPERATOR_HANDAKU[c] ? 2 : 0, OPERATOR_SMALL[c] ? 0 : 1, 0]);
+    prev = base;
+  }
+  return [prim, sec];
+}
+function operatorIsLatin(name) {
+  const n = String(name || "").normalize("NFKC");
+  return /^[A-Za-z]/.test(n);
+}
+function operatorSortKey(op) {
+  if (operatorIsLatin(op.name))
+    return [0, op.name.normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g, ""), null];
+  const yomi = op.yomi || op.sortYomi || "";
+  if (yomi) { const [p, s] = operatorKanaKey(yomi); return [1, p, s]; }
+  return [2, null, null];
+}
+function compareOperators(a, b) {
+  const ka = a._sortKey || (a._sortKey = operatorSortKey(a));
+  const kb = b._sortKey || (b._sortKey = operatorSortKey(b));
+  if (ka[0] !== kb[0]) return ka[0] - kb[0];
+  if (ka[0] === 0) return ka[1] < kb[1] ? -1 : ka[1] > kb[1] ? 1
+    : (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  if (ka[0] === 2) return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+  for (let i = 0; i < Math.max(ka[1].length, kb[1].length); i++) {
+    const d = (ka[1][i] == null ? -1 : ka[1][i]) - (kb[1][i] == null ? -1 : kb[1][i]);
+    if (d) return d;
+  }
+  for (let i = 0; i < Math.max(ka[2].length, kb[2].length); i++) {
+    const x = ka[2][i] || [0, 0, 0], y = kb[2][i] || [0, 0, 0];
+    for (let j = 0; j < 3; j++) if (x[j] !== y[j]) return x[j] - y[j];
+  }
+  return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+}
+const OPERATOR_ROWS = [["あ行","あいうえお"],["か行","かきくけこ"],["さ行","さしすせそ"],
+  ["た行","たちつてと"],["な行","なにぬねの"],["は行","はひふへほ"],["ま行","まみむめも"],
+  ["や行","やゆよ"],["ら行","らりるれろ"],["わ行","わをん"]];
+function operatorSection(op) {
+  if (operatorIsLatin(op.name)) return op.name.normalize("NFKC")[0].toUpperCase();
+  const yomi = op.yomi || op.sortYomi || "";
+  if (!yomi) return "その他";
+  const [prim] = operatorKanaKey(yomi);
+  if (!prim.length) return "その他";
+  const first = OPERATOR_GOJUON[prim[0]];
+  for (const [label, chars] of OPERATOR_ROWS) if (chars.includes(first)) return label;
+  return "その他";
 }
 let stationLines = null; // 駅名 -> [[緯度*10000,経度*10000,"運営会社|路線名"],...]（国土数値情報N02）
 let stationLinesPromise = null;
@@ -640,7 +972,7 @@ let stationUrlsPromise = null;
 let busUrls = null;
 let busUrlsPromise = null;
 function decodeBusUrls(d) {
-  // fix81軽量化: v2形式 {names:"停留所名\n…", ops:[事業者], prefs:[URL前半], e:[事業者番号,前半番号,URL後半,…], extraLinks}
+  // fix82軽量化: v2形式 {names:"停留所名\n…", ops:[事業者], prefs:[URL前半], e:[事業者番号,前半番号,URL後半,…], extraLinks}
   if (!d || d.v !== 2) return d || { busUrls: {} };
   const names = d.names.split("\n"), dict = {};
   for (let i = 0; i < names.length; i++) {
@@ -680,7 +1012,7 @@ function loadStationUrls() {
   }
   return stationUrlsPromise;
 }
-const coordIndexCache = new WeakMap(); // fix81軽量化: 辞書ごとの座標索引を1回だけ作る（従来は呼ぶたび全件走査）
+const coordIndexCache = new WeakMap(); // fix82軽量化: 辞書ごとの座標索引を1回だけ作る（従来は呼ぶたび全件走査）
 function coordIndexFor(dict) {
   if (!coordIndexCache.has(dict)) coordIndexCache.set(dict, buildCoordIndex(dict));
   return coordIndexCache.get(dict);
@@ -754,7 +1086,7 @@ function findOperator(name) {
 let busDirections = null;
 let busDirectionsPromise = null;
 function decodeBusDirections(d) {
-  // fix81軽量化: v2形式 {labels, operators, dests, stopNames:"停留所名\n…", e:[件数,緯度,経度,事業者番号,系統数,表示番号,方面先番号,…]}
+  // fix82軽量化: v2形式 {labels, operators, dests, stopNames:"停留所名\n…", e:[件数,緯度,経度,事業者番号,系統数,表示番号,方面先番号,…]}
   if (!d || d.v !== 2) return d;
   const names = d.stopNames.split("\n"), stops = {};
   let i = 0;
@@ -809,11 +1141,26 @@ function collectBusDirections(p, parts) {
 // 行を押すと止まる場所すべてをハイライトし、公式ページがある行は
 // 「系統時刻表」リンクを別に付ける（方面先ピンへの移動はしない）。
 const routeBoxOpen = new Set(); // 詳細の再描画で開閉状態を失わない
+// fix82: 系統検索の入力も詳細の再描画（系統データ到着時など）で失わない。
+// ピンごとに分け、別の停留所へ移ったら引き継がない。
+const routeSearchState = new Map(); // "系統|停留所名|緯度|経度" -> {value, caret, at}
+function routeSearchKey(title) {
+  return title + "|" + (selected
+    ? selected.name + "|" + selected.lat + "|" + selected.lng : "");
+}
+// fix82: 系統検索専用の正規化。表示名・検索語の両方に同じものを掛ける。
+// 全角英数・旧字等（normalizeSpot）に加え、カタカナ⇔ひらがなと
+// 空白・中黒・括弧・ハイフン等の有無を吸収する（例:「くれあらいん」で
+// 「クレアライン」、「63-3」と「633」、「広島 駅」の空白区切りに対応）。
+function routeSearchNorm(text) {
+  return kanaToHira(normalizeSpot(text))
+    .replace(/[\s・（）()\[\]「」『』\-~〜:：/／]/g, "");
+}
 // fix65: 系統・方面の行を短くする（元の全文はtitleに残す）
 function shortRouteLabel(label) {
   return (label || "")
-    .replace(/方面）/g, "）")
-    .replace(/方面$/g, "")
+    .replace(/方面）/g, "行）")
+    .replace(/方面$/g, "行")
     .replace(/（経由違い(\d+)）/g, "（経由$1）")
     .replace(/\s+/g, " ")
     .trim();
@@ -822,16 +1169,6 @@ function renderRouteBox(el, title, rows) {
   if (!rows.length) return;
   const details = document.createElement("details");
   details.className = "route-box";
-  if (routeBoxOpen.has(title)) details.open = true;
-  details.addEventListener("toggle", () => {
-    if (details.open) {
-      routeBoxOpen.add(title);
-      if (title === "系統" && !busRoutes && selected) {
-        const cur = selected;
-        loadBusRoutes().then(() => { if (selected === cur) showDetail(cur); });
-      }
-    } else routeBoxOpen.delete(title);
-  });
   const summary = document.createElement("summary");
   summary.dataset.routeTitle = title;
   summary.dataset.routeCount = rows.length;
@@ -839,90 +1176,159 @@ function renderRouteBox(el, title, rows) {
   details.appendChild(summary);
   const list = document.createElement("div");
   list.className = "route-list";
-  // fix81: 系統・路線が10件以上ある停留所（広島バスセンター等は100件超）は
-  // 一覧上部に検索欄を出して系統名・方面で絞り込めるようにする。
-  // 9件以下では出さず画面を圧迫しない。選択済み行は絞り込み中も残して解除できる。
-  let routeSearchInput = null;
-  if (rows.length >= 10) {
-    routeSearchInput = document.createElement("input");
-    routeSearchInput.type = "search";
-    routeSearchInput.className = "route-search";
-    routeSearchInput.placeholder = title + "を検索（系統名・方面）";
-    routeSearchInput.setAttribute("aria-label", title + "検索");
-    list.appendChild(routeSearchInput);
-  }
-  const clearRow = document.createElement("div");
-  clearRow.className = "route-row";
-  const clearBtn = document.createElement("button");
-  clearBtn.type = "button";
-  clearBtn.className = "route-clear";
-  clearBtn.textContent = "選択解除";
-  clearBtn.hidden = highlightGroups.size === 0;
-  clearBtn.addEventListener("click", () => clearHighlight());
-  clearRow.appendChild(clearBtn);
-  list.appendChild(clearRow);
-  for (const row of rows) {
-    const line = document.createElement("div");
-    line.className = "route-row";
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "route-label";
-    btn.textContent = halfWidth(shortRouteLabel(row.label));
-    btn.title = halfWidth(row.label);
-    const hlKey = title + "|" + row.label;
-    btn.dataset.hlKey = hlKey;
-    btn.setAttribute("aria-pressed", highlightGroups.has(hlKey) ? "true" : "false");
-    if (highlightGroups.has(hlKey)) {
-      btn.classList.add("route-selected");
-      btn.style.setProperty("--hl", highlightGroups.get(hlKey).color);
-    }
-    btn.addEventListener("click", async () => {
-      // fix80: 押すたびに追加／解除（複数選択）。一覧は開いたままにして続けて選べる。
-      if (highlightGroups.has(hlKey)) { toggleHighlight(hlKey, row.label, []); return; }
-      btn.disabled = true;
-      try {
-        if (row.ensure) await row.ensure();
-        const pts = typeof row.points === "function" ? row.points() : row.points;
-        if (pts && pts.length) {
-          toggleHighlight(hlKey, row.label, pts);
-        } else if (!btn.textContent.includes("取得不可")) {
-          btn.textContent = halfWidth(shortRouteLabel(row.label)) + "（取得不可）";
-        }
-      } finally { btn.disabled = false; }
-    });
-    line.appendChild(btn);
-    if (row.url) {
-      const a = document.createElement("a");
-      a.href = row.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.className = "route-official";
-      a.textContent = row.urlLabel || "系統時刻表";
-      line.appendChild(a);
-    }
-    // fix64: 系統専用の系統時刻表が特定できた行だけリンクを出す。
-    // 事業者トップ等へのフォールバックは「系統時刻表」と名乗らないため出さない。
-    line.dataset.label = row.label;
-    list.appendChild(line);
-  }
-  if (routeSearchInput) {
-    const applyFilter = () => {
-      const q = normalizeSpot(routeSearchInput.value || "");
-      let shown = 0;
-      for (const line of list.querySelectorAll(".route-row[data-label]")) {
-        const selectedRow = !!line.querySelector(".route-selected");
-        const hit = !q || normalizeSpot(line.dataset.label).includes(q) ||
-          kanaToHira(line.dataset.label).includes(kanaToHira(routeSearchInput.value || ""));
-        line.hidden = !(hit || selectedRow);
-        if (!line.hidden) shown++;
-      }
-      summary.dataset.filterNote = q ? "（" + shown + "件表示）" : "";
-      syncRouteSelection();
-    };
-    routeSearchInput.addEventListener("input", applyFilter);
-    routeSearchInput.addEventListener("click", ev => ev.stopPropagation());
-  }
   details.appendChild(list);
+  // fix82軽量化: 行DOM（多い停留所では100件超）は箱を開いたときに初めて作る。
+  // 閉じたままの詳細表示・再描画で毎回全行を作るのをやめる。
+  // 開閉状態・系統検索（10件以上）・複数選択・選択解除の挙動は従来どおり。
+  let built = false;
+  const buildList = () => {
+    if (built) return;
+    built = true;
+    // fix82: 系統・路線が10件以上ある停留所（広島バスセンター等は100件超）は
+    // 一覧上部に検索欄を出して系統名・方面で絞り込めるようにする。
+    // 9件以下では出さず画面を圧迫しない。選択済み行は絞り込み中も残して解除できる。
+    let routeSearchInput = null;
+    if (rows.length >= 10) {
+      routeSearchInput = document.createElement("input");
+      routeSearchInput.type = "search";
+      routeSearchInput.className = "route-search";
+      routeSearchInput.placeholder = title + "を検索（系統名・方面）";
+      routeSearchInput.setAttribute("aria-label", title + "検索");
+      const savedSearch = routeSearchState.get(routeSearchKey(title));
+      if (savedSearch && savedSearch.value) routeSearchInput.value = savedSearch.value;
+      list.appendChild(routeSearchInput);
+    }
+    const clearRow = document.createElement("div");
+    clearRow.className = "route-row route-clear-row";
+    clearRow.hidden = highlightGroups.size === 0;
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "route-clear";
+    clearBtn.textContent = "選択解除";
+    clearBtn.hidden = highlightGroups.size === 0;
+    clearBtn.addEventListener("click", () => clearHighlight());
+    clearRow.appendChild(clearBtn);
+    list.appendChild(clearRow);
+    for (const row of rows) {
+      const line = document.createElement("div");
+      line.className = "route-row";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "route-label";
+      btn.textContent = halfWidth(shortRouteLabel(row.label));
+      btn.title = halfWidth(row.label);
+      const hlKey = title + "|" + row.label;
+      btn.dataset.hlKey = hlKey;
+      btn.setAttribute("aria-pressed", highlightGroups.has(hlKey) ? "true" : "false");
+      if (highlightGroups.has(hlKey)) {
+        btn.classList.add("route-selected");
+        btn.style.setProperty("--hl", highlightGroups.get(hlKey).color);
+      }
+      btn.addEventListener("click", async () => {
+        // fix80: 押すたびに追加／解除（複数選択）。一覧は開いたままにして続けて選べる。
+        if (highlightGroups.has(hlKey)) { toggleHighlight(hlKey, row.label, []); return; }
+        btn.disabled = true;
+        try {
+          if (row.ensure) await row.ensure();
+          const pts = typeof row.points === "function" ? row.points() : row.points;
+          if (pts && pts.length) {
+            toggleHighlight(hlKey, row.label, pts);
+          } else if (!btn.textContent.includes("取得不可")) {
+            btn.textContent = halfWidth(shortRouteLabel(row.label)) + "（取得不可）";
+          }
+        } finally { btn.disabled = false; }
+      });
+      line.appendChild(btn);
+      if (row.url) {
+        const a = document.createElement("a");
+        a.href = row.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.className = "route-official";
+        a.textContent = row.urlLabel || "系統時刻表";
+        line.appendChild(a);
+      }
+      // fix64: 系統専用の系統時刻表が特定できた行だけリンクを出す。
+      // 事業者トップ等へのフォールバックは「系統時刻表」と名乗らないため出さない。
+      line.dataset.label = row.label;
+      // fix82: 絞り込み用の正規化は行を作るとき1回だけ（入力のたび全行分やらない）
+      line._normLabel = routeSearchNorm(row.label);
+      list.appendChild(line);
+    }
+    if (routeSearchInput) {
+      // fix82: 0件のときは「絞り込まれたが該当なし」と分かる行を出す
+      const emptyRow = document.createElement("div");
+      emptyRow.className = "route-empty";
+      emptyRow.textContent = "該当する" + title + "がありません";
+      emptyRow.hidden = true;
+      list.appendChild(emptyRow);
+      const searchKey = routeSearchKey(title);
+      const applyFilter = fromInput => {
+        // 空白区切りはAND（例:「西風新都 花の季台」で系統名＋方面）。
+        // 記号だけの入力は語なし＝全件に戻す。
+        const terms = (routeSearchInput.value || "").trim().split(/\s+/)
+          .map(routeSearchNorm).filter(Boolean);
+        let shown = 0;
+        for (const line of list.querySelectorAll(".route-row[data-label]")) {
+          const selectedRow = !!line.querySelector(".route-selected");
+          const hit = !terms.length ||
+            terms.every(term => line._normLabel.includes(term));
+          line.hidden = !(hit || selectedRow);
+          if (!line.hidden) shown++;
+        }
+        emptyRow.hidden = shown !== 0;
+        summary.dataset.filterNote = terms.length ? "（" + shown + "件表示）" : "";
+        if (fromInput) {
+          routeSearchState.set(searchKey, {
+            value: routeSearchInput.value,
+            caret: routeSearchInput.selectionStart,
+            at: Date.now(),
+          });
+          // 停留所を渡り歩いても際限なく溜めない（古いものから捨てる）
+          while (routeSearchState.size > 24) {
+            routeSearchState.delete(routeSearchState.keys().next().value);
+          }
+        }
+        syncRouteSelection();
+      };
+      routeSearchInput.addEventListener("input", () => applyFilter(true));
+      // type=search の×で消したときも確実に全件へ戻す
+      routeSearchInput.addEventListener("search", () => applyFilter(true));
+      routeSearchInput.addEventListener("click", ev => ev.stopPropagation());
+      // 再描画で作り直された場合は、入力値と絞り込みをそのまま復元する。
+      // 直前まで入力していたときだけフォーカスとカーソルも戻す
+      // （データ到着の再描画でキーボードが閉じて入力が消えるのを防ぐ）。
+      const savedSearch = routeSearchState.get(searchKey);
+      if (savedSearch && savedSearch.value) {
+        applyFilter(false);
+        if (Date.now() - savedSearch.at < 10000) {
+          setTimeout(() => {
+            if (!document.contains(routeSearchInput)) return;
+            routeSearchInput.focus({ preventScroll: true });
+            const caret = Math.min(savedSearch.caret == null
+              ? routeSearchInput.value.length : savedSearch.caret,
+              routeSearchInput.value.length);
+            try { routeSearchInput.setSelectionRange(caret, caret); } catch (e) { /* noop */ }
+          }, 0);
+        }
+      }
+    }
+    syncRouteSelection();
+  };
+  if (routeBoxOpen.has(title)) {
+    details.open = true;
+    buildList();
+  }
+  details.addEventListener("toggle", () => {
+    if (details.open) {
+      routeBoxOpen.add(title);
+      buildList();
+      if (title === "系統" && !busRoutes && selected) {
+        const cur = selected;
+        loadBusRoutes().then(() => queueDetail(cur));
+      }
+    } else routeBoxOpen.delete(title);
+  });
   el.appendChild(details);
   syncRouteSelection();
 }
@@ -962,7 +1368,7 @@ function busRoutePoints(item, p) {
 function renderBusDirections(el, p, parts) {
   const groups = collectBusDirections(p, parts);
   if (!groups.length) {
-    // fix81: 系統データが無い停留所も全部入りと誤解しないよう短く注記する
+    // fix82: 系統データが無い停留所も全部入りと誤解しないよう短く注記する
     const note = document.createElement("span");
     note.className = "route-incomplete-note";
     note.textContent = "※系統・方面は未収録です（表示できていない系統があります）";
@@ -1013,7 +1419,7 @@ function renderBusDirections(el, p, parts) {
     }
   }
   renderRouteBox(el, "系統", rows);
-  // fix81: 一部系統だけ収録の停留所（共同運行の片方欠け等）でも誤解しない注記
+  // fix82: 一部系統だけ収録の停留所（共同運行の片方欠け等）でも誤解しない注記
   const note = document.createElement("span");
   note.className = "route-incomplete-note";
   note.textContent = "※表示できていない系統がある場合があります";
@@ -1127,6 +1533,32 @@ function nearPoint(latE4, lngE4, p, radiusM) {
   const dLng = (lngE4 / 10000 - p.lng) * 111000 * Math.cos(p.lat * Math.PI / 180);
   return dLat * dLat + dLng * dLng <= radiusM * radiusM;
 }
+// ---- 路面電車の系統別表示（routes-extra.json内tram、詳細時に読む） ----
+// 形式: {systems:[{operator,system,label,stops:[{name,lat,lon}],url}], uiNotes}
+// operatorはstation-lines.jsonの運営会社名と一致させる。軌道線名（本線・支線等）
+// ではなく運行系統（1号線、A系統、内回り/外回り等）で分けて出す。
+let tramSystems = null;
+let tramSystemsPromise = null;
+function loadTramSystems() {
+  if (!tramSystemsPromise) {
+    tramSystemsPromise = fetch(dataUrl("routes-extra.json"))
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { tramSystems = d && d.tram && d.tram.systems ? d.tram.systems : []; return tramSystems; })
+      .catch(() => { tramSystems = []; return tramSystems; });
+  }
+  return tramSystemsPromise;
+}
+// ピンに来る路面電車系統を集める。事業者判定はピンdetailの表記ゆれ
+// （札幌市/札幌市交通事業振興公社等）を避け、collectStationLines()が
+// 事業者照合済みで返した運営会社名との一致で行う（朝倉のJR駅に
+// とさでん系統が付くような同名・近接の誤付着を防ぐ）。
+function collectTramSystems(p, lines) {
+  if (p.kind !== 0 || !tramSystems) return [];
+  const lineOps = new Set(lines.map(x => x.split("|")[0]));
+  return tramSystems.filter(sys =>
+    lineOps.has(sys.operator) &&
+    sys.stops.some(st => st.name === p.name && nearPoint(st.lat * 10000, st.lon * 10000, p, 1000)));
+}
 function renderPortRoutes(el, p, parts) {
   const port = routesExtra && routesExtra.port;
   if (!port) return;
@@ -1186,6 +1618,13 @@ function renderAirRoutes(el, p) {
   rows.sort((x, y) => x.label.localeCompare(y.label, "ja"));
   renderRouteBox(el, "就航先", rows);
 }
+// fix82軽量化: 遅延データ（読み・系統・停留所ページ等）が届くたび詳細全体を
+// 描き直していたのを、80ms以内の到着は1回にまとめる。初回表示は即時のまま。
+let detailQueueTimer = null;
+function queueDetail(p) {
+  clearTimeout(detailQueueTimer);
+  detailQueueTimer = setTimeout(() => { if (selected === p) showDetail(p); }, 80);
+}
 function showDetail(p) {
   selected = p;
   const el = document.getElementById("pin-detail");
@@ -1207,7 +1646,7 @@ function showDetail(p) {
   const title = document.createElement("strong");
   title.className = "place";
   if (!placeReadings) {
-    loadPlaceReadings().then(() => { if (selected === p) showDetail(p); });
+    loadPlaceReadings().then(() => queueDetail(p));
   }
   // 西院は阪急「さいいん」／嵐電「さい」で2ピンに分割し、座標付き読みで出し分ける。
   const reading = findReading(p);
@@ -1254,17 +1693,39 @@ function showDetail(p) {
   }
   if (p.kind === 0 && !stationLines) {
     // 路線名データは初回だけ読み込み、届いたら同じ詳細を描き直す
-    loadStationLines().then(() => { if (selected === p) showDetail(p); });
+    loadStationLines().then(() => queueDetail(p));
+  }
+  if (p.kind === 0 && !tramSystems) {
+    loadTramSystems().then(() => { if (selected === p) showDetail(p); });
   }
   const lines = collectStationLines(p);
-  if (lines.length) {
+  // 路面電車は軌道線名ではなく系統で分ける。系統が取れた事業者の
+  // 軌道線名行は系統行に置き換え、他社の路線行はそのまま残す。
+  const tramRows = collectTramSystems(p, lines);
+  const tramOps = new Set(tramRows.map(sys => sys.operator));
+  if (tramRows.length) {
+    renderRouteBox(el, "系統", tramRows.map(sys => ({
+      label: (tramOps.size > 1 ? sys.operator + ": " : "") + sys.label,
+      // 系統専用・地域別の公式時刻表が特定できた行だけリンクを出す
+      url: sys.url || null,
+      urlLabel: "系統時刻表",
+      points: sys.stops.map(st => ({ lat: st.lat, lng: st.lon })),
+    })));
+    const note = document.createElement("span");
+    note.className = "route-incomplete-note";
+    note.textContent = "※表示できていない系統がある場合があります";
+    el.appendChild(note);
+    el.appendChild(document.createElement("br"));
+  }
+  const railLines = lines.filter(x => !tramOps.has(x.split("|")[0]));
+  if (railLines.length) {
     const lineOps = new Map();
-    for (const x of lines) {
+    for (const x of railLines) {
       const [o, l] = x.split("|");
       if (!lineOps.has(l)) lineOps.set(l, new Set());
       lineOps.get(l).add(o);
     }
-    renderRouteBox(el, "路線", lines.map(x => {
+    renderRouteBox(el, "路線", railLines.map(x => {
       const [op, line] = x.split("|");
       // fix70: 駅公式ページは詳細欄の「公式:」リンクにあるため、路線行には付けない
       const entry = railRouteEntry(x);
@@ -1288,14 +1749,14 @@ function showDetail(p) {
     // fix71軽量化: 系統一覧はbus-directionsだけ先に出し、重いbus-routesは
     // 一覧を開いたとき／行を押したときだけ読む（系統時刻表リンクもその時点で付く）
     if (!busDirections) {
-      loadBusDirections().then(() => { if (selected === p) showDetail(p); });
+      loadBusDirections().then(() => queueDetail(p));
     } else {
       renderBusDirections(el, p, parts);
     }
   }
   if (p.kind === 0 || p.kind === 2 || p.kind === 3) {
     if (!routesExtra) {
-      loadRoutesExtra().then(() => { if (selected === p) showDetail(p); });
+      loadRoutesExtra().then(() => queueDetail(p));
     } else if (p.kind === 2) {
       renderPortRoutes(el, p, parts);
     } else if (p.kind === 3) {
@@ -1306,7 +1767,7 @@ function showDetail(p) {
     const urlsReady = p.kind === 0 ? stationUrls : busUrls;
     if (!urlsReady) {
       (p.kind === 0 ? loadStationUrls() : loadBusUrls())
-        .then(() => { if (selected === p) showDetail(p); });
+        .then(() => queueDetail(p));
     } else {
       const dict = p.kind === 0 ? stationUrls.urls : busUrls.busUrls;
       const seenUrl = new Set();
@@ -1315,7 +1776,7 @@ function showDetail(p) {
         const url = stationPageUrl(p.name, part, p, dict);
         if (url && !seenUrl.has(url)) { seenUrl.add(url); shownOfficialUrls.add(url); links.push([part, url]); }
       }
-      // fix81: 停留所全体のページ（共同運行で系統が分かれる場合のラベル付きリンク）
+      // fix82: 停留所全体のページ（共同運行で系統が分かれる場合のラベル付きリンク）
       const extraLinks = (p.kind === 1 && busUrls && busUrls.extraLinks &&
         busUrls.extraLinks[p.name]) || [];
       for (const [label, url] of extraLinks) {
@@ -1408,11 +1869,16 @@ map.on("click", e => {
     : 0;
   if (mapMultiTouch || moved > 12) return; // ドラッグ／ピンチは閉じない
   closeMapPanels();
-  const bounds = map.getBounds();
-  const points = visiblePoints(bounds);
+  // fix82軽量化: タップ半径16pxの範囲だけ候補にする（従来は画面内全ピンを
+  // 1件ずつ画面座標へ変換していた。全土表示では約28万件で固まる）
+  const tapMeters = 16 * 156543.03392 *
+    Math.cos(e.latlng.lat * Math.PI / 180) / Math.pow(2, map.getZoom()) * 1.3;
+  const points = visiblePoints(boundsAround(e.latlng.lat, e.latlng.lng, tapMeters));
   const click = map.latLngToContainerPoint(e.latlng);
   let best = null, bestDist = 16 * 16; // タップ判定は半径16pxまで広げる
   for (const p of points) {
+    if (Math.abs(p.lat - e.latlng.lat) * 111000 > tapMeters ||
+        Math.abs(p.lng - e.latlng.lng) * 111000 > tapMeters) continue;
     const cp = map.latLngToContainerPoint([p.lat, p.lng]);
     const dx = cp.x - click.x, dy = cp.y - click.y;
     const d = dx * dx + dy * dy;
@@ -1554,10 +2020,19 @@ if (locateButton) locateButton.addEventListener("click", () => {
         if (locationCircle) { locationCircle.setLatLng(latlng); locationCircle.setRadius(accuracy); }
         else locationCircle = L.circle(latlng, {
           radius: accuracy, color: "#e60012", weight: 1, fillColor: "#e60012", fillOpacity: 0.12,
+          interactive: false, // 精度円がピンのタップを邪魔しないようにする
         }).addTo(map);
       }
+      if (locationMarker.bringToFront) locationMarker.bringToFront();
       currentLocation = { lat: latlng[0], lng: latlng[1] };
       map.setView(latlng, Math.max(map.getZoom(), 14));
+      // fix82: 初回ジャンプ先のセルが未取得だと、moveend後の描画が空の
+      // ままになることがあった（全ピン消滅に見える）。moveend任せに
+      // せず、ここでも再描画とセル取得を明示する。450ms後はズーム
+      // アニメーション（約250ms）の終了後で、表示範囲が確定している。
+      // 届いたセルの描き直しはPinLayerの見張り（_scheduleRetry）でも保証する。
+      pinLayer.redraw();
+      setTimeout(() => { ensureCells(); pinLayer.redraw(); }, 450);
       if (selected) showDetail(selected);
       if (spotIndex && spotInput.value) renderSpots(spotInput.value);
       locatePendingUntil = Date.now() + 3000;
@@ -1566,6 +2041,7 @@ if (locateButton) locateButton.addEventListener("click", () => {
     },
     err => {
       locatePendingUntil = Date.now() + 3000;
+      pinLayer.redraw(); // 取得失敗でもピンはそのまま出す
       showLocateToast(
         err.code === 1 ? "現在地の利用が許可されませんでした。ブラウザの設定で位置情報を許可してください。" :
         err.code === 2 ? "現在地を取得できませんでした。" :
@@ -1594,7 +2070,7 @@ document.getElementById("spot-results-toggle").addEventListener("click", () => {
   syncResultsToggles();
 });
 
-// ---- 事業者一覧・検索（A→Z→あ→ん順はファイルの順のまま） ----
+// ---- 事業者一覧・検索（A→Z→あ→ん。読み込み時に compareOperators で並び替え済み） ----
 let operatorShowLimit = 200; // 初期DOM生成を軽くする（もっと見るで全件到達可能、データは削らない）
 function renderOperators(q, keepLimit) {
   const list = document.getElementById("operators");
@@ -1608,12 +2084,23 @@ function renderOperators(q, keepLimit) {
       op._nameNorm === query || (op._aliasNorms || []).includes(query) ? 0 :
       (op._nameNorm || "").includes(query) ? 1 :
       (op._aliasNorms || []).some(a => a.includes(query)) ? 2 : 3;
-    hits = hits.map((op, i) => [rank(op), i, op]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+    hits = hits.map(op => [rank(op), op]).sort((a, b) => a[0] - b[0] || compareOperators(a[1], b[1])).map(x => x[1]);
   }
   document.getElementById("operator-count").textContent =
     "（" + hits.length.toLocaleString() + " / " + operators.length.toLocaleString() + "件）";
   const frag = document.createDocumentFragment();
+  let lastSection = null;
   for (const op of hits.slice(0, operatorShowLimit)) {
+    if (!query) { // 見出しは読み頭文字の行と必ず一致させる
+      const section = operatorSection(op);
+      if (section !== lastSection) {
+        lastSection = section;
+        const head = document.createElement("li");
+        head.className = "operator-section";
+        head.textContent = section;
+        frag.appendChild(head);
+      }
+    }
     const li = document.createElement("li");
     const a = document.createElement("a");
     a.href = op.url;
@@ -1677,10 +2164,14 @@ document.getElementById("operator-random").addEventListener("click", () => {
 
 // ---- スポット検索（駅・バス停・港・空港） ----
 // 索引 search-index.json は全国分で大きいので、検索欄を初めて触ったときだけ読み込む。
-// 形式v2: {names:"名前\n…", areas:"都道府県市区町村\n…", ops:"事業者表示\n…",
+// 形式v2: {names:"名前\n…", areas:"都道府県市区町村\n…", ops:"事業者集合\n…",
 //   points:[件数,種別,緯度*10000,経度*10000,市区町村番号,事業者番号, …]}（名前順）
+// fix82: ops の各要素は「Aほか2社」の要約ではなく「A、B、C」と全事業者を
+// 並べる（2番目以降の事業者でも絞り込み・事業者名検索が効くようにするため）。
+// 候補表示は operatorDisplayText で従来どおり「Aほか2社」に戻す。
 let spotIndex = null;
-let spotAliases = []; // [[別名,正式名]] 旧名・地域略称検索 // [{name, norm, kind, lat, lng, area, op}]
+let spotAliases = []; // [[別名,正式名]] 旧名・地域略称検索
+let spotAliasesNorm = []; // [[正規化した別名, 正規化した正式名]]（fix82: 検索のたび再正規化しない）
 let spotIndexPromise = null;
 function normalizeSpot(s) {
   // 吸収するのは全角英数字→半角、英字の大小、ジェイアール⇔JR、漢字の
@@ -1700,9 +2191,15 @@ function loadSpotIndex() {
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(data => {
         spotAliases = data.aliases || [];
+        spotAliasesNorm = spotAliases
+          .filter(([a, f]) => typeof a === "string" && typeof f === "string")
+          .map(([a, f]) => [normalizeSpot(a), normalizeSpot(f)]);
         const names = data.names.split("\n");
         const areas = (data.areas || "").split("\n");
         const ops = (data.ops || "").split("\n");
+        // 事業者集合は辞書要素ごとに1回だけ解き、候補間で配列を共有する
+        const opsLists = ops.map(text => parseOperatorList(text));
+        const opsDisplay = opsLists.map(list => operatorDisplayText(list));
         const pts = data.points;
         const stride = data.v >= 2 ? 5 : 3;
         spotIndex = [];
@@ -1715,7 +2212,8 @@ function loadSpotIndex() {
             spotIndex.push({
               name, norm, kind: pts[i], lat: pts[i + 1] / 10000, lng: pts[i + 2] / 10000,
               area: stride === 5 ? (areas[pts[i + 3]] || "") : "",
-              op: stride === 5 ? (ops[pts[i + 4]] || "") : "",
+              op: stride === 5 ? (opsDisplay[pts[i + 4]] || "") : "",
+              ops: stride === 5 ? (opsLists[pts[i + 4]] || []) : [],
               pref: stride === 5 ? (prefByArea[pts[i + 3]] ?? -1) : -1,
             });
             i += stride;
@@ -1724,7 +2222,9 @@ function loadSpotIndex() {
         // 座標が特定できていない停留所・乗り場も検索候補には出す（位置未登録）
         for (const [name, kind, area, op, detail] of data.extra || []) {
           spotIndex.push({ name, norm: normalizeSpot(name), kind, lat: null, lng: null,
-                           area: area || "", op: op || "", detail: detail || "", noCoord: true,
+                           area: area || "", op: operatorDisplayText(detail || op || ""),
+                           ops: parseOperatorList(detail || op || ""),
+                           detail: detail || "", noCoord: true,
                            pref: PREFECTURES.findIndex(pf => (area || "").startsWith(pf)) });
         }
         note.textContent = "（全国" + spotIndex.length.toLocaleString() + "件から検索）";
@@ -1742,7 +2242,8 @@ async function goToSpot(spot) {
   if (spot.noCoord) {
     // 位置未登録: 地図は動かさず、事業者公式ページへのリンク付き詳細だけ出す
     showDetail({ lat: map.getCenter().lat, lng: map.getCenter().lng, kind: spot.kind,
-                 name: spot.name, detail: spot.detail || spot.op || "", noCoord: true, area: spot.area });
+                 name: spot.name, detail: spot.detail || (spot.ops || []).join("、") || spot.op || "",
+                 noCoord: true, area: spot.area });
     document.getElementById("map-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
@@ -1758,25 +2259,28 @@ async function goToSpot(spot) {
   // 合うピンを優先して、押した候補と違う事業者の詳細を出さないようにする。
   let best = null, bestDist = Infinity, bestOpMatch = false;
   const spotName = normalizePlaceName(spot.name, spot.kind);
-  const firstOp = (spot.op || "").replace(/ほか\d+社$/, "");
-  for (const p of visiblePoints(map.getBounds(), true)) {
+  const spotOps = parseOperatorList(spot.ops || spot.detail || spot.op);
+  // fix82軽量化: 代表点の周囲5kmだけ実ピンを探す（従来は画面内全ピン走査）
+  for (const p of visiblePoints(boundsAround(spot.lat, spot.lng, 5000), true)) {
     if (p.kind !== spot.kind || normalizePlaceName(p.name, p.kind) !== spotName) continue;
     const dLat = (p.lat - spot.lat) * 111000;
     const dLng = (p.lng - spot.lng) * 111000 * Math.cos(spot.lat * Math.PI / 180);
     const d = dLat * dLat + dLng * dLng;
-    const opMatch = !!firstOp && (p.detail || "").split("、").includes(firstOp);
+    const pinOps = parseOperatorList(p.detail);
+    const opMatch = spotOps.some(op => pinOps.includes(op));
     if ((opMatch && !bestOpMatch) || (opMatch === bestOpMatch && d < bestDist)) {
       bestDist = d; best = p; bestOpMatch = opMatch;
     }
   }
-  showDetail(best || { lat: spot.lat, lng: spot.lng, kind: spot.kind, name: spot.name, detail: spot.op || "" });
+  showDetail(best || { lat: spot.lat, lng: spot.lng, kind: spot.kind, name: spot.name,
+                       detail: (spot.ops || []).join("、") || spot.op || "" });
   document.getElementById("map-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 let spotReadingsRerenderQueued = false;
 let spotShowLimit = 50; // スポット候補の初期表示件数（もっと見るで全件到達可能）
 let lastSpotQuery = null;
 function renderSpots(q) {
-  // fix81軽量化: 読みデータ（大きい）はかな検索のときだけ読む。漢字検索では読まない。
+  // fix82軽量化: 読みデータ（大きい）はかな検索のときだけ読む。漢字検索では読まない。
   const kanaOnly = /^[ぁ-んァ-ヶー\s]+$/.test((q || "").trim()) && (q || "").trim().length > 0;
   if (kanaOnly && !placeReadings && !spotReadingsRerenderQueued) {
     spotReadingsRerenderQueued = true;
@@ -1801,13 +2305,11 @@ function renderSpots(q) {
     }
   }
   const aliasTargets = new Set();
-  for (const [alias, formal] of spotAliases) {
-    if (typeof alias !== "string" || typeof formal !== "string") continue;
-    const a = normalizeSpot(alias);
-    if (a === query || a.startsWith(query) || query.startsWith(a)) aliasTargets.add(normalizeSpot(formal));
+  for (const [a, formal] of spotAliasesNorm) {
+    if (a === query || a.startsWith(query) || query.startsWith(a)) aliasTargets.add(formal);
   }
   // 事業者名・別名でもスポットを引けるようにする
-  // （例:「神戸市営バス」で神戸市の停留所が出る。候補の代表事業者で判定）
+  // （例:「神戸市営バス」で神戸市の停留所が出る。2番目以降・乗り入れ事業者でも判定）
   const matchedOperators = new Set();
   if (query.length >= 2 && operators.length) {
     for (const op of operators) {
@@ -1828,10 +2330,12 @@ function renderSpots(q) {
   if (placeReadings) buildReadingsByName();
   const kanaQuery = /^[ぁ-んァ-ヶー]+$/.test((q || "").trim()) ? normalizeKanaQuery(q.trim()) : "";
   const hits = [];
+  const operatorContext = makeOperatorFilterContext(selectedOperators);
+  const matchedContext = makeOperatorFilterContext(matchedOperators);
   for (const s of spotIndex) {
     // 種別チェックを外したものは候補にも出さない（ランダムと同じ連動。事業者検索は対象外）
     if (!enabledKinds[s.kind]) continue;
-    if (!passesAreaOperator(s.pref, s.detail || s.op)) continue;
+    if (!passesAreaOperator(s.pref, s.ops || s.detail || s.op, s.name, s.kind, s.lat, s.lng, operatorContext)) continue;
     if (visibleOnly && (s.noCoord || !isFinite(s.lat) || !isFinite(s.lng) ||
         s.lat < viewBounds.getSouth() || s.lat > viewBounds.getNorth() ||
         s.lng < viewBounds.getWest() || s.lng > viewBounds.getEast())) continue;
@@ -1849,10 +2353,10 @@ function renderSpots(q) {
       else if (rs && rs.some(r => r.startsWith(kanaQuery))) rank = 2; // 読み前方一致
       else if (rs && rs.some(r => r.includes(kanaQuery))) rank = 4;   // 読み部分一致
       else if (matchedOperators.size &&
-               matchedOperators.has((s.op || "").replace(/ほか\d+社$/, ""))) rank = 5;
+               hasSelectedOperator(s.ops || s.detail || s.op, s.name, s.kind, s.lat, s.lng, matchedContext)) rank = 5;
     }
     else if (matchedOperators.size &&
-             matchedOperators.has((s.op || "").replace(/ほか\d+社$/, ""))) rank = 5; // 事業者名・別名一致
+             hasSelectedOperator(s.ops || s.detail || s.op, s.name, s.kind, s.lat, s.lng, matchedContext)) rank = 5; // 事業者名・別名一致
     if (rank >= 0) hits.push([rank, s]);
   }
   // 完全一致→前方一致→部分一致、同順位は鉄道駅・空港・港・バス停の順、短い名前を先に
@@ -1885,7 +2389,9 @@ function renderSpots(q) {
       if (near) { prev = cand; break; }
     }
     if (!prev) {
-      hit[1] = { ...s, _coords: s.noCoord ? [] : [[s.lat, s.lng]] };
+      // ops は索引と共有している配列なので、合算で書き換える前に複製する
+      hit[1] = { ...s, ops: [...parseOperatorList(s.ops || s.detail || s.op)],
+                 _coords: s.noCoord ? [] : [[s.lat, s.lng]] };
       if (!mergedByName.has(key)) mergedByName.set(key, []);
       mergedByName.get(key).push(hit);
       merged.push(hit);
@@ -1893,15 +2399,11 @@ function renderSpots(q) {
     }
     const p = prev[1];
     if (!s.noCoord) p._coords.push([s.lat, s.lng]);
-    // 事業者表示を合算（「○○ほかN社」形式を解いて数え直す）
-    const opsOf = t => {
-      const m = /^(.*)ほか(\d+)社$/.exec(t || "");
-      return m ? [m[1], Number(m[2]) + 1] : [t || "", t ? 1 : 0];
-    };
-    const [pFirst, pCount] = opsOf(p.op);
-    const [sFirst, sCount] = opsOf(s.op);
-    const total = pCount + (sFirst && sFirst !== pFirst ? sCount : 0);
-    p.op = pFirst + (total > 1 ? "ほか" + (total - 1) + "社" : "");
+    // 事業者集合を合算して表示を数え直す（2番目以降も落とさない）
+    for (const op of parseOperatorList(s.ops || s.detail || s.op)) {
+      if (!p.ops.includes(op)) p.ops.push(op);
+    }
+    p.op = operatorDisplayText(p.ops);
     if (!p.area && s.area) p.area = s.area;
   }
   hits.length = 0; hits.push(...merged);
@@ -1992,8 +2494,9 @@ document.getElementById("spot-random").addEventListener("click", async (e) => {
     const visibleOnlyEl = document.getElementById("spot-visible-only");
     const visibleOnly = !!(visibleOnlyEl && visibleOnlyEl.checked);
     const viewBounds = visibleOnly ? map.getBounds() : null;
+    const operatorContext = makeOperatorFilterContext(selectedOperators);
     const ok = s => !s.noCoord && enabledKinds[s.kind] &&
-      passesAreaOperator(s.pref, s.detail || s.op) &&
+      passesAreaOperator(s.pref, s.ops || s.detail || s.op, s.name, s.kind, s.lat, s.lng, operatorContext) &&
       (!visibleOnly || (isFinite(s.lat) && isFinite(s.lng) &&
         s.lat >= viewBounds.getSouth() && s.lat <= viewBounds.getNorth() &&
         s.lng >= viewBounds.getWest() && s.lng <= viewBounds.getEast()));
@@ -2112,8 +2615,12 @@ function renderOperatorFilterCandidates(q) {
   list.innerHTML = "";
   const query = normalizeJr((q || "").trim());
   if (!query) return;
+  // fix82軽量化: 事業者名＋別名の正規化は読み込み時に1回だけ（従来は入力のたび全事業者分）
+  const kanaQ = normalizeKanaQuery((q || "").trim());
   const hits = operators.filter(op =>
-    normalizeJr([op.name, ...(op.aliases || [])].join(" ")).includes(query)).slice(0, 50);
+    (op._filterNorm || normalizeJr([op.name, op.yomi || "", ...(op.aliases || [])].join(" "))).includes(query) ||
+    (kanaQ && normalizeKanaQuery(op.yomi || "").includes(kanaQ)))
+    .sort(compareOperators).slice(0, 50);
   for (const op of hits) {
     const label = document.createElement("label");
     const cb = document.createElement("input");
@@ -2176,6 +2683,7 @@ fetch(dataUrl("manifest.json")).then(r => r.json()).then(m => {
   manifest = m;
   // fix79: ターミナル乗り入れはmanifestへ埋め込み（旧terminal-operators.jsonは読まない）
   terminalOperators = m.terminal || [];
+  refreshOperatorFilterAfterDataLoad();
   renderStatus();
   ensureCells();
 }).catch(() => ensureCells());
@@ -2187,8 +2695,10 @@ function loadOperators() {
   if (!operatorsPromise) {
     operatorsPromise = fetch(dataUrl("operators.json")).then(r => r.json()).then(data => {
       operators = data;
+      operators.sort(compareOperators); // fix82: ファイル順・追加順に依存しない
       for (const op of operators) {
         op._nameNorm = normalizeJr(op.name);
+        op._filterNorm = normalizeJr([op.name, ...(op.aliases || [])].join(" "));
         op._aliasNorms = (op.aliases || []).map(a => normalizeJr(a));
         op._search = normalizeJr([op.name, op.kind, op.services, op.yomi || "", ...(op.aliases || [])].join(" ")) +
           " " + normalizeKanaQuery(op.yomi || "");
@@ -2206,7 +2716,7 @@ function loadAuxData() {
   if (!auxPromise) {
     auxPromise = Promise.all([
       Promise.resolve(),
-      fetch(dataUrl("airport-airlines.json")).then(r => r.ok ? r.json() : {}).then(d => { airportAirlines = d; }).catch(() => {}),
+      fetch(dataUrl("airport-airlines.json")).then(r => r.ok ? r.json() : {}).then(d => { airportAirlines = d; refreshOperatorFilterAfterDataLoad(); }).catch(() => {}),
       fetch(dataUrl("airport-urls.json")).then(r => r.ok ? r.json() : {}).then(d => { airportUrls = d; }).catch(() => {}),
     ]);
   }
