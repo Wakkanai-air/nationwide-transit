@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix79";
+const DATA_VERSION = "fix80";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -342,23 +342,28 @@ const PinLayer = L.Layer.extend({
       ctx.lineWidth = 2;
       ctx.stroke();
     }
-    if (highlightPoints.length) {
-      for (const p of highlightPoints) {
-        const cp = m.latLngToContainerPoint([p.lat, p.lng]);
-        if (cp.x < -20 || cp.y < -20 || cp.x > size.x + 20 || cp.y > size.y + 20) continue;
-        // fix75: 橙に埋もれない大きさは保ち、黒縁なし・落ち着いたシアン＋白縁で柔らかく
-        ctx.beginPath();
-        ctx.arc(cp.x, cp.y, radius + 7, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(255,255,255,0.95)";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(cp.x, cp.y, radius + 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#0891b2";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.95)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+    if (highlightGroups.size) {
+      // fix80: 複数系統を同時表示。色は落ち着いた範囲で系統ごとに分け、白縁で埋もれさせない。
+      // 同じ停留所に複数系統が重なる場合は外側の輪を少しずつ大きくして全部見えるようにする。
+      let gi = 0;
+      for (const g of highlightGroups.values()) {
+        for (const p of g.points) {
+          const cp = m.latLngToContainerPoint([p.lat, p.lng]);
+          if (cp.x < -24 || cp.y < -24 || cp.x > size.x + 24 || cp.y > size.y + 24) continue;
+          ctx.beginPath();
+          ctx.arc(cp.x, cp.y, radius + 7 + gi * 2.5, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,255,255,0.95)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cp.x, cp.y, radius + 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = g.color;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.95)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        gi++;
       }
     }
     const total = manifest ? manifest.total.toLocaleString() : "304,880";
@@ -371,20 +376,65 @@ const PinLayer = L.Layer.extend({
   },
 });
 // ---- 系統・路線ハイライト（止まる場所すべてを光らせる） ----
-let highlightPoints = []; // [{lat,lng}]
-let highlightLabel = "";
-function setHighlight(label, points, fit) {
-  highlightLabel = label || "";
-  highlightPoints = (points || []).filter(p => isFinite(p.lat) && isFinite(p.lng));
-  // fix65: 金色の文字バーは出さない（金色ピンのみ）。
-  // 解除は詳細を閉じる／地図の空きを押す／別のピンを押す。
-  if (fit && highlightPoints.length) fitHighlight();
+// fix80: 複数選択対応。系統・路線行を押すたびに追加／解除し、複数を同時に表示する。
+// 解除は同じ行をもう一度押す／「選択解除」／詳細を閉じる／地図の空きを押す。
+// 同じ系統内の別停留所を押した場合は選択を維持する（fix75）。
+const HIGHLIGHT_COLORS = ["#0891b2", "#7c3aed", "#059669", "#db2777", "#4f46e5", "#0d9488", "#b45309", "#be185d"];
+const highlightGroups = new Map(); // key -> {label, points:[{lat,lng}], color}
+let highlightPoints = []; // 全グループの合算（同系統内タップ判定用）
+function refreshHighlightPoints() {
+  highlightPoints = [];
+  for (const g of highlightGroups.values()) highlightPoints.push(...g.points);
+}
+function syncRouteSelection() {
+  document.querySelectorAll(".route-label[data-hl-key]").forEach(btn => {
+    const g = highlightGroups.get(btn.dataset.hlKey);
+    btn.classList.toggle("route-selected", !!g);
+    btn.setAttribute("aria-pressed", g ? "true" : "false");
+    if (g) btn.style.setProperty("--hl", g.color);
+    else btn.style.removeProperty("--hl");
+  });
+  document.querySelectorAll(".route-box summary[data-route-title]").forEach(sum => {
+    const title = sum.dataset.routeTitle;
+    let n = 0;
+    for (const key of highlightGroups.keys()) if (key.startsWith(title + "|")) n++;
+    sum.textContent = title + " " + sum.dataset.routeCount + "件" + (n ? "（選択中" + n + "）" : "");
+  });
+  document.querySelectorAll(".route-clear").forEach(btn => {
+    btn.hidden = highlightGroups.size === 0;
+  });
+}
+function toggleHighlight(key, label, points) {
+  if (highlightGroups.has(key)) {
+    highlightGroups.delete(key);
+    refreshHighlightPoints();
+    syncRouteSelection();
+    pinLayer.redraw();
+    return false;
+  }
+  const pts = (points || []).filter(p => isFinite(p.lat) && isFinite(p.lng));
+  if (!pts.length) return null;
+  const used = new Set([...highlightGroups.values()].map(g => g.color));
+  const color = HIGHLIGHT_COLORS.find(c => !used.has(c)) ||
+    HIGHLIGHT_COLORS[highlightGroups.size % HIGHLIGHT_COLORS.length];
+  highlightGroups.set(key, { label: label || "", points: pts, color });
+  refreshHighlightPoints();
+  syncRouteSelection();
+  fitHighlight(pts);
+  pinLayer.redraw();
+  return true;
+}
+function clearHighlight() {
+  if (!highlightGroups.size) return;
+  highlightGroups.clear();
+  refreshHighlightPoints();
+  syncRouteSelection();
   pinLayer.redraw();
 }
-function clearHighlight() { setHighlight("", [], false); }
-function fitHighlight() {
-  if (!highlightPoints.length) return;
-  const bounds = L.latLngBounds(highlightPoints.map(p => [p.lat, p.lng]));
+function fitHighlight(points) {
+  const pts = points && points.length ? points : highlightPoints;
+  if (!pts.length) return;
+  const bounds = L.latLngBounds(pts.map(p => [p.lat, p.lng]));
   map.fitBounds(bounds.pad(0.12), { maxZoom: 14, paddingBottomRight: [20, Math.round(map.getSize().y * 0.32)] });
 }
 const pinLayer = new PinLayer();
@@ -733,10 +783,22 @@ function renderRouteBox(el, title, rows) {
     } else routeBoxOpen.delete(title);
   });
   const summary = document.createElement("summary");
+  summary.dataset.routeTitle = title;
+  summary.dataset.routeCount = rows.length;
   summary.textContent = title + " " + rows.length + "件";
   details.appendChild(summary);
   const list = document.createElement("div");
   list.className = "route-list";
+  const clearRow = document.createElement("div");
+  clearRow.className = "route-row";
+  const clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.className = "route-clear";
+  clearBtn.textContent = "選択解除";
+  clearBtn.hidden = highlightGroups.size === 0;
+  clearBtn.addEventListener("click", () => clearHighlight());
+  clearRow.appendChild(clearBtn);
+  list.appendChild(clearRow);
   for (const row of rows) {
     const line = document.createElement("div");
     line.className = "route-row";
@@ -745,23 +807,24 @@ function renderRouteBox(el, title, rows) {
     btn.className = "route-label";
     btn.textContent = halfWidth(shortRouteLabel(row.label));
     btn.title = halfWidth(row.label);
+    const hlKey = title + "|" + row.label;
+    btn.dataset.hlKey = hlKey;
+    btn.setAttribute("aria-pressed", highlightGroups.has(hlKey) ? "true" : "false");
+    if (highlightGroups.has(hlKey)) {
+      btn.classList.add("route-selected");
+      btn.style.setProperty("--hl", highlightGroups.get(hlKey).color);
+    }
     btn.addEventListener("click", async () => {
+      // fix80: 押すたびに追加／解除（複数選択）。一覧は開いたままにして続けて選べる。
+      if (highlightGroups.has(hlKey)) { toggleHighlight(hlKey, row.label, []); return; }
       btn.disabled = true;
       try {
         if (row.ensure) await row.ensure();
         const pts = typeof row.points === "function" ? row.points() : row.points;
-        if (pts && pts.length > 1) {
-          setHighlight(row.label, pts, true);
-          // 詳細シートが地図を隠しすぎないよう一覧を閉じる
-          details.open = false;
-        } else if (pts && pts.length === 1) {
-          setHighlight(row.label, pts, true);
-          details.open = false;
-        } else {
-          clearHighlight();
-          if (!btn.textContent.includes("取得不可")) {
-            btn.textContent = halfWidth(shortRouteLabel(row.label)) + "（取得不可）";
-          }
+        if (pts && pts.length) {
+          toggleHighlight(hlKey, row.label, pts);
+        } else if (!btn.textContent.includes("取得不可")) {
+          btn.textContent = halfWidth(shortRouteLabel(row.label)) + "（取得不可）";
         }
       } finally { btn.disabled = false; }
     });
@@ -781,6 +844,7 @@ function renderRouteBox(el, title, rows) {
   }
   details.appendChild(list);
   el.appendChild(details);
+  syncRouteSelection();
 }
 let busRoutes = null; // 系統パターン -> 停留所座標列（bus-routes.json、ハイライト時に読む）
 let busRoutesPromise = null;
@@ -1412,9 +1476,9 @@ if (locateButton) locateButton.addEventListener("click", () => {
   );
 });
 
-// ---- 検索結果の非表示／表示切替（検索語は残す） ----
+// ---- スポット検索結果の非表示／表示切替（検索語は残す） ----
+// fix80: 事業者検索の候補隠す機能は不要のため外した（スポット検索側は維持）。
 let spotResultsHidden = false;
-let operatorResultsHidden = false;
 function syncResultsToggles() {
   const st = document.getElementById("spot-results-toggle");
   const spots = document.getElementById("spots");
@@ -1424,19 +1488,9 @@ function syncResultsToggles() {
     st.textContent = spotResultsHidden ? "候補を表示" : "候補を隠す";
     spots.classList.toggle("spots-hidden", spotResultsHidden);
   }
-  const ot = document.getElementById("operator-results-toggle");
-  const ops = document.getElementById("operators");
-  if (ot && ops) {
-    ot.textContent = operatorResultsHidden ? "候補を表示" : "候補を隠す";
-    ops.classList.toggle("operators-hidden", operatorResultsHidden);
-  }
 }
 document.getElementById("spot-results-toggle").addEventListener("click", () => {
   spotResultsHidden = !spotResultsHidden;
-  syncResultsToggles();
-});
-document.getElementById("operator-results-toggle").addEventListener("click", () => {
-  operatorResultsHidden = !operatorResultsHidden;
   syncResultsToggles();
 });
 
@@ -1496,7 +1550,6 @@ function renderOperators(q, keepLimit) {
 }
 let searchTimer = null;
 document.getElementById("q").addEventListener("input", e => {
-  operatorResultsHidden = false;
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => renderOperators(e.target.value), 150);
 });
@@ -1510,34 +1563,16 @@ if(backToTopFloat){
   window.addEventListener("scroll",toggleFloat,{passive:true});
   toggleFloat();
 }
-// 事業者ランダム: 無作為に1事業者を選んで一覧に表示する
+// 事業者ランダム: 無作為に1事業者を選び、検索欄へ事業者名を打ち込んで検索する
+// fix80: 検索欄にちゃんと入る形にした（候補・詳細はその検索結果として出る）。
 document.getElementById("operator-random").addEventListener("click", () => {
   if (!operators.length) return;
   const op = operators[Math.floor(Math.random() * operators.length)];
-  document.getElementById("q").value = "";
-  const list = document.getElementById("operators");
-  document.getElementById("operator-count").textContent =
-    "（ランダムで選んだ1件 / 全" + operators.length.toLocaleString() + "件。もう一度押すと別の事業者）";
-  const li = document.createElement("li");
-  const a = document.createElement("a");
-  a.href = op.url;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.textContent = op.aliases && op.aliases.length ? op.name + "（" + op.aliases[0] + "）" : op.name;
-  const span = document.createElement("span");
-  span.className = "type";
-  span.textContent = op.kind || "";
-  const yomi = operatorYomiSpan(op);
-  if (yomi) li.append(a, yomi, span); else li.append(a, span);
-  if (op.services) {
-    const sv = document.createElement("span");
-    sv.className = "services";
-    sv.textContent = op.services;
-    li.appendChild(sv);
-  }
-  list.innerHTML = "";
-  list.appendChild(li);
-  li.scrollIntoView({ behavior: "smooth", block: "center" });
+  const input = document.getElementById("q");
+  input.value = op.name;
+  clearTimeout(searchTimer);
+  renderOperators(op.name);
+  input.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
 // ---- スポット検索（駅・バス停・港・空港） ----
