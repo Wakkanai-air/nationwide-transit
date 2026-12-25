@@ -56,7 +56,7 @@ function passesAreaOperator(pref, detail) {
   return true;
 }
 // データ更新時に上げる。URLに付けて古いキャッシュ（SW/HTTP）を掴まないようにする
-const DATA_VERSION = "fix78";
+const DATA_VERSION = "fix79";
 function dataUrl(file) { return file + "?v=" + DATA_VERSION; }
 
 // 初回は大阪・神戸、2回目以降は前回見ていた場所
@@ -1555,7 +1555,7 @@ function normalizeSpot(s) {
   // JR有無・駅有無・空白・中黒は名前の違いとして残すので、
   // 「博多南駅」で検索すると完全一致の博多南駅が先に、JR博多南駅は部分一致で別候補に出る。
   // ピン統合用の normalizePlaceName には掛けない（統合基準は変えない）。
-  return normalizeJr(s.trim());
+  return normalizeJr(String(s || "").trim());
 }
 function loadSpotIndex() {
   if (!spotIndexPromise) {
@@ -1665,6 +1665,7 @@ function renderSpots(q) {
   }
   const aliasTargets = new Set();
   for (const [alias, formal] of spotAliases) {
+    if (typeof alias !== "string" || typeof formal !== "string") continue;
     const a = normalizeSpot(alias);
     if (a === query || a.startsWith(query) || query.startsWith(a)) aliasTargets.add(normalizeSpot(formal));
   }
@@ -1832,35 +1833,62 @@ spotInput.addEventListener("focus", () => {
   }
 }, { once: true });
 // スポットランダム: 全国のスポットから無作為に1件選んで地図を移動し詳細を出す
-document.getElementById("spot-random").addEventListener("click", async () => {
+document.getElementById("spot-random").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  if (btn.disabled) return;
   // 種別フィルタでチェックが入っている種別の中からだけ選ぶ
   if (!enabledKinds.some(Boolean)) {
     document.getElementById("spots").innerHTML =
       '<li class="note">種別が全部外れています。鉄道駅・バス停・港・空港・索道･ﾘﾌﾄのどれかにチェックを入れてください。</li>';
     return;
   }
-  await loadSpotIndex();
-  if (!spotIndex || !spotIndex.length) return;
-  // 「表示範囲内のみ」ON時はランダムも表示範囲内からだけ選ぶ
-  const visibleOnlyEl = document.getElementById("spot-visible-only");
-  const visibleOnly = !!(visibleOnlyEl && visibleOnlyEl.checked);
-  const viewBounds = visibleOnly ? map.getBounds() : null;
-  const pool = spotIndex.filter(s => !s.noCoord && enabledKinds[s.kind] &&
-    passesAreaOperator(s.pref, s.detail || s.op) &&
-    (!visibleOnly || (isFinite(s.lat) && isFinite(s.lng) &&
-      s.lat >= viewBounds.getSouth() && s.lat <= viewBounds.getNorth() &&
-      s.lng >= viewBounds.getWest() && s.lng <= viewBounds.getEast())));
-  if (!pool.length) {
+  // fix79: 押した直後に反応を返す（索引読み込み・抽選中表示）
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = spotIndex ? "抽選中…" : "読み込み中…";
+  try {
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+    await loadSpotIndex();
+    if (!spotIndex || !spotIndex.length) return;
+    btn.textContent = "抽選中…";
+    // 「表示範囲内のみ」ON時はランダムも表示範囲内からだけ選ぶ
+    const visibleOnlyEl = document.getElementById("spot-visible-only");
+    const visibleOnly = !!(visibleOnlyEl && visibleOnlyEl.checked);
+    const viewBounds = visibleOnly ? map.getBounds() : null;
+    const ok = s => !s.noCoord && enabledKinds[s.kind] &&
+      passesAreaOperator(s.pref, s.detail || s.op) &&
+      (!visibleOnly || (isFinite(s.lat) && isFinite(s.lng) &&
+        s.lat >= viewBounds.getSouth() && s.lat <= viewBounds.getNorth() &&
+        s.lng >= viewBounds.getWest() && s.lng <= viewBounds.getEast()));
+    // fix79軽量化: 全件filterで候補配列を作らず、無作為抽出＋条件判定（棄却法）。
+    // 条件が厳しく当たらない場合だけ全件走査へ切り替える。
+    let spot = null;
+    for (let t = 0; t < 3000 && !spot; t++) {
+      const cand = spotIndex[Math.floor(Math.random() * spotIndex.length)];
+      if (ok(cand)) spot = cand;
+    }
+    if (!spot) {
+      const pool = spotIndex.filter(ok);
+      if (pool.length) spot = pool[Math.floor(Math.random() * pool.length)];
+    }
+    if (!spot) {
+      document.getElementById("spots").innerHTML =
+        '<li class="note">' + (visibleOnly
+          ? "表示範囲内に選べるスポットがありません。地図を動かすか「表示範囲内のみ」を外してください。"
+          : "チェックが入っている種別に選べるスポットがありません。") + '</li>';
+      return;
+    }
+    spotInput.value = spot.name;
+    // fix79: 候補一覧の全件検索描画は重く、例外で移動まで止まる原因にもなったため
+    // ランダムでは描画せず、直接地図移動＋詳細表示する。候補は後から検索で出せる。
     document.getElementById("spots").innerHTML =
-      '<li class="note">' + (visibleOnly
-        ? "表示範囲内に選べるスポットがありません。地図を動かすか「表示範囲内のみ」を外してください。"
-        : "チェックが入っている種別に選べるスポットがありません。") + '</li>';
-    return;
+      '<li class="note">ランダム: ' + spot.name + '（もう一度押すと別の地点）</li>';
+    syncResultsToggles();
+    await goToSpot(spot);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
   }
-  const spot = pool[Math.floor(Math.random() * pool.length)];
-  spotInput.value = spot.name;
-  renderSpots(spot.name);
-  goToSpot(spot);
 });
 spotInput.addEventListener("input", e => {
   spotResultsHidden = false;
@@ -2009,6 +2037,8 @@ fetch(dataUrl("manifest.json")).then(r => r.json()).then(m => {
     return;
   }
   manifest = m;
+  // fix79: ターミナル乗り入れはmanifestへ埋め込み（旧terminal-operators.jsonは読まない）
+  terminalOperators = m.terminal || [];
   renderStatus();
   ensureCells();
 }).catch(() => ensureCells());
@@ -2038,7 +2068,7 @@ let auxPromise = null;
 function loadAuxData() {
   if (!auxPromise) {
     auxPromise = Promise.all([
-      fetch(dataUrl("terminal-operators.json")).then(r => r.ok ? r.json() : []).then(d => { terminalOperators = d; }).catch(() => {}),
+      Promise.resolve(),
       fetch(dataUrl("airport-airlines.json")).then(r => r.ok ? r.json() : {}).then(d => { airportAirlines = d; }).catch(() => {}),
       fetch(dataUrl("airport-urls.json")).then(r => r.ok ? r.json() : {}).then(d => { airportUrls = d; }).catch(() => {}),
     ]);
