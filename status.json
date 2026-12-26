@@ -1,35 +1,31 @@
 {
-  "checked_at": "2026-12-25",
+  "checked_at": "2026-12-26",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "西肥バス",
-      "url": "https://www.saihibus.co.jp/"
+      "name": "関門汽船",
+      "url": "https://www.kanmon-kisen.co.jp/"
     },
     {
-      "name": "全但バス",
-      "url": "https://www.zentanbus.co.jp/"
+      "name": "ガーラ湯沢",
+      "url": "https://gala.co.jp/"
     },
     {
-      "name": "多可町",
-      "url": "https://www.town.taka.lg.jp/bus/"
+      "name": "ガーラ湯沢スキー場",
+      "url": "https://gala.co.jp/winter/access/"
     },
     {
-      "name": "たつの市",
-      "url": "https://www.city.tatsuno.lg.jp/soshiki/1007/gyomu/3/1/1487.html"
+      "name": "ガーラ湯沢スノーリゾート",
+      "url": "https://gala.co.jp/winter/"
     },
     {
-      "name": "玉藻公園",
-      "url": "http://www.takamatsujyo.com/wasentamamomaru.html"
+      "name": "北大阪急行電鉄",
+      "url": "https://www.kita-kyu.co.jp/"
     },
     {
-      "name": "丹沢交通",
-      "url": "https://tanzawa-bus.jp/"
-    },
-    {
-      "name": "ディズニーアンバサダーホテル（ディズニーリゾートクルーザー）",
-      "url": "https://www.tokyodisneyresort.jp/tdr/access/drc.html"
+      "name": "北見若松市民スキー場",
+      "url": "https://kitamikousya.jp/wakamatsuski/"
     }
   ],
   "gtfs_feed_ids": [
@@ -659,8 +655,8 @@
     "yukicity/junkaibus"
   ],
   "gtfs_feeds": 624,
-  "url_checked_today": 300,
-  "url_cycle_days": 12,
+  "url_checked_today": 286,
+  "url_cycle_days": 13,
   "url_failures": {
     "鹿児島交通": {
       "url": "https://www.kagoshima-kotsu.co.jp/",
@@ -1313,7 +1309,9 @@
       "reason": "GTFS有効期限（2024-12-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
       "last_seen_at": "2026-12-24"
-    },
+    }
+  ],
+  "abolition_candidates_resolved": [
     {
       "id": "feed_missing:akita-bus/YuzawaCity_Bus-DaimonLine-",
       "kind": "feed_missing",
@@ -1321,7 +1319,9 @@
       "name": "湯沢市コミュニティバス(大門線)(GTFS-JP)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/YuzawaTaxi_Noriai",
@@ -1330,7 +1330,9 @@
       "name": "湯沢市 乗り合いタクシー 株式会社湯沢タクシー (GTFS-JP)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/bus-akitacity",
@@ -1339,7 +1341,9 @@
       "name": "中心市街地循環バス「ぐるる」、マイタウン・バス＿路線データ（GTFS‐JP）（0.6MB）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/bus-city-yuzawa01",
@@ -1348,7 +1352,9 @@
       "name": "湯沢市＿路線データ１（GTFS‐JP）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/bus-daisencity-03",
@@ -1357,7 +1363,9 @@
       "name": "大仙市＿路線データ3（GTFS‐JP）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/bus-katagamicity",
@@ -1366,7 +1374,9 @@
       "name": "潟上市＿路線データ（GTFS‐JP）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/bus-ogacity-2",
@@ -1375,7 +1385,9 @@
       "name": "男鹿市＿路線データ（GTFS‐JP）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/bus-shuhokubus20261101",
@@ -1384,7 +1396,9 @@
       "name": "  秋北バス＿路線データ（GTFS‐JP）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/bus-yurihonjyocity",
@@ -1393,7 +1407,9 @@
       "name": "由利本荘市＿路線データ（GTFS‐JP）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/gtfs-kazunoshi20261001",
@@ -1402,7 +1418,9 @@
       "name": "鹿角市＿路線データ（GTFS‐JP）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/latest",
@@ -1411,7 +1429,9 @@
       "name": "秋田中央交通＿路線データ（GTFS‐JP）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:akita-bus/ugo-bus-jp_20261001",
@@ -1420,7 +1440,9 @@
       "name": "羽後交通＿全路線データ（GTFS‐JP）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/092096_26307/gtfs_2026040120270331",
@@ -1429,7 +1451,9 @@
       "name": "標準的なバス情報フォーマット（GTFS－JP） 標準的なバス情報フォーマット（R8.4.1から）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/20221024_bus-taxi/gtfs_20261001",
@@ -1438,7 +1462,9 @@
       "name": "コミュニティバス・乗合タクシーGTFS-JP情報 コミュニティバス・乗合タクシーGTFS-JP情報.zip",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/231002_7109030000_bus-gtfs-jp/20260328_bus-gtfs-jp",
@@ -1447,7 +1473,9 @@
       "name": "【名古屋市】市バスGTFS-JPデータ 市バスGTFS-JPデータ 2026年3月28日改正",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/232025_gtfs/gtfsjp3",
@@ -1456,7 +1484,9 @@
       "name": "標準的なバス情報フォーマット GTFS20261224",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/250007_shiga-gtfs/2026-4-1",
@@ -1465,7 +1495,9 @@
       "name": "滋賀県　標準的なバス情報フォーマット（GTFS準拠） 高島市　標準的なバス情報フォーマット（GTFS準拠）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/250007_shiga-gtfs/gtfs20260401",
@@ -1474,7 +1506,9 @@
       "name": "滋賀県　標準的なバス情報フォーマット（GTFS準拠） 日野町　標準的なバス情報フォーマット（GTFS準拠）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/250007_shiga-gtfs/gtfsr7-8-28",
@@ -1483,7 +1517,9 @@
       "name": "滋賀県　標準的なバス情報フォーマット（GTFS準拠） 近江八幡市あかこんバス　標準的なバス情報フォーマット（GTFS準拠）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/250007_shiga-gtfs/r8-4-1gtfs",
@@ -1492,7 +1528,9 @@
       "name": "滋賀県　標準的なバス情報フォーマット（GTFS準拠） 甲賀市　標準的なバス情報フォーマット（GTFS準拠）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/292052_timetable_community_bus/timetable_kashihara_communitybus_20261001",
@@ -1501,7 +1539,9 @@
       "name": "橿原市コミュニティバス時刻表・運賃等フォーマット（GTFS準拠） 橿原市コミュニティバス時刻表・運賃（令和8年10月1日以降）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/292095_1714108666/ikoma20260314",
@@ -1510,7 +1550,9 @@
       "name": "コミュニティバスGTFSデータ コミュニティバスGTFSデータ（令和8年3月14日～）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/402036_0001000_00004/jyojima_r8-10",
@@ -1519,7 +1561,9 @@
       "name": "生活支援交通「よりみちバス」 城島地域よりみちバス（インガット号）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/402036_0001000_00004/kitano_r8-10",
@@ -1528,7 +1572,9 @@
       "name": "生活支援交通「よりみちバス」 北野地域よりみちバス（コスモス号）",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/402290_commubus/feed_miyamacity_miyamacitycommunitybus_20260302_202602181320",
@@ -1537,7 +1583,9 @@
       "name": "みやま市コミュニティバスGTFS-JPデータ みやま市コミュニティバス「くすっぴー号」GTFS-JP",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/403831_rosen_jikoku_r071001/gtfs-okagaki2025v1",
@@ -1546,7 +1594,9 @@
       "name": "岡垣町コミュニティバス　路線図・時刻表（令和７年１０月１日改定） gtfs-okagaki2025v1.zip",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/432024_noriai_taxi/20260216_gtfs-jp",
@@ -1555,7 +1605,9 @@
       "name": "八代市乗合タクシー（定期便）路線データ 乗合タクシー（定期便）路線データ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs01_oitabus/gtfs01_oitabus",
@@ -1564,7 +1616,9 @@
       "name": "大分バスGTFSデータ 大分バスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs02_oonotaketabus/gtfs02_oonotaketabus",
@@ -1573,7 +1627,9 @@
       "name": "大野竹田バスGTFSデータ 大野竹田バスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs03_kyushinkotsu/gtfs03_kyushinkotsu",
@@ -1582,7 +1638,9 @@
       "name": "臼津交通GTFSデータ 臼津交通GTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs04_oitakotsu/gtfs04_oitakotsu",
@@ -1591,7 +1649,9 @@
       "name": "大分交通GTFSデータ 大分交通GTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs05_kunisakikanko/gtfs05_kunisakikanko",
@@ -1600,7 +1660,9 @@
       "name": "国東観光バスGTFSデータ 国東観光バスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs06_kusukanko/gtfs06_kusukanko",
@@ -1609,7 +1671,9 @@
       "name": "玖珠観光バスGTFSデータ 玖珠観光バスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs07_daikohokubu/gtfs07_daikohokubu",
@@ -1618,7 +1682,9 @@
       "name": "大交北部バスGTFSデータ 大交北部バスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs08_kamenoibus/gtfs08_kamenoibus",
@@ -1627,7 +1693,9 @@
       "name": "亀の井バスGTFSデータ 亀の井バスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs09_hitabus/gtfs09_hitabus",
@@ -1636,7 +1704,9 @@
       "name": "日田バスGTFSデータ 日田バスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs10_highwaybus/gtfs10_highway01oitabus",
@@ -1645,7 +1715,9 @@
       "name": "高速バスGTFSデータ 高速バス（大分バス幹事）GTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs10_highwaybus/gtfs10_highway02oitakotsu",
@@ -1654,7 +1726,9 @@
       "name": "高速バスGTFSデータ 高速バス（大分交通幹事）GTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs10_highwaybus/gtfs10_highway03kamenoi",
@@ -1663,7 +1737,9 @@
       "name": "高速バスGTFSデータ 高速バス（亀の井バス幹事）GTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs10_highwaybus/gtfs10_highway04hita",
@@ -1672,7 +1748,9 @@
       "name": "高速バスGTFSデータ 高速バス（日田バス幹事）GTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs11_communitybus/gtfs11_combus06_usuki",
@@ -1681,7 +1759,9 @@
       "name": "コミュニティバスGTFSデータ 臼杵市コミュニティバスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs11_communitybus/gtfs11_combus08_taketa",
@@ -1690,7 +1770,9 @@
       "name": "コミュニティバスGTFSデータ 竹田市コミュニティバスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/440001_gtfs11_communitybus/gtfs11_combus13_yufu",
@@ -1699,7 +1781,9 @@
       "name": "コミュニティバスGTFSデータ 由布市コミュニティバスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/444626_basutei/gtfs20260703",
@@ -1708,7 +1792,9 @@
       "name": "大分県玖珠町のコミュニティバス（R8.4.1現在） 大分県玖珠町コミュニティバスのGTFSデータ（2026.4.1現在）.zip",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/452068_sougou2211_001_bus/452068_community_bus",
@@ -1717,7 +1803,9 @@
       "name": "日向市コミュニティバスGTFSデータ 日向市コミュニティバスGTFSデータ",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/454061_/gtfsjp20260507",
@@ -1726,7 +1814,9 @@
       "name": "都農町コミュニティバスGTFSデータ 都農町コミュニティバスGTFSデータ_R8年度.zip",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bodik/462012_bus-kagoshimacity-kagoshima-jp/bus-kagoshimacity-kagoshima-jp-1",
@@ -1735,7 +1825,9 @@
       "name": "鹿児島市営バス「GTFS-JP」データ（2026年10月1日改正） 鹿児島市営バスの停留所・路線・便・時刻・運賃等の情報",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/fukuyama-chugokubus",
@@ -1744,7 +1836,9 @@
       "name": "中国バス",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/fukuyama-ikasabus",
@@ -1753,7 +1847,9 @@
       "name": "井笠バスカンパニー",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/fukuyama-tomotetsubus",
@@ -1762,7 +1858,9 @@
       "name": "鞆鉄道",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/kumamoto-dentetsu",
@@ -1771,7 +1869,9 @@
       "name": "熊本電鉄バス",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/kumamoto-sankobus",
@@ -1780,7 +1880,9 @@
       "name": "産交バス",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/nagaoka-echigo",
@@ -1789,7 +1891,9 @@
       "name": "越後交通",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/okaden",
@@ -1798,7 +1902,9 @@
       "name": "岡電バス",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/sanco-chusei",
@@ -1807,7 +1913,9 @@
       "name": "三重交通 中勢営業所",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/sanco-komono",
@@ -1816,7 +1924,9 @@
       "name": "菰野町かもしか号",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/sanco-kuwana",
@@ -1825,7 +1935,9 @@
       "name": "三重交通 桑名営業所",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:bus-vision/wakayamabusnaga",
@@ -1834,7 +1946,9 @@
       "name": "和歌山バス那賀",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-10",
@@ -1843,7 +1957,9 @@
       "name": "広島交通株式会社",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-11",
@@ -1852,7 +1968,9 @@
       "name": "芸陽バス株式会社",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-12",
@@ -1861,7 +1979,9 @@
       "name": "備北交通株式会社",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-13",
@@ -1870,7 +1990,9 @@
       "name": "エイチ・ディー西広島株式会社",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-14",
@@ -1879,7 +2001,9 @@
       "name": "株式会社フォーブル",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-15",
@@ -1888,7 +2012,9 @@
       "name": "JRバス中国株式会社",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-17",
@@ -1897,7 +2023,9 @@
       "name": "株式会社ささき観光",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-18",
@@ -1906,7 +2034,9 @@
       "name": "呉市生活バス",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-19",
@@ -1915,7 +2045,9 @@
       "name": "廿日市市自主運行バス",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-53",
@@ -1924,7 +2056,9 @@
       "name": "おのみちバス株式会社",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-54",
@@ -1933,7 +2067,9 @@
       "name": "朝日交通株式会社 阿戸熊野線",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-8",
@@ -1942,7 +2078,9 @@
       "name": "広島電鉄株式会社",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hiroshima-bus-kyo/static-9",
@@ -1951,7 +2089,9 @@
       "name": "広島バス株式会社",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/abashiri_bus",
@@ -1960,7 +2100,9 @@
       "name": "網走バス(Abashiri Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/akan_bus",
@@ -1969,7 +2111,9 @@
       "name": "阿寒バス(Akan Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/asahikawa_denki",
@@ -1978,7 +2122,9 @@
       "name": "旭川電気軌道(Asahikawa Denkikidou)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/atsuma_bus",
@@ -1987,7 +2133,9 @@
       "name": "あつまバス(Atsuma Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/bankei_bus",
@@ -1996,7 +2144,9 @@
       "name": "札幌ばんけい(Sapporo Bankei)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/dohoku_bus",
@@ -2005,7 +2155,9 @@
       "name": "道北バス(Dohoku Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/dounan_bus",
@@ -2014,7 +2166,9 @@
       "name": "道南バス(Donan Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/engan_bus",
@@ -2023,7 +2177,9 @@
       "name": "沿岸バス(Engan Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/engarucho_com",
@@ -2032,7 +2188,9 @@
       "name": "遠軽町コミュニティ(Engaru Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/fukagawashi_com",
@@ -2041,7 +2199,9 @@
       "name": "深川市コミュニティ(Fukagawa City Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/furano_bus",
@@ -2050,7 +2210,9 @@
       "name": "ふらのバス(Furano Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/haborocho_com",
@@ -2059,7 +2221,9 @@
       "name": "羽幌町コミュニティ(Haboro Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/hokkaido-express_bus",
@@ -2068,7 +2232,9 @@
       "name": "高速バス(Highway Express Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/hokkaido_chuo",
@@ -2077,7 +2243,9 @@
       "name": "北海道中央バス(Hokkaido Chuo Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/hokkaido_kamikawacho_com",
@@ -2086,7 +2254,9 @@
       "name": "上川町コミュニティ(Kamikawa Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/hokumon_bus",
@@ -2095,7 +2265,9 @@
       "name": "北紋バス(Hokumon Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/iwanaicho_com",
@@ -2104,7 +2276,9 @@
       "name": "岩内町コミュニティ(Iwanai Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/joutetsu",
@@ -2113,7 +2287,9 @@
       "name": "じょうてつ(Jotetsu)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/kimobetsucho_com",
@@ -2122,7 +2298,9 @@
       "name": "喜茂別町コミュニティ（KimobetsuTown Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/kushiro_bus",
@@ -2131,7 +2309,9 @@
       "name": "くしろバス(Kushiro Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/kutchancho_com",
@@ -2140,7 +2320,9 @@
       "name": "倶知安町コミュニティ(Kutchan Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/makubetsucho_com",
@@ -2149,7 +2331,9 @@
       "name": "幕別町コミュニティ(Makubetsucho Community)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/meishi_bus",
@@ -2158,7 +2342,9 @@
       "name": "名士バス(Meishi Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/memurocho_com",
@@ -2167,7 +2353,9 @@
       "name": "芽室町コミュニティ(Memuro Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/mikasashi_com",
@@ -2176,7 +2364,9 @@
       "name": "三笠市コミュニティ(Mikasa City Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/naiecho_com",
@@ -2185,7 +2375,9 @@
       "name": "奈井江町コミュニティ(Naie Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/nakashibetsucho_com",
@@ -2194,7 +2386,9 @@
       "name": "中標津町コミュニティ(Nakashibetsu Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/niseko_bus",
@@ -2203,7 +2397,9 @@
       "name": "ニセコバス(Niseko Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/obiun-kanko",
@@ -2212,7 +2408,9 @@
       "name": "おびうん観光",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/okoppecho_com",
@@ -2221,7 +2419,9 @@
       "name": "興部町コミュニティ(Okoppe Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/otofukecho_com",
@@ -2230,7 +2430,9 @@
       "name": "音更町コミュニティ(Otofukecho Community)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/saromacho_com",
@@ -2239,7 +2441,9 @@
       "name": "佐呂間町コミュニティ（SaromaTown Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/shibetsu_kido",
@@ -2248,7 +2452,9 @@
       "name": "士別軌道",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/shinshinotsu_kotsu",
@@ -2257,7 +2463,9 @@
       "name": "新篠津交通",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/shiraoicho_com",
@@ -2266,7 +2474,9 @@
       "name": "白老町コミュニティ(Shiraoi Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/sorachi_chuo_bus",
@@ -2275,7 +2485,9 @@
       "name": "空知中央バス(Sorachi Chuo Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/sorachi_kotsu",
@@ -2284,7 +2496,9 @@
       "name": "空知交通(Sorachi Kotsu)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/soya_bus",
@@ -2293,7 +2507,9 @@
       "name": "宗谷バス(Soya Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/syari_bus",
@@ -2302,7 +2518,9 @@
       "name": "斜里バス(Shari Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/tobetsucho_com",
@@ -2311,7 +2529,9 @@
       "name": "当別町コミュニティ(Tobetsu Town Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/tsukigatacho_com",
@@ -2320,7 +2540,9 @@
       "name": "月形町コミュニティ（TsukigataTown Community Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:hoda/yutetsu_bus",
@@ -2329,7 +2551,9 @@
       "name": "夕鉄バス(Yutetsu Bus)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     },
     {
       "id": "feed_missing:saga/saga-current",
@@ -2338,10 +2562,11 @@
       "name": "佐賀県路線バス(佐賀市交通局・祐徳自動車・昭和自動車・佐賀市・嬉野市)",
       "reason": "GTFSデータリポジトリのフィード一覧に存在しない（フィード消失。廃止か移転か要公式確認）",
       "detected_at": "2026-12-25",
-      "last_seen_at": "2026-12-25"
+      "last_seen_at": "2026-12-25",
+      "resolved_at": "2026-12-26",
+      "resolved_reason": "GTFSデータリポジトリ外の公式フィードのため誤検出"
     }
   ],
-  "abolition_candidates_resolved": [],
   "gtfs_expiring_soon": [
     {
       "feed_id": "hachinohe/hachinohe-citybus",
@@ -2377,11 +2602,6 @@
       "feed_id": "tokubus-nanbu/tokushimabusnanbu",
       "name": "徳島バス南部株式会社",
       "expiration": "2026-12-31"
-    },
-    {
-      "feed_id": "tosaden-kotsu/GTFS-Tosadentraffic_Airportbus",
-      "name": "空港連絡バス",
-      "expiration": "2027-01-15"
     },
     {
       "feed_id": "towadacity/towadacity_communitybus",
@@ -2454,8 +2674,5 @@
       "expiration": "2027-01-04"
     }
   ],
-  "feeds_tracked": 673,
-  "detection_notes": [
-    "catalog partial: files: 'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte"
-  ]
+  "feeds_tracked": 836
 }
