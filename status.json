@@ -1,31 +1,63 @@
 {
-  "checked_at": "2026-12-26",
+  "checked_at": "2026-12-27",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "関門汽船",
-      "url": "https://www.kanmon-kisen.co.jp/"
+      "name": "熊取町",
+      "url": "https://www.town.kumatori.lg.jp/soshiki/doro/gyomu/doro_kotsu/kokyokotsu/9064.html"
     },
     {
-      "name": "ガーラ湯沢",
-      "url": "https://gala.co.jp/"
+      "name": "郡上高原スキー場",
+      "url": "https://www.gujyokogen-hotel.com/"
     },
     {
-      "name": "ガーラ湯沢スキー場",
-      "url": "https://gala.co.jp/winter/access/"
+      "name": "グランディ羽鳥湖スキーリゾート",
+      "url": "https://hatoriko.com/index.html"
     },
     {
-      "name": "ガーラ湯沢スノーリゾート",
-      "url": "https://gala.co.jp/winter/"
+      "name": "グランドニッコー東京ベイ 舞浜（ディズニーリゾートクルーザー）",
+      "url": "https://www.tokyodisneyresort.jp/hotel/oh/grandnikko.html"
     },
     {
-      "name": "北大阪急行電鉄",
-      "url": "https://www.kita-kyu.co.jp/"
+      "name": "グローバル交通",
+      "url": "https://www.globalbus.jp/"
     },
     {
-      "name": "北見若松市民スキー場",
-      "url": "https://kitamikousya.jp/wakamatsuski/"
+      "name": "京葉臨海鉄道",
+      "url": "https://www.rintetu.co.jp/"
+    },
+    {
+      "name": "高知県航空利用促進協議会",
+      "url": "https://www.kochiap.co.jp/taxi/"
+    },
+    {
+      "name": "神戸新交通",
+      "url": "https://www.knt-liner.co.jp/"
+    },
+    {
+      "name": "国際十王交通",
+      "url": "https://kokusai-juo.co.jp/"
+    },
+    {
+      "name": "五稜バス",
+      "url": "https://www.goryobus.co.jp"
+    },
+    {
+      "name": "西能病院",
+      "url": "https://www.sainouhp.or.jp/sainou/wp-content/uploads/2012/11/courtesy-bus-afternoon-241029.pdf"
+    },
+    {
+      "name": "西肥バス",
+      "url": "https://www.saihibus.co.jp/"
+    },
+    {
+      "name": "坂祝町",
+      "url": "https://www.town.sakahogi.gifu.jp/life/category12/cate12_02.html"
+    },
+    {
+      "name": "相良村",
+      "url": "https://www.vill.sagara.lg.jp/q/aview/210/3179.html"
     }
   ],
   "gtfs_feed_ids": [
@@ -655,7 +687,7 @@
     "yukicity/junkaibus"
   ],
   "gtfs_feeds": 624,
-  "url_checked_today": 286,
+  "url_checked_today": 282,
   "url_cycle_days": 13,
   "url_failures": {
     "鹿児島交通": {
