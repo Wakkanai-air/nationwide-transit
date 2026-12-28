@@ -1,63 +1,59 @@
 {
-  "checked_at": "2026-12-27",
+  "checked_at": "2026-12-28",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "熊取町",
-      "url": "https://www.town.kumatori.lg.jp/soshiki/doro/gyomu/doro_kotsu/kokyokotsu/9064.html"
+      "name": "さくら海運",
+      "url": "http://www.sakurakaiun.jp/"
     },
     {
-      "name": "郡上高原スキー場",
-      "url": "https://www.gujyokogen-hotel.com/"
+      "name": "させぼバス",
+      "url": "https://www.sasebo-bus.jp/"
     },
     {
-      "name": "グランディ羽鳥湖スキーリゾート",
-      "url": "https://hatoriko.com/index.html"
+      "name": "札幌西円山病院",
+      "url": "https://keijinkai.com/nishimaruyama/wp_renew/wp-content/uploads/2023/09/%E3%81%AB%E3%81%97%E3%81%BE%E3%82%8B%E3%82%84%E3%81%BE%E9%80%9A%E4%BF%A1128%E5%8F%B7.pdf"
     },
     {
-      "name": "グランドニッコー東京ベイ 舞浜（ディズニーリゾートクルーザー）",
-      "url": "https://www.tokyodisneyresort.jp/hotel/oh/grandnikko.html"
+      "name": "札幌南徳洲会病院",
+      "url": "https://sapporominami.com/wp-content/uploads/2026/03/路線図_札幌南徳洲会病院-確定版202603.pdf"
     },
     {
-      "name": "グローバル交通",
-      "url": "https://www.globalbus.jp/"
+      "name": "さぬき市",
+      "url": "https://www.city.sanuki.kagawa.jp/life/conference/cbus"
     },
     {
-      "name": "京葉臨海鉄道",
-      "url": "https://www.rintetu.co.jp/"
+      "name": "至学館大学",
+      "url": "https://www.sgk.ac.jp/"
     },
     {
-      "name": "高知県航空利用促進協議会",
-      "url": "https://www.kochiap.co.jp/taxi/"
+      "name": "しなの鉄道",
+      "url": "https://www.shinanorailway.co.jp/"
     },
     {
-      "name": "神戸新交通",
-      "url": "https://www.knt-liner.co.jp/"
+      "name": "下津井電鉄",
+      "url": "https://www.shimoden.co.jp/"
     },
     {
-      "name": "国際十王交通",
-      "url": "https://kokusai-juo.co.jp/"
+      "name": "シャトレーゼスキーバレー小海",
+      "url": "https://koumireex-skivalley.com/"
     },
     {
-      "name": "五稜バス",
-      "url": "https://www.goryobus.co.jp"
+      "name": "尚絅学園",
+      "url": "https://www.shokei-gakuen.ac.jp/files/school_bus-2026.pdf"
     },
     {
-      "name": "西能病院",
-      "url": "https://www.sainouhp.or.jp/sainou/wp-content/uploads/2012/11/courtesy-bus-afternoon-241029.pdf"
+      "name": "小豆島総合開発",
+      "url": "https://www.kankakei.co.jp/"
     },
     {
-      "name": "西肥バス",
-      "url": "https://www.saihibus.co.jp/"
+      "name": "白樺高原国際スキー場",
+      "url": "https://shirakaba-ski.jp/"
     },
     {
-      "name": "坂祝町",
-      "url": "https://www.town.sakahogi.gifu.jp/life/category12/cate12_02.html"
-    },
-    {
-      "name": "相良村",
-      "url": "https://www.vill.sagara.lg.jp/q/aview/210/3179.html"
+      "name": "白樺2in1スキー場",
+      "url": "https://2in1.jp"
     }
   ],
   "gtfs_feed_ids": [
@@ -687,7 +683,7 @@
     "yukicity/junkaibus"
   ],
   "gtfs_feeds": 624,
-  "url_checked_today": 282,
+  "url_checked_today": 276,
   "url_cycle_days": 13,
   "url_failures": {
     "鹿児島交通": {
