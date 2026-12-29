@@ -1,59 +1,67 @@
 {
-  "checked_at": "2026-12-28",
+  "checked_at": "2026-12-29",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "さくら海運",
-      "url": "http://www.sakurakaiun.jp/"
+      "name": "篠陽タクシー",
+      "url": "https://www.city.shiso.lg.jp/soshiki/shiminseikatsu/shiminnkyoudou/tantojoho/kokyokotu/index.html"
     },
     {
-      "name": "させぼバス",
-      "url": "https://www.sasebo-bus.jp/"
+      "name": "シンリク観光",
+      "url": "https://www.shinrikukankoh.co.jp/%e8%b7%af%e7%b7%9a%e3%83%90%e3%82%b9/"
     },
     {
-      "name": "札幌西円山病院",
-      "url": "https://keijinkai.com/nishimaruyama/wp_renew/wp-content/uploads/2023/09/%E3%81%AB%E3%81%97%E3%81%BE%E3%82%8B%E3%82%84%E3%81%BE%E9%80%9A%E4%BF%A1128%E5%8F%B7.pdf"
+      "name": "ジェイアールバス東北",
+      "url": "https://www.jrbustohoku.co.jp/"
     },
     {
-      "name": "札幌南徳洲会病院",
-      "url": "https://sapporominami.com/wp-content/uploads/2026/03/路線図_札幌南徳洲会病院-確定版202603.pdf"
+      "name": "ジェットスター",
+      "url": "https://www.jetstar.com/jp/ja/home"
     },
     {
-      "name": "さぬき市",
-      "url": "https://www.city.sanuki.kagawa.jp/life/conference/cbus"
+      "name": "十王自動車",
+      "url": "https://www.juo.co.jp/"
     },
     {
-      "name": "至学館大学",
-      "url": "https://www.sgk.ac.jp/"
+      "name": "須崎市",
+      "url": "https://www.city.susaki.lg.jp/life/list.php?hdnSKBN=B&hdnKeyword=公共交通等&hdnJPN=日本語"
     },
     {
-      "name": "しなの鉄道",
-      "url": "https://www.shinanorailway.co.jp/"
+      "name": "鈴木商会",
+      "url": "https://hakodate-nanae.jp/winter/"
     },
     {
-      "name": "下津井電鉄",
-      "url": "https://www.shimoden.co.jp/"
+      "name": "星城大学",
+      "url": "https://www.seijoh-u.ac.jp/news/2026/06/8-6.html"
     },
     {
-      "name": "シャトレーゼスキーバレー小海",
-      "url": "https://koumireex-skivalley.com/"
+      "name": "泉陽興業",
+      "url": "https://yokohama-air-cabin.jp/"
     },
     {
-      "name": "尚絅学園",
-      "url": "https://www.shokei-gakuen.ac.jp/files/school_bus-2026.pdf"
+      "name": "全但バス",
+      "url": "https://www.zentanbus.co.jp/"
     },
     {
-      "name": "小豆島総合開発",
-      "url": "https://www.kankakei.co.jp/"
+      "name": "多可町",
+      "url": "https://www.town.taka.lg.jp/bus/"
     },
     {
-      "name": "白樺高原国際スキー場",
-      "url": "https://shirakaba-ski.jp/"
+      "name": "高山村",
+      "url": "https://www.vill.takayama.gunma.jp/02chiiki/rosen-bus/annai.html"
     },
     {
-      "name": "白樺2in1スキー場",
-      "url": "https://2in1.jp"
+      "name": "たつの市",
+      "url": "https://www.city.tatsuno.lg.jp/soshiki/1007/gyomu/3/1/1487.html"
+    },
+    {
+      "name": "種子屋久高速船",
+      "url": "https://www.tykousoku.jp/"
+    },
+    {
+      "name": "玉藻公園",
+      "url": "http://www.takamatsujyo.com/wasentamamomaru.html"
     }
   ],
   "gtfs_feed_ids": [
@@ -2612,6 +2620,11 @@
       "expiration": "2026-12-31"
     },
     {
+      "feed_id": "kozushimavillage/kozushimavillagebus",
+      "name": "神津島村営バス",
+      "expiration": "2027-01-28"
+    },
+    {
       "feed_id": "samukawatown/mokusei-go_eastroute",
       "name": "寒川町コミュニティバス「もくせい号」東ルート",
       "expiration": "2026-12-31"
@@ -2629,11 +2642,6 @@
     {
       "feed_id": "tokubus-nanbu/tokushimabusnanbu",
       "name": "徳島バス南部株式会社",
-      "expiration": "2026-12-31"
-    },
-    {
-      "feed_id": "towadacity/towadacity_communitybus",
-      "name": "十和田市コミュニティバス",
       "expiration": "2026-12-31"
     },
     {
@@ -2657,19 +2665,9 @@
       "expiration": "2026-12-31"
     },
     {
-      "feed_id": "yanaizutown/yanaizutown-bus",
-      "name": "柳津町町民バス”ふれあい号”",
-      "expiration": "2026-12-28"
-    },
-    {
       "feed_id": "naritacity/narita-community-bus",
       "name": "成田市コミュニティバス",
       "expiration": "2026-12-30"
-    },
-    {
-      "feed_id": "katsushikacity/sakura",
-      "name": "さくら",
-      "expiration": "2026-12-31"
     },
     {
       "feed_id": "kunitachicity/aoyagikko",
