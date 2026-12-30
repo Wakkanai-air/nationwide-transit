@@ -1,67 +1,63 @@
 {
-  "checked_at": "2026-12-29",
+  "checked_at": "2026-12-30",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "篠陽タクシー",
-      "url": "https://www.city.shiso.lg.jp/soshiki/shiminseikatsu/shiminnkyoudou/tantojoho/kokyokotu/index.html"
+      "name": "丹沢交通",
+      "url": "https://tanzawa-bus.jp/"
     },
     {
-      "name": "シンリク観光",
-      "url": "https://www.shinrikukankoh.co.jp/%e8%b7%af%e7%b7%9a%e3%83%90%e3%82%b9/"
+      "name": "筑後市",
+      "url": "https://www.city.chikugo.lg.jp/kurashi/_24191/_30805/_30518.html"
     },
     {
-      "name": "ジェイアールバス東北",
-      "url": "https://www.jrbustohoku.co.jp/"
+      "name": "千葉中央バス",
+      "url": "https://www.chibachuobus.co.jp/"
     },
     {
-      "name": "ジェットスター",
-      "url": "https://www.jetstar.com/jp/ja/home"
+      "name": "中紀バス",
+      "url": "https://www.chukibus-group.co.jp/bus-taxi/routebus/"
     },
     {
-      "name": "十王自動車",
-      "url": "https://www.juo.co.jp/"
+      "name": "つくし会病院",
+      "url": "https://tsukushi-kai.com/wp/wp-content/uploads/2025/10/送迎バス時刻表-ご家族様用.pdf"
     },
     {
-      "name": "須崎市",
-      "url": "https://www.city.susaki.lg.jp/life/list.php?hdnSKBN=B&hdnKeyword=公共交通等&hdnJPN=日本語"
+      "name": "津黒高原スキー場",
+      "url": "https://www.tsuguro.jp/ski/"
     },
     {
-      "name": "鈴木商会",
-      "url": "https://hakodate-nanae.jp/winter/"
+      "name": "天山スキー場",
+      "url": "http://www.tenzan-resort.co.jp/"
     },
     {
-      "name": "星城大学",
-      "url": "https://www.seijoh-u.ac.jp/news/2026/06/8-6.html"
+      "name": "ディズニーアンバサダーホテル（ディズニーリゾートクルーザー）",
+      "url": "https://www.tokyodisneyresort.jp/tdr/access/drc.html"
     },
     {
-      "name": "泉陽興業",
-      "url": "https://yokohama-air-cabin.jp/"
+      "name": "東京ベイ舞浜ホテル ファーストリゾート（ディズニーリゾートクルーザー）",
+      "url": "https://www.tokyodisneyresort.jp/hotel/oh/firstresort.html"
     },
     {
-      "name": "全但バス",
-      "url": "https://www.zentanbus.co.jp/"
+      "name": "東鉄商事",
+      "url": "https://www.tohsyoh.jp/jetboat_en"
     },
     {
-      "name": "多可町",
-      "url": "https://www.town.taka.lg.jp/bus/"
+      "name": "当麻スキー場",
+      "url": "http://town.tohma.hokkaido.jp/about-tohma/sisetuannnai/sports-shisetu/286/"
     },
     {
-      "name": "高山村",
-      "url": "https://www.vill.takayama.gunma.jp/02chiiki/rosen-bus/annai.html"
+      "name": "遠野市",
+      "url": "https://www.city.tono.iwate.jp/index.cfm/45,13281,335,html"
     },
     {
-      "name": "たつの市",
-      "url": "https://www.city.tatsuno.lg.jp/soshiki/1007/gyomu/3/1/1487.html"
+      "name": "十勝サホロリゾート",
+      "url": "https://sahoro.co.jp/winter"
     },
     {
-      "name": "種子屋久高速船",
-      "url": "https://www.tykousoku.jp/"
-    },
-    {
-      "name": "玉藻公園",
-      "url": "http://www.takamatsujyo.com/wasentamamomaru.html"
+      "name": "富岡市",
+      "url": "https://www.city.tomioka.lg.jp/www/contents/1555568319243/index.html"
     }
   ],
   "gtfs_feed_ids": [
@@ -691,7 +687,7 @@
     "yukicity/junkaibus"
   ],
   "gtfs_feeds": 624,
-  "url_checked_today": 276,
+  "url_checked_today": 288,
   "url_cycle_days": 13,
   "url_failures": {
     "鹿児島交通": {
@@ -2623,6 +2619,11 @@
       "feed_id": "kozushimavillage/kozushimavillagebus",
       "name": "神津島村営バス",
       "expiration": "2027-01-28"
+    },
+    {
+      "feed_id": "minamishinshu/Minamishinshu-takagi-1",
+      "name": "【喬木村】E3喬木大島線せせらぎ/E4氏乗線そよかぜ/E5 たかぎコミュニティバス阿島線/E6 たかぎコミュニティバス伊久間線/E7たかぎコミュニティバス厚生病院線/E8上平線/E9富田線",
+      "expiration": "2027-01-29"
     },
     {
       "feed_id": "samukawatown/mokusei-go_eastroute",
