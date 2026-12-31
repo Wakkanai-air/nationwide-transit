@@ -1,63 +1,51 @@
 {
-  "checked_at": "2026-12-30",
+  "checked_at": "2026-12-31",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "丹沢交通",
-      "url": "https://tanzawa-bus.jp/"
+      "name": "取手市",
+      "url": "https://www.city.toride.ibaraki.jp/toshikeikaku/kurashi/sumai/bus/jikokuhyo-ruto.html"
     },
     {
-      "name": "筑後市",
-      "url": "https://www.city.chikugo.lg.jp/kurashi/_24191/_30805/_30518.html"
+      "name": "道北バス",
+      "url": "http://www.dohokubus.com/"
     },
     {
-      "name": "千葉中央バス",
-      "url": "https://www.chibachuobus.co.jp/"
+      "name": "那珂川市",
+      "url": "https://www.city.nakagawa.lg.jp/soshiki/16/shinai-jikoku.html"
     },
     {
-      "name": "中紀バス",
-      "url": "https://www.chukibus-group.co.jp/bus-taxi/routebus/"
+      "name": "中里スノーウッドスキー場",
+      "url": "https://www.e-yuzawa.gr.jp/ski/snowood.htm"
     },
     {
-      "name": "つくし会病院",
-      "url": "https://tsukushi-kai.com/wp/wp-content/uploads/2025/10/送迎バス時刻表-ご家族様用.pdf"
+      "name": "名古屋学芸大学",
+      "url": "https://portal.nufs.ac.jp/infoNUFS/info_bus01.pdf"
     },
     {
-      "name": "津黒高原スキー場",
-      "url": "https://www.tsuguro.jp/ski/"
+      "name": "那覇バス",
+      "url": "https://www.nahabus.co.jp/"
     },
     {
-      "name": "天山スキー場",
-      "url": "http://www.tenzan-resort.co.jp/"
+      "name": "奈良東病院",
+      "url": "https://narahigashi-hospital.com/system/wp-content/uploads/2026/11/バス時刻表20261116.pdf"
     },
     {
-      "name": "ディズニーアンバサダーホテル（ディズニーリゾートクルーザー）",
-      "url": "https://www.tokyodisneyresort.jp/tdr/access/drc.html"
+      "name": "南部バス",
+      "url": "http://www.nanbubus.co.jp/"
     },
     {
-      "name": "東京ベイ舞浜ホテル ファーストリゾート（ディズニーリゾートクルーザー）",
-      "url": "https://www.tokyodisneyresort.jp/hotel/oh/firstresort.html"
+      "name": "日本福祉大学",
+      "url": "https://www.n-fukushi.ac.jp/ad/lp/campus/handa/"
     },
     {
-      "name": "東鉄商事",
-      "url": "https://www.tohsyoh.jp/jetboat_en"
+      "name": "ニポタウン",
+      "url": "https://www.snowtomamu.jp/winter/ski/family/nipo_town.php"
     },
     {
-      "name": "当麻スキー場",
-      "url": "http://town.tohma.hokkaido.jp/about-tohma/sisetuannnai/sports-shisetu/286/"
-    },
-    {
-      "name": "遠野市",
-      "url": "https://www.city.tono.iwate.jp/index.cfm/45,13281,335,html"
-    },
-    {
-      "name": "十勝サホロリゾート",
-      "url": "https://sahoro.co.jp/winter"
-    },
-    {
-      "name": "富岡市",
-      "url": "https://www.city.tomioka.lg.jp/www/contents/1555568319243/index.html"
+      "name": "直方市",
+      "url": "https://www.city.nogata.fukuoka.jp/sangyo/_1230/_8168.html"
     }
   ],
   "gtfs_feed_ids": [
@@ -687,7 +675,7 @@
     "yukicity/junkaibus"
   ],
   "gtfs_feeds": 624,
-  "url_checked_today": 288,
+  "url_checked_today": 283,
   "url_cycle_days": 13,
   "url_failures": {
     "鹿児島交通": {
@@ -1341,6 +1329,16 @@
       "reason": "GTFS有効期限（2024-12-31）が180日以上前に切れたまま未更新",
       "first_seen_at": "2026-12-22",
       "last_seen_at": "2026-12-24"
+    },
+    {
+      "id": "feed_expired:odpt/sendai_municipal_bus_realtime_information",
+      "kind": "feed_expired",
+      "feed_id": "odpt/sendai_municipal_bus_realtime_information",
+      "name": "仙台市交通局　バス関連情報（GTFS-JP及びGTFSリアルタイム）",
+      "expiration": "2026-12-30",
+      "reason": "GTFSフィードの有効期限（2026-12-30）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2026-12-31",
+      "last_seen_at": "2026-12-31"
     }
   ],
   "abolition_candidates_resolved": [
@@ -2601,11 +2599,6 @@
   ],
   "gtfs_expiring_soon": [
     {
-      "feed_id": "hachinohe/hachinohe-citybus",
-      "name": "八戸市営バス",
-      "expiration": "2026-12-30"
-    },
-    {
       "feed_id": "hannocity/odekakemuma-haraichiba",
       "name": "飯能市乗合ワゴン　原市場",
       "expiration": "2026-12-31"
@@ -2664,11 +2657,6 @@
       "feed_id": "towadakankodentetsu/toutetsu_airport_line",
       "name": "十和田観光電鉄（八戸～三沢空港線）",
       "expiration": "2026-12-31"
-    },
-    {
-      "feed_id": "naritacity/narita-community-bus",
-      "name": "成田市コミュニティバス",
-      "expiration": "2026-12-30"
     },
     {
       "feed_id": "kunitachicity/aoyagikko",
