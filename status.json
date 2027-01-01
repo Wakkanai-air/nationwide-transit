@@ -1,51 +1,87 @@
 {
-  "checked_at": "2026-12-31",
+  "checked_at": "2027-01-01",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "取手市",
-      "url": "https://www.city.toride.ibaraki.jp/toshikeikaku/kurashi/sumai/bus/jikokuhyo-ruto.html"
+      "name": "函館七飯スノーパーク",
+      "url": "https://hakodate-nanae.jp/winter/"
     },
     {
-      "name": "道北バス",
-      "url": "http://www.dohokubus.com/"
+      "name": "花園観光バス",
+      "url": "https://www.hanazonokanko.com/"
     },
     {
-      "name": "那珂川市",
-      "url": "https://www.city.nakagawa.lg.jp/soshiki/16/shinai-jikoku.html"
+      "name": "阪神バス",
+      "url": "https://www.hanshinbus.co.jp/"
     },
     {
-      "name": "中里スノーウッドスキー場",
-      "url": "https://www.e-yuzawa.gr.jp/ski/snowood.htm"
+      "name": "ばすっぴー",
+      "url": "https://www.shonankatsuradai.com/コミュニティバス"
     },
     {
-      "name": "名古屋学芸大学",
-      "url": "https://portal.nufs.ac.jp/infoNUFS/info_bus01.pdf"
+      "name": "バンカー・サプライ",
+      "url": "https://www.city.etajima.hiroshima.jp/cms/files/uploads/koutsuumap.pdf"
     },
     {
-      "name": "那覇バス",
-      "url": "https://www.nahabus.co.jp/"
+      "name": "パソナグループ",
+      "url": "https://pasonagroup.co.jp/awaji/topics/?dispmid=3459&itemid=5912"
     },
     {
-      "name": "奈良東病院",
-      "url": "https://narahigashi-hospital.com/system/wp-content/uploads/2026/11/バス時刻表20261116.pdf"
+      "name": "東運輸",
+      "url": "http://www.azumabus.co.jp/"
     },
     {
-      "name": "南部バス",
-      "url": "http://www.nanbubus.co.jp/"
+      "name": "東白川村",
+      "url": "https://www.vill.higashishirakawa.gifu.jp/kurashi/koukyoukoutsuu/tsuchinokobus_timetable/"
     },
     {
-      "name": "日本福祉大学",
-      "url": "https://www.n-fukushi.ac.jp/ad/lp/campus/handa/"
+      "name": "東村",
+      "url": "https://www.vill.higashi.okinawa.jp/oshirase/3058.html"
     },
     {
-      "name": "ニポタウン",
-      "url": "https://www.snowtomamu.jp/winter/ski/family/nipo_town.php"
+      "name": "聖高原スキー場",
+      "url": "http://www.vill.omi.nagano.jp/kanko/hijiri/000236.php"
     },
     {
-      "name": "直方市",
-      "url": "https://www.city.nogata.fukuoka.jp/sangyo/_1230/_8168.html"
+      "name": "ひたちなか海浜鉄道",
+      "url": "http://www.hitachinaka-rail.co.jp/"
+    },
+    {
+      "name": "日田バス",
+      "url": "https://hitabus.jp/"
+    },
+    {
+      "name": "ひだ舟山スノーリゾートアルコピアスキー場くるみ",
+      "url": "https://www.arko-kurumi.com/restaurant.html"
+    },
+    {
+      "name": "ひるぜんベアバレースキー場",
+      "url": "https://bear-ski.amebaownd.com/"
+    },
+    {
+      "name": "ヒルトン東京ベイ（ディズニーリゾートクルーザー）",
+      "url": "https://www.tokyodisneyresort.jp/hotel/oh/hilton.html"
+    },
+    {
+      "name": "備讃フェリー",
+      "url": "http://bisan-ferry.jp/time_table/#timeTable"
+    },
+    {
+      "name": "琵琶湖疏水沿線魅力創造協議会",
+      "url": "https://biwakososui.kyoto.travel/information"
+    },
+    {
+      "name": "ピーチ",
+      "url": "https://www.flypeach.com/"
+    },
+    {
+      "name": "福岡和仁会病院",
+      "url": "http://fukuoka-wajinkai-hp.or.jp"
+    },
+    {
+      "name": "福島臨海鉄道",
+      "url": "https://f-rinkai.co.jp/"
     }
   ],
   "gtfs_feed_ids": [
@@ -675,7 +711,7 @@
     "yukicity/junkaibus"
   ],
   "gtfs_feeds": 624,
-  "url_checked_today": 283,
+  "url_checked_today": 277,
   "url_cycle_days": 13,
   "url_failures": {
     "鹿児島交通": {
@@ -1338,7 +1374,147 @@
       "expiration": "2026-12-30",
       "reason": "GTFSフィードの有効期限（2026-12-30）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2026-12-31",
-      "last_seen_at": "2026-12-31"
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:hamabus/iwata_seikatsubus",
+      "kind": "feed_expired",
+      "feed_id": "hamabus/iwata_seikatsubus",
+      "name": "磐田市生活バス路線",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:kitakyushucity/koyanose-kusubashi-hoshigaoka",
+      "kind": "feed_expired",
+      "feed_id": "kitakyushucity/koyanose-kusubashi-hoshigaoka",
+      "name": "八幡西区木屋瀬・楠橋・星ヶ丘地区",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:odpt/hitachi_automobile_transportation_kita_all_lines",
+      "kind": "feed_expired",
+      "feed_id": "odpt/hitachi_automobile_transportation_kita_all_lines",
+      "name": "北区コミュニティバス「Kバス」",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:odpt/miyake_vill_all_line",
+      "kind": "feed_expired",
+      "feed_id": "odpt/miyake_vill_all_line",
+      "name": "三宅村営バス",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:ottop/5000020472107",
+      "kind": "feed_expired",
+      "feed_id": "ottop/5000020472107",
+      "name": "糸満市",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:ottop/5360001014132",
+      "kind": "feed_expired",
+      "feed_id": "ottop/5360001014132",
+      "name": "（株）八千代バス・タクシー",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:ottop/7360001012407",
+      "kind": "feed_expired",
+      "feed_id": "ottop/7360001012407",
+      "name": "伊江島観光バス（株）",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:ottop/9360003005217",
+      "kind": "feed_expired",
+      "feed_id": "ottop/9360003005217",
+      "name": "（資）共和バス",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:samukawatown/mokusei-go_eastroute",
+      "kind": "feed_expired",
+      "feed_id": "samukawatown/mokusei-go_eastroute",
+      "name": "寒川町コミュニティバス「もくせい号」東ルート",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:shingovillage/shingo-mizubashogo",
+      "kind": "feed_expired",
+      "feed_id": "shingovillage/shingo-mizubashogo",
+      "name": "新郷村営バス",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:sotogahamatown/sotogahama-townbus",
+      "kind": "feed_expired",
+      "feed_id": "sotogahamatown/sotogahama-townbus",
+      "name": "外ヶ浜町営バス",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:tokubus-nanbu/tokushimabusnanbu",
+      "kind": "feed_expired",
+      "feed_id": "tokubus-nanbu/tokushimabusnanbu",
+      "name": "徳島バス南部株式会社",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:wakocity/Wako-City-junkanbus",
+      "kind": "feed_expired",
+      "feed_id": "wakocity/Wako-City-junkanbus",
+      "name": "和光市内循環バス（わこば）",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
+    },
+    {
+      "id": "feed_expired:yanbaru-expressbus/yanbaru-express-bus",
+      "kind": "feed_expired",
+      "feed_id": "yanbaru-expressbus/yanbaru-express-bus",
+      "name": "やんばる急行バス",
+      "expiration": "2026-12-31",
+      "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
+      "detected_at": "2027-01-01",
+      "last_seen_at": "2027-01-01"
     }
   ],
   "abolition_candidates_resolved": [
@@ -2599,14 +2775,24 @@
   ],
   "gtfs_expiring_soon": [
     {
-      "feed_id": "hannocity/odekakemuma-haraichiba",
-      "name": "飯能市乗合ワゴン　原市場",
-      "expiration": "2026-12-31"
+      "feed_id": "isecity/communitybus",
+      "name": "伊勢市コミュニティバス「おかげバス」",
+      "expiration": "2027-01-31"
     },
     {
-      "feed_id": "hannocity/odekakemuma-minamikoma",
-      "name": "飯能市乗合ワゴン　南高麗",
-      "expiration": "2026-12-31"
+      "feed_id": "kameyamacity/communitybus",
+      "name": "亀山市コミュニティバス",
+      "expiration": "2027-01-31"
+    },
+    {
+      "feed_id": "kihotown/chominbus",
+      "name": "紀宝町民バス",
+      "expiration": "2027-01-31"
+    },
+    {
+      "feed_id": "komonotown/communitybus",
+      "name": "菰野町「かもしか号」",
+      "expiration": "2027-01-31"
     },
     {
       "feed_id": "kozushimavillage/kozushimavillagebus",
@@ -2614,34 +2800,29 @@
       "expiration": "2027-01-28"
     },
     {
+      "feed_id": "kumanocity/shuyubus",
+      "name": "熊野市市街地周遊バス",
+      "expiration": "2027-01-31"
+    },
+    {
       "feed_id": "minamishinshu/Minamishinshu-takagi-1",
       "name": "【喬木村】E3喬木大島線せせらぎ/E4氏乗線そよかぜ/E5 たかぎコミュニティバス阿島線/E6 たかぎコミュニティバス伊久間線/E7たかぎコミュニティバス厚生病院線/E8上平線/E9富田線",
       "expiration": "2027-01-29"
     },
     {
-      "feed_id": "samukawatown/mokusei-go_eastroute",
-      "name": "寒川町コミュニティバス「もくせい号」東ルート",
-      "expiration": "2026-12-31"
+      "feed_id": "owasecity/fureaibus",
+      "name": "尾鷲市ふれあいバス",
+      "expiration": "2027-01-31"
     },
     {
-      "feed_id": "shingovillage/shingo-mizubashogo",
-      "name": "新郷村営バス",
-      "expiration": "2026-12-31"
+      "feed_id": "setouchicity/setouchicitykankobus",
+      "name": "長船だがし線",
+      "expiration": "2027-01-31"
     },
     {
-      "feed_id": "sotogahamatown/sotogahama-townbus",
-      "name": "外ヶ浜町営バス",
-      "expiration": "2026-12-31"
-    },
-    {
-      "feed_id": "tokubus-nanbu/tokushimabusnanbu",
-      "name": "徳島バス南部株式会社",
-      "expiration": "2026-12-31"
-    },
-    {
-      "feed_id": "wakocity/Wako-City-junkanbus",
-      "name": "和光市内循環バス（わこば）",
-      "expiration": "2026-12-31"
+      "feed_id": "takitown/choeibus",
+      "name": "多気町営バス",
+      "expiration": "2027-01-31"
     },
     {
       "feed_id": "yamanashi-hokutocity/hokuto-bus",
@@ -2649,39 +2830,14 @@
       "expiration": "2027-01-03"
     },
     {
-      "feed_id": "yanbaru-expressbus/yanbaru-express-bus",
-      "name": "やんばる急行バス",
-      "expiration": "2026-12-31"
-    },
-    {
       "feed_id": "towadakankodentetsu/toutetsu_airport_line",
       "name": "十和田観光電鉄（八戸～三沢空港線）",
-      "expiration": "2026-12-31"
+      "expiration": "2027-01-04"
     },
     {
       "feed_id": "kunitachicity/aoyagikko",
       "name": "国立市コミュニティワゴン「あおやぎっこ」",
       "expiration": "2027-01-12"
-    },
-    {
-      "feed_id": "uchinadatown/communitybus",
-      "name": "コミュニティバス",
-      "expiration": "2026-12-31"
-    },
-    {
-      "feed_id": "hamabus/iwata_seikatsubus",
-      "name": "磐田市生活バス路線",
-      "expiration": "2026-12-31"
-    },
-    {
-      "feed_id": "kochi-ekimae-kanko/GTFS-Ekimae_Airportbus",
-      "name": "空港連絡バス",
-      "expiration": "2027-01-15"
-    },
-    {
-      "feed_id": "kitakyushucity/koyanose-kusubashi-hoshigaoka",
-      "name": "八幡西区木屋瀬・楠橋・星ヶ丘地区",
-      "expiration": "2026-12-31"
     },
     {
       "feed_id": "keneibus/nagasaki-kenei-bus",
