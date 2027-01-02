@@ -1,87 +1,67 @@
 {
-  "checked_at": "2027-01-01",
+  "checked_at": "2027-01-02",
   "added": [],
   "removed": [],
   "unreachable": [
     {
-      "name": "函館七飯スノーパーク",
-      "url": "https://hakodate-nanae.jp/winter/"
+      "name": "プレジデントリゾート軽井沢　軽井沢スノーパーク",
+      "url": "https://www.presidentresort.jp/snowpark/"
     },
     {
-      "name": "花園観光バス",
-      "url": "https://www.hanazonokanko.com/"
+      "name": "別府ロープウェイ",
+      "url": "https://www.beppu-ropeway.co.jp/"
     },
     {
-      "name": "阪神バス",
-      "url": "https://www.hanshinbus.co.jp/"
+      "name": "べんてん丸",
+      "url": "https://www.fujisawa-kanko.jp/access/bentenmaru.html"
     },
     {
-      "name": "ばすっぴー",
-      "url": "https://www.shonankatsuradai.com/コミュニティバス"
+      "name": "北鉄能登バス",
+      "url": "https://www.hokutetsu.co.jp/route-bus"
     },
     {
-      "name": "バンカー・サプライ",
-      "url": "https://www.city.etajima.hiroshima.jp/cms/files/uploads/koutsuumap.pdf"
+      "name": "北鉄白山バス",
+      "url": "https://www.hokutetsu.co.jp/route-bus"
     },
     {
-      "name": "パソナグループ",
-      "url": "https://pasonagroup.co.jp/awaji/topics/?dispmid=3459&itemid=5912"
+      "name": "北陸鉄道",
+      "url": "https://www.hokutetsu.co.jp/"
     },
     {
-      "name": "東運輸",
-      "url": "http://www.azumabus.co.jp/"
+      "name": "北陸鉄道バス",
+      "url": "https://www.hokutetsu.co.jp/"
     },
     {
-      "name": "東白川村",
-      "url": "https://www.vill.higashishirakawa.gifu.jp/kurashi/koukyoukoutsuu/tsuchinokobus_timetable/"
+      "name": "ホテル エミオン 東京ベイ",
+      "url": "https://www.tokyodisneyresort.jp/hotel/guide.html"
     },
     {
-      "name": "東村",
-      "url": "https://www.vill.higashi.okinawa.jp/oshirase/3058.html"
+      "name": "ホテルオークラ東京ベイ（ディズニーリゾートクルーザー）",
+      "url": "https://www.tokyodisneyresort.jp/hotel/guide.html"
     },
     {
-      "name": "聖高原スキー場",
-      "url": "http://www.vill.omi.nagano.jp/kanko/hijiri/000236.php"
+      "name": "ほろたちスキー場",
+      "url": "http://www.dankejapan.co.jp/horotachi.html"
     },
     {
-      "name": "ひたちなか海浜鉄道",
-      "url": "http://www.hitachinaka-rail.co.jp/"
+      "name": "本四バス開発",
+      "url": "https://www.honshi-bus-kaihatsu.com/"
     },
     {
-      "name": "日田バス",
-      "url": "https://hitabus.jp/"
+      "name": "舞浜リゾートライン",
+      "url": "https://www.tokyodisneyresort.jp/tdr/resortline.html"
     },
     {
-      "name": "ひだ舟山スノーリゾートアルコピアスキー場くるみ",
-      "url": "https://www.arko-kurumi.com/restaurant.html"
+      "name": "三郷中央総合病院",
+      "url": "https://mchp.jp/files/hospital/access/shuttle-bus/timetable.pdf?20261005-0255"
     },
     {
-      "name": "ひるぜんベアバレースキー場",
-      "url": "https://bear-ski.amebaownd.com/"
+      "name": "美里町（熊本県）",
+      "url": "https://www.town.kumamoto-misato.lg.jp/soshiki/utsukushisatosose/1/21/1/668.html"
     },
     {
-      "name": "ヒルトン東京ベイ（ディズニーリゾートクルーザー）",
-      "url": "https://www.tokyodisneyresort.jp/hotel/oh/hilton.html"
-    },
-    {
-      "name": "備讃フェリー",
-      "url": "http://bisan-ferry.jp/time_table/#timeTable"
-    },
-    {
-      "name": "琵琶湖疏水沿線魅力創造協議会",
-      "url": "https://biwakososui.kyoto.travel/information"
-    },
-    {
-      "name": "ピーチ",
-      "url": "https://www.flypeach.com/"
-    },
-    {
-      "name": "福岡和仁会病院",
-      "url": "http://fukuoka-wajinkai-hp.or.jp"
-    },
-    {
-      "name": "福島臨海鉄道",
-      "url": "https://f-rinkai.co.jp/"
+      "name": "三井ガーデンホテルプラナ東京ベイ",
+      "url": "https://www.tokyodisneyresort.jp/hotel/guide.html"
     }
   ],
   "gtfs_feed_ids": [
@@ -1374,7 +1354,7 @@
       "expiration": "2026-12-30",
       "reason": "GTFSフィードの有効期限（2026-12-30）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2026-12-31",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:hamabus/iwata_seikatsubus",
@@ -1384,7 +1364,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:kitakyushucity/koyanose-kusubashi-hoshigaoka",
@@ -1394,7 +1374,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:odpt/hitachi_automobile_transportation_kita_all_lines",
@@ -1404,7 +1384,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:odpt/miyake_vill_all_line",
@@ -1414,7 +1394,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:ottop/5000020472107",
@@ -1424,7 +1404,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:ottop/5360001014132",
@@ -1434,7 +1414,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:ottop/7360001012407",
@@ -1444,7 +1424,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:ottop/9360003005217",
@@ -1454,7 +1434,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:samukawatown/mokusei-go_eastroute",
@@ -1464,7 +1444,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:shingovillage/shingo-mizubashogo",
@@ -1474,7 +1454,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:sotogahamatown/sotogahama-townbus",
@@ -1484,7 +1464,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:tokubus-nanbu/tokushimabusnanbu",
@@ -1494,7 +1474,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:wakocity/Wako-City-junkanbus",
@@ -1504,7 +1484,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     },
     {
       "id": "feed_expired:yanbaru-expressbus/yanbaru-express-bus",
@@ -1514,7 +1494,7 @@
       "expiration": "2026-12-31",
       "reason": "GTFSフィードの有効期限（2026-12-31）を過ぎている（更新停止か廃止か要公式確認）",
       "detected_at": "2027-01-01",
-      "last_seen_at": "2027-01-01"
+      "last_seen_at": "2027-01-02"
     }
   ],
   "abolition_candidates_resolved": [
